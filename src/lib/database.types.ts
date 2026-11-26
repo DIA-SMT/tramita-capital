@@ -29,6 +29,8 @@ export type Database = {
           es_admin: boolean; created_at: string; updated_at: string
           /** Datos de Civitas (migración 001900): «Liquida SÍ» y desde cuándo vale el dato, ingreso y situación de revista. */
           liquida: boolean | null; liquida_al: string | null; fecha_ingreso: string | null; situacion_revista: string | null
+          /** Sexo según Civitas (migración 002100): "F", "M" o null. */
+          sexo: string | null
         }
         Insert: {
           id: string; email: string; nombre?: string; apellido?: string; cuil?: string | null; legajo?: string | null
@@ -60,6 +62,8 @@ export type Database = {
           altas_adicionales: string[]
           /** El sistema emite el documento con una firma autorizada (migración 001900). */
           emision_automatica: boolean
+          /** Solo para agentes de ese sexo según Civitas (migración 002100): "F", "M" o null. */
+          solo_sexo: string | null
         }
         Insert: {
           id?: string; codigo: string; nombre: string; descripcion?: string | null; categoria?: string; icono?: string | null
@@ -67,6 +71,7 @@ export type Database = {
           prioridad_base?: Database["public"]["Enums"]["prioridad_expediente"]; reservado?: boolean; activo?: boolean; version?: number
           codigo_relevamiento?: string | null; oficina?: string | null; pasos_actuales?: number | null; documentacion_final?: string[]
           es_recurso?: boolean; reconsideracion?: string | null; altas_adicionales?: string[]; emision_automatica?: boolean
+          solo_sexo?: string | null
         }
         Update: Partial<Database["public"]["Tables"]["tipos_tramite"]["Insert"]>
         Relationships: []
@@ -111,6 +116,8 @@ export type Database = {
           controles_hechos?: Json
           /** Recurso de reconsideración (migración 001700): el expediente cuya resolución se recurre. */
           origen_id: string | null
+          /** Cuándo se archivó o rechazó (migración 002100; lo pone un trigger). */
+          cerrado_at: string | null
         }
         Insert: {
           id?: string; numero: string; tipo_tramite_id: string; iniciador_id: string; asunto: string; datos?: Json
@@ -339,7 +346,7 @@ export type Database = {
       gestiona_civitas: { Args: Record<string, never>; Returns: boolean }
       emitir_certificado: { Args: { p_expediente: string; p_fecha_ingreso?: string | null; p_situacion_revista?: string | null }; Returns: Json }
       actualizar_datos_civitas: {
-        Args: { p_perfil: string; p_liquida: boolean | null; p_fecha_ingreso?: string | null; p_situacion_revista?: string | null }
+        Args: { p_perfil: string; p_liquida: boolean | null; p_fecha_ingreso?: string | null; p_situacion_revista?: string | null; p_sexo?: string | null }
         Returns: Database["public"]["Tables"]["perfiles"]["Row"]
       }
       fijar_prioridad: {
@@ -349,11 +356,13 @@ export type Database = {
       verificar_integridad: { Args: { p_expediente: string }; Returns: { foja: number; hash_ok: boolean; cadena_ok: boolean }[] }
       perfiles_basicos: { Args: { p_ids: string[] }; Returns: { id: string; nombre: string; apellido: string }[] }
       metricas_resumen: { Args: Record<string, never>; Returns: Json }
+      dias_habiles_entre: { Args: { p_desde: string; p_hasta: string }; Returns: number }
       metricas_impacto: { Args: { p_dias?: number }; Returns: Json }
       metricas_por_tipo: {
         Args: Record<string, never>
         Returns: {
-          tipo_id: string; codigo: string; nombre: string; total: number; activos: number; resueltos: number
+          tipo_id: string; codigo: string; nombre: string; total: number; activos: number; resueltos: number; cerrados: number
+          /** Días hábiles desde el ingreso hasta el cierre (migración 002100). */
           promedio_dias: number | null; linea_base_dias: number | null; plazo_dias: number | null
         }[]
       }

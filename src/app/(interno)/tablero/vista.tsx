@@ -30,17 +30,18 @@ export function VistaTablero({
   etapas?: EtapaMetrica[]
   circuitos?: CircuitoComparado[]
 }) {
-  // Comparación justa: solo trámites con línea de base medida, ponderados por resueltos.
-  const comparables = porTipo.filter((t) => t.lineaBase != null && t.promedio != null && t.resueltos > 0)
-  const resueltosComparables = comparables.reduce((s, t) => s + t.resueltos, 0)
-  const promedio = resueltosComparables
-    ? comparables.reduce((s, t) => s + t.promedio! * t.resueltos, 0) / resueltosComparables
+  // Comparación justa: solo trámites con línea de base medida, ponderados por cerrados. Se mide como el informe de
+  // Capital Humano de 2024: días hábiles desde el ingreso hasta el cierre (archivo o rechazo).
+  const comparables = porTipo.filter((t) => t.lineaBase != null && t.promedio != null && t.cerrados > 0)
+  const cerradosComparables = comparables.reduce((s, t) => s + t.cerrados, 0)
+  const promedio = cerradosComparables
+    ? comparables.reduce((s, t) => s + t.promedio! * t.cerrados, 0) / cerradosComparables
     : r.promedio_dias
-  const lineaBase = resueltosComparables
-    ? comparables.reduce((s, t) => s + t.lineaBase! * t.resueltos, 0) / resueltosComparables
+  const lineaBase = cerradosComparables
+    ? comparables.reduce((s, t) => s + t.lineaBase! * t.cerrados, 0) / cerradosComparables
     : r.linea_base_dias
   const mejora = promedio != null && lineaBase ? Math.round((1 - promedio / lineaBase) * 100) : null
-  const diasAhorrados = Math.round(comparables.reduce((s, t) => s + (t.lineaBase! - t.promedio!) * t.resueltos, 0))
+  const diasAhorrados = Math.round(comparables.reduce((s, t) => s + (t.lineaBase! - t.promedio!) * t.cerrados, 0))
   const maxAsignados = Math.max(1, ...carga.map((c) => c.asignados))
   const tasaIA = r.borradores_ia ? Math.round((r.borradores_ia_aceptados / r.borradores_ia) * 100) : null
   const pasosAntes = circuitos.reduce((s, c) => s + c.antes, 0)
@@ -71,21 +72,21 @@ export function VistaTablero({
         <div className="relative grid grid-cols-1 gap-6 lg:grid-cols-[1.2fr_1fr] lg:items-end">
           <div>
             <p className="text-sm font-medium text-muted-foreground">
-              Tiempo promedio de resolución{resueltosComparables ? " en trámites con línea de base" : ""}
+              Tiempo promedio de tramitación{cerradosComparables ? " en trámites con línea de base" : ""}
             </p>
             <p className="mt-2 text-6xl font-semibold tracking-tight sm:text-7xl">
               {promedio != null ? promedio.toLocaleString("es-AR", { maximumFractionDigits: 1 }) : "—"}
-              <span className="ml-2 text-2xl font-medium text-muted-foreground">días</span>
+              <span className="ml-2 text-2xl font-medium text-muted-foreground">días hábiles</span>
             </p>
             {lineaBase != null && (
               <p className="mt-3 text-sm text-muted-foreground">
-                Antes del sistema: <span className="font-medium text-foreground">{lineaBase.toLocaleString("es-AR", { maximumFractionDigits: 1 })} días</span>{" "}
-                (relevamiento de Capital Humano)
+                Antes del sistema: <span className="font-medium text-foreground">{lineaBase.toLocaleString("es-AR", { maximumFractionDigits: 1 })} días hábiles</span>{" "}
+                (informe de Capital Humano de 2024)
               </p>
             )}
             {medidos.length > 0 && (
               <p className="mt-1 text-xs text-muted-foreground">
-                Medido en: {medidos.join(", ")}.
+                Desde el ingreso hasta el cierre, como el informe del área. Medido en: {medidos.join(", ")}.
                 {sinLineaBase > 0 &&
                   ` ${sinLineaBase === 1 ? "Otro trámite espera" : `Otros ${sinLineaBase} trámites esperan`} que Capital Humano cargue sus tiempos de antes para sumarse a la comparación.`}
               </p>
@@ -110,7 +111,7 @@ export function VistaTablero({
                 </span>
                 <div>
                   <p className="text-2xl font-semibold">{diasAhorrados.toLocaleString("es-AR")}</p>
-                  <p className="text-xs text-muted-foreground">días de espera ahorrados a los agentes</p>
+                  <p className="text-xs text-muted-foreground">días hábiles de espera ahorrados a los agentes</p>
                 </div>
               </div>
             )}
@@ -301,7 +302,7 @@ export function VistaTablero({
 
         <section className="rounded-2xl border bg-card p-5 sm:p-6 print:break-inside-avoid">
           <h2 className="font-medium">Demora por tipo de trámite</h2>
-          <p className="mb-5 text-sm text-muted-foreground">Promedio real frente a la demora previa y al objetivo</p>
+          <p className="mb-5 text-sm text-muted-foreground">Días hábiles hasta el cierre frente a la demora previa y al objetivo</p>
           <TiemposPorTipo datos={porTipo} />
         </section>
       </div>

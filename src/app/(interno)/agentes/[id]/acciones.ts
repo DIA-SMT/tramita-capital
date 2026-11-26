@@ -11,11 +11,13 @@ const Civitas = z.object({
   liquida: z.boolean().nullable(),
   fechaIngreso: z.iso.date().nullable(),
   situacionRevista: z.string().trim().max(120),
+  sexo: z.enum(["F", "M"]).nullable(),
 })
 
 /**
  * Datos de Civitas del agente, cargados a mano por Registro, Liquidación o Administración hasta que haya importación
- * o API (migración 001900). Con «Liquida SÍ» al día, su próximo certificado de trabajo sale al pedirlo.
+ * o API (migraciones 001900 y 002100). Con «Liquida SÍ» al día, su próximo certificado de trabajo sale al pedirlo; con
+ * el sexo, el catálogo no le ofrece los trámites que no le corresponden.
  */
 export async function actualizarDatosCivitas(entrada: z.input<typeof Civitas>): Promise<Resultado> {
   const d = Civitas.safeParse(entrada)
@@ -26,6 +28,7 @@ export async function actualizarDatosCivitas(entrada: z.input<typeof Civitas>): 
     p_liquida: d.data.liquida,
     p_fecha_ingreso: d.data.fechaIngreso,
     p_situacion_revista: d.data.situacionRevista || null,
+    p_sexo: d.data.sexo,
   })
   if (error) return { ok: false, error: error.message }
   revalidatePath(`/agentes/${d.data.perfilId}`)

@@ -4,6 +4,7 @@ import type { Database } from "@/lib/database.types"
 import { leerDatos, nombreCompleto } from "@/lib/dominio"
 import { leerProtocolo } from "@/lib/firma"
 import type { EntradaLegajo, FichaAgente } from "@/lib/vistas"
+import { esSexo } from "@/lib/sexo"
 
 type Cliente = SupabaseClient<Database>
 
@@ -51,7 +52,7 @@ export async function cargarFichaAgente(supabase: Cliente, perfilId: string, con
   const [{ data: perfil }, { data: basicos }, { data: expedientes }, legajo, { data: novedades }] = await Promise.all([
     supabase
       .from("perfiles")
-      .select("nombre, apellido, legajo, cuil, reparticion, categoria, email, telefono, liquida, liquida_al, fecha_ingreso, situacion_revista")
+      .select("nombre, apellido, legajo, cuil, reparticion, categoria, email, telefono, liquida, liquida_al, fecha_ingreso, situacion_revista, sexo")
       .eq("id", perfilId)
       .maybeSingle(),
     supabase.rpc("perfiles_basicos", { p_ids: [perfilId] }),
@@ -87,7 +88,13 @@ export async function cargarFichaAgente(supabase: Cliente, perfilId: string, con
           categoria: perfil.categoria,
           email: perfil.email,
           telefono: perfil.telefono,
-          civitas: { liquida: perfil.liquida, liquidaAl: perfil.liquida_al, fechaIngreso: perfil.fecha_ingreso, situacionRevista: perfil.situacion_revista },
+          civitas: {
+            liquida: perfil.liquida,
+            liquidaAl: perfil.liquida_al,
+            fechaIngreso: perfil.fecha_ingreso,
+            situacionRevista: perfil.situacion_revista,
+            sexo: esSexo(perfil.sexo) ? perfil.sexo : null,
+          },
         }
       : null,
     tramites: (expedientes ?? []).map(({ tipo, area, ...e }) => ({ ...e, tipo: { nombre: tipo?.nombre ?? "Trámite", icono: tipo?.icono ?? null }, area: area?.nombre ?? null })),

@@ -70,6 +70,7 @@ export default async function Tablero({ searchParams }: PageProps<"/tablero">) {
         lineaBase: t.linea_base_dias != null ? Number(t.linea_base_dias) : null,
         plazo: t.plazo_dias,
         resueltos: Number(t.resueltos),
+        cerrados: Number(t.cerrados ?? 0),
         total: Number(t.total),
       }))}
       carga={(carga ?? []).map((c) => ({ ...c, asignados: Number(c.asignados), fojas_30d: Number(c.fojas_30d) }))}

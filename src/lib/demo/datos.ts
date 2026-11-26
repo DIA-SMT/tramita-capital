@@ -32,6 +32,7 @@ import { guardarPuntos, resumenRecorrido, type Punto } from "@/lib/recorrido"
 import { guardarHijos, resumenHijos, type Hijo } from "@/lib/hijos"
 import type { DatosCertificado } from "@/lib/certificado"
 import type { ImportacionVista } from "@/app/(interno)/datos-civitas/vista"
+import type { Sexo } from "@/lib/sexo"
 
 const ahora = Date.now()
 const hace = (horas: number) => new Date(ahora - horas * 3_600_000).toISOString()
@@ -145,6 +146,7 @@ export const TIPOS: Tipo[] = CATALOGO_SEMILLA.map((t) => ({
   reconsideracion: t.reconsideracion ?? null,
   altas_adicionales: t.altas_adicionales ?? [],
   emision_automatica: t.emision_automatica ?? false,
+  solo_sexo: t.solo_sexo ?? null,
   created_at: hace(800),
   updated_at: hace(800),
 }))
@@ -386,11 +388,12 @@ const MELLIZOS_DEMO: Hijo[] = [
 ]
 
 // Certificado de trabajo (migración 001900). Datos de Civitas de la demo: Ana tiene «Liquida SÍ» al día (su certificado
-// sale al pedirlo); Jorge no tiene el dato (su pedido espera en Registro).
-type CivitasDemo = { liquida: boolean | null; liquidaAl: string | null; fechaIngreso: string | null; situacionRevista: string | null }
-const SIN_DATO_CIVITAS: CivitasDemo = { liquida: null, liquidaAl: null, fechaIngreso: null, situacionRevista: null }
+// sale al pedirlo); Jorge no tiene el dato (su pedido espera en Registro). El sexo (migración 002100): Ana, F; Jorge, M.
+type CivitasDemo = { liquida: boolean | null; liquidaAl: string | null; fechaIngreso: string | null; situacionRevista: string | null; sexo: Sexo | null }
+const SIN_DATO_CIVITAS: CivitasDemo = { liquida: null, liquidaAl: null, fechaIngreso: null, situacionRevista: null, sexo: null }
 const CIVITAS_DEMO: Record<string, CivitasDemo> = {
-  "p-ana": { liquida: true, liquidaAl: hace(24 * 6).slice(0, 10), fechaIngreso: "2014-03-03", situacionRevista: "planta permanente" },
+  "p-ana": { liquida: true, liquidaAl: hace(24 * 6).slice(0, 10), fechaIngreso: "2014-03-03", situacionRevista: "planta permanente", sexo: "F" },
+  "p-jorge": { ...SIN_DATO_CIVITAS, sexo: "M" },
 }
 const CUIL_DEMO: Record<string, string> = { "p-ana": "27-30111222-4", "p-jorge": "20-27444555-6" }
 const AUTORIZACION_DEMO = { autorizada: true as const, aclaracion: "Laura Campos", cargo: "Directora de Capital Humano", desde: "2026-11-17T12:00:00.000Z" }
@@ -1636,7 +1639,7 @@ export function impactoDemo(dias: number): ImpactoMetricas {
 
 const metrica = (codigo: string, promedio: number, resueltos: number, total: number): MetricaTipo => {
   const t = tipo(codigo)
-  return { codigo, nombre: t.nombre, promedio, lineaBase: t.linea_base_dias, plazo: t.plazo_dias, resueltos, total }
+  return { codigo, nombre: t.nombre, promedio, lineaBase: t.linea_base_dias, plazo: t.plazo_dias, resueltos, cerrados: resueltos, total }
 }
 
 export const POR_TIPO: MetricaTipo[] = [

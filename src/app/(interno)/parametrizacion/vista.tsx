@@ -66,7 +66,7 @@ export function VistaParametrizacion({ tipos, pasos, plantillas }: DatosParametr
                   <span className="inline-flex items-center gap-1">
                     <Clock className="size-3.5" /> Objetivo {t.plazo_dias ?? "—"} d
                   </span>
-                  <span>Antes: {t.linea_base_dias ?? "sin medir"}</span>
+                  <span>Antes: {t.linea_base_dias != null ? `${t.linea_base_dias} d hábiles` : "sin medir"}</span>
                   {t.pasos_actuales != null && (
                     <span className="font-medium text-foreground">
                       {t.pasos_actuales} → {circuito.length} pasos

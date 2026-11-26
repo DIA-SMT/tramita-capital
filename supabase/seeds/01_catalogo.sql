@@ -20,7 +20,7 @@ insert into public.areas (codigo, nombre, descripcion) values
   ('DIR', 'Dirección de Capital Humano', 'Control y firma de resoluciones'),
   ('LIQ', 'Liquidación de Haberes', 'Impacto de las novedades en la liquidación'),
   ('HYS', 'Departamento de Higiene y Seguridad', 'Control del recorrido entre el domicilio y el lugar de trabajo (cobertura de accidentes in itinere)'),
-  ('REG', 'Departamento de Registro', 'Certificados de trabajo y datos de Civitas del personal («Liquida SÍ», ingreso y situación de revista)')
+  ('REG', 'Departamento de Registro', 'Certificados de trabajo y datos de Civitas del personal («Liquida SÍ», ingreso, situación de revista y sexo)')
 on conflict (codigo) do update set nombre = excluded.nombre, descripcion = excluded.descripcion;
 
 -- Áreas ajenas a Capital Humano: se borran si no tienen circuitos, expedientes ni fojas (las membresías caen en cascada)
@@ -40,7 +40,7 @@ delete from public.tipos_tramite t
 -- Tipos de trámite
 insert into public.tipos_tramite
   (codigo, nombre, descripcion, categoria, icono, normativa, requisitos, formulario, plazo_dias, linea_base_dias,
-   prioridad_base, reservado, activo, codigo_relevamiento, oficina, pasos_actuales, documentacion_final, es_recurso, reconsideracion, altas_adicionales, emision_automatica)
+   prioridad_base, reservado, activo, codigo_relevamiento, oficina, pasos_actuales, documentacion_final, es_recurso, reconsideracion, altas_adicionales, emision_automatica, solo_sexo)
 values
 (
   'BONIF-TIT-SEC', 'Adicional por título secundario',
@@ -49,9 +49,9 @@ values
   'Decretos N.º 82/77, 23/81, 1320/01 y 143/79 (art. 5º) y Ordenanza N.º 3537/04, según el modelo de resolución del Área Bonificaciones. Porcentaje: 17,5 % de la categoría de revista.',
   '[{"clave":"certificado_analitico","nombre":"Certificado analítico","descripcion":"Copia certificada","obligatorio":true}]'::jsonb,
   '[{"clave":"titulo_obtenido","etiqueta":"Título obtenido","tipo":"texto","obligatorio":true,"ayuda":"Tal como figura en el diploma"},{"clave":"institucion","etiqueta":"Establecimiento que lo expide","tipo":"texto","obligatorio":true},{"clave":"localidad_institucion","etiqueta":"Localidad del establecimiento","tipo":"texto","obligatorio":true},{"clave":"domicilio_institucion","etiqueta":"Domicilio del establecimiento","tipo":"texto","obligatorio":false},{"clave":"mail_institucion","etiqueta":"Mail del establecimiento","tipo":"texto","obligatorio":false,"ayuda":"Sirve para pedir la verificación del título"},{"clave":"fecha_egreso","etiqueta":"Fecha de egreso","tipo":"fecha","obligatorio":false},{"clave":"observaciones","etiqueta":"Observaciones","tipo":"texto_largo","obligatorio":false}]'::jsonb,
-  10, null, 'normal', false, true,
+  10, 68, 'normal', false, true,
   '001', 'Área Bonificaciones', 8, array['certificado_analitico']::text[],
-  false, 'RECON-BONIF', '{}'::text[], false
+  false, 'RECON-BONIF', '{}'::text[], false, null
 ),
 (
   'BONIF-TIT-TER', 'Adicional por título terciario',
@@ -60,9 +60,9 @@ values
   'Decretos N.º 82/77, 23/81, 1320/01 y 143/79 (art. 5º) y Ordenanza N.º 3537/04, según el modelo de resolución del Área Bonificaciones. [COMPLETAR por Capital Humano: porcentaje para el título terciario y si depende de la duración de la carrera].',
   '[{"clave":"certificado_analitico","nombre":"Certificado analítico","descripcion":"Copia certificada","obligatorio":true},{"clave":"diploma","nombre":"Diploma autenticado","descripcion":"Copia certificada, anverso y reverso","obligatorio":true}]'::jsonb,
   '[{"clave":"titulo_obtenido","etiqueta":"Título obtenido","tipo":"texto","obligatorio":true,"ayuda":"Tal como figura en el diploma"},{"clave":"duracion","etiqueta":"Duración de la carrera (años)","tipo":"numero","obligatorio":true,"ayuda":"Según el plan de estudios"},{"clave":"institucion","etiqueta":"Establecimiento que lo expide","tipo":"texto","obligatorio":true},{"clave":"localidad_institucion","etiqueta":"Localidad del establecimiento","tipo":"texto","obligatorio":true},{"clave":"domicilio_institucion","etiqueta":"Domicilio del establecimiento","tipo":"texto","obligatorio":false},{"clave":"mail_institucion","etiqueta":"Mail del establecimiento","tipo":"texto","obligatorio":false,"ayuda":"Sirve para pedir la verificación del título"},{"clave":"fecha_egreso","etiqueta":"Fecha de egreso","tipo":"fecha","obligatorio":false},{"clave":"observaciones","etiqueta":"Observaciones","tipo":"texto_largo","obligatorio":false}]'::jsonb,
-  10, null, 'normal', false, true,
+  10, 68, 'normal', false, true,
   '002', 'Área Bonificaciones', 8, array['certificado_analitico', 'diploma']::text[],
-  false, 'RECON-BONIF', '{}'::text[], false
+  false, 'RECON-BONIF', '{}'::text[], false, null
 ),
 (
   'BONIF-TIT-UNI', 'Adicional por título universitario',
@@ -71,9 +71,9 @@ values
   'Decretos N.º 82/77, 23/81, 1320/01 y 143/79 (art. 5º) y Ordenanza N.º 3537/04, según el modelo de resolución del Área Bonificaciones. Porcentaje: 50 % de la categoría de revista para títulos universitarios de grado de 5 años de duración (según el dictamen modelo del área). [COMPLETAR por Capital Humano: porcentaje para carreras de grado de menor duración y de pregrado].',
   '[{"clave":"diploma","nombre":"Diploma autenticado","descripcion":"Copia certificada, anverso y reverso","obligatorio":true}]'::jsonb,
   '[{"clave":"titulo_obtenido","etiqueta":"Título obtenido","tipo":"texto","obligatorio":true,"ayuda":"Tal como figura en el diploma"},{"clave":"duracion","etiqueta":"Duración de la carrera (años)","tipo":"numero","obligatorio":true,"ayuda":"Según el plan de estudios"},{"clave":"institucion","etiqueta":"Establecimiento que lo expide","tipo":"texto","obligatorio":true},{"clave":"localidad_institucion","etiqueta":"Localidad del establecimiento","tipo":"texto","obligatorio":true},{"clave":"domicilio_institucion","etiqueta":"Domicilio del establecimiento","tipo":"texto","obligatorio":false},{"clave":"mail_institucion","etiqueta":"Mail del establecimiento","tipo":"texto","obligatorio":false,"ayuda":"Sirve para pedir la verificación del título"},{"clave":"fecha_egreso","etiqueta":"Fecha de egreso","tipo":"fecha","obligatorio":false},{"clave":"observaciones","etiqueta":"Observaciones","tipo":"texto_largo","obligatorio":false}]'::jsonb,
-  10, null, 'normal', false, true,
+  10, 68, 'normal', false, true,
   '003', 'Área Bonificaciones', 8, array['diploma']::text[],
-  false, 'RECON-BONIF', '{}'::text[], false
+  false, 'RECON-BONIF', '{}'::text[], false, null
 ),
 (
   'BAJA-ESTUDIOS', 'Baja de asignación por hijo/a por interrupción de estudios',
@@ -82,9 +82,9 @@ values
   'Ordenanza N.º 546/75 de Asignaciones Familiares y su Decreto Reglamentario N.º 584/SEH/75. Competencia: Decreto N.º 143/G/79, art. 2º (según los modelos de resolución del Área Bonificaciones). [COMPLETAR por Capital Humano: montos vigentes]. Declaración jurada de interrupción de estudios: art. 19 del Decreto N.º 584/SEH/75 (falsedad de lo declarado).',
   '[{"clave":"certificado_estudios","nombre":"Certificado de estudios con fecha hasta","descripcion":"Indica hasta cuándo cursó el hijo/a","obligatorio":true},{"clave":"ddjj_interrupcion","nombre":"Declaración jurada de interrupción de estudios (Formulario 9.1)","descripcion":"Obligatoria si tu hijo/a es mayor de 15 años. La firman vos y el encargado de personal de tu repartición","obligatorio":false}]'::jsonb,
   '[{"clave":"familiar","etiqueta":"Apellido y nombre del hijo/a","tipo":"texto","obligatorio":true},{"clave":"dni_familiar","etiqueta":"DNI del hijo/a","tipo":"texto","obligatorio":true},{"clave":"fecha_nacimiento","etiqueta":"Fecha de nacimiento del hijo/a","tipo":"fecha","obligatorio":true},{"clave":"fecha_interrupcion","etiqueta":"Fecha de interrupción de los estudios","tipo":"fecha","obligatorio":true},{"clave":"observaciones","etiqueta":"Observaciones","tipo":"texto_largo","obligatorio":false}]'::jsonb,
-  10, null, 'normal', false, true,
+  10, 68, 'normal', false, true,
   '004', 'Área Bonificaciones', 8, '{}'::text[],
-  false, null, '{}'::text[], false
+  false, null, '{}'::text[], false, null
 ),
 (
   'BAJA-DIVORCIO', 'Baja de asignación por cónyuge por divorcio',
@@ -93,9 +93,9 @@ values
   'Ordenanza N.º 546/75 de Asignaciones Familiares y su Decreto Reglamentario N.º 584/SEH/75. Competencia: Decreto N.º 143/G/79, art. 2º (según los modelos de resolución del Área Bonificaciones). [COMPLETAR por Capital Humano: montos vigentes].',
   '[{"clave":"sentencia_divorcio","nombre":"Sentencia judicial de divorcio","descripcion":"O acta de matrimonio con la anotación del divorcio","obligatorio":true}]'::jsonb,
   '[{"clave":"familiar","etiqueta":"Apellido y nombre del/de la ex cónyuge","tipo":"texto","obligatorio":true},{"clave":"dni_familiar","etiqueta":"DNI del/de la ex cónyuge","tipo":"texto","obligatorio":true},{"clave":"fecha_divorcio","etiqueta":"Fecha de la sentencia de divorcio","tipo":"fecha","obligatorio":true},{"clave":"observaciones","etiqueta":"Observaciones","tipo":"texto_largo","obligatorio":false}]'::jsonb,
-  5, null, 'normal', false, true,
+  5, 68, 'normal', false, true,
   '005', 'Área Bonificaciones', 8, array['sentencia_divorcio']::text[],
-  false, 'RECON-BONIF', '{}'::text[], false
+  false, 'RECON-BONIF', '{}'::text[], false, null
 ),
 (
   'BAJA-FALLECIMIENTO', 'Baja de asignación por fallecimiento',
@@ -104,9 +104,9 @@ values
   'Ordenanza N.º 546/75 de Asignaciones Familiares y su Decreto Reglamentario N.º 584/SEH/75. Competencia: Decreto N.º 143/G/79, art. 2º (según los modelos de resolución del Área Bonificaciones). [COMPLETAR por Capital Humano: montos vigentes].',
   '[{"clave":"acta_defuncion","nombre":"Acta de defunción","obligatorio":true}]'::jsonb,
   '[{"clave":"vinculo","etiqueta":"Vínculo con la persona fallecida","tipo":"seleccion","obligatorio":true,"opciones":["Cónyuge","Hijo/a"]},{"clave":"familiar","etiqueta":"Apellido y nombre del familiar","tipo":"texto","obligatorio":true},{"clave":"dni_familiar","etiqueta":"DNI del familiar","tipo":"texto","obligatorio":true},{"clave":"fecha_fallecimiento","etiqueta":"Fecha de fallecimiento","tipo":"fecha","obligatorio":true},{"clave":"observaciones","etiqueta":"Observaciones","tipo":"texto_largo","obligatorio":false}]'::jsonb,
-  5, null, 'normal', false, true,
+  5, 68, 'normal', false, true,
   '006', 'Área Bonificaciones', 8, array['acta_defuncion']::text[],
-  false, 'RECON-BONIF', '{}'::text[], false
+  false, 'RECON-BONIF', '{}'::text[], false, null
 ),
 (
   'BAJA-PARTICULAR', 'Baja de asignación por hijo/a por motivos particulares',
@@ -115,9 +115,9 @@ values
   'Ordenanza N.º 546/75 de Asignaciones Familiares y su Decreto Reglamentario N.º 584/SEH/75. Competencia: Decreto N.º 143/G/79, art. 2º (según los modelos de resolución del Área Bonificaciones). [COMPLETAR por Capital Humano: montos vigentes].',
   '[]'::jsonb,
   '[{"clave":"familiar","etiqueta":"Apellido y nombre del hijo/a","tipo":"texto","obligatorio":true},{"clave":"dni_familiar","etiqueta":"DNI del hijo/a","tipo":"texto","obligatorio":true},{"clave":"fecha_nacimiento","etiqueta":"Fecha de nacimiento del hijo/a","tipo":"fecha","obligatorio":true},{"clave":"desde","etiqueta":"A partir de","tipo":"fecha","obligatorio":true},{"clave":"motivo","etiqueta":"Motivo","tipo":"texto_largo","obligatorio":true},{"clave":"observaciones","etiqueta":"Observaciones","tipo":"texto_largo","obligatorio":false}]'::jsonb,
-  10, null, 'normal', false, true,
+  10, 68, 'normal', false, true,
   '007', 'Área Bonificaciones', 5, '{}'::text[],
-  false, null, '{}'::text[], false
+  false, null, '{}'::text[], false, null
 ),
 (
   'ESC-FIN', 'Certificado de fin de clases',
@@ -126,9 +126,9 @@ values
   'Competencia: Anexo III del Decreto N.º 2118/SG/04 y su ampliatorio Decreto N.º 2683/SEH/08 (según los modelos de resolución del Área Bonificaciones). Régimen de asignaciones familiares: Ordenanza N.º 546/75 y Decreto Reglamentario N.º 584/SEH/75. El certificado de inicio de clases se presenta dentro de los 60 días de iniciado el ciclo lectivo, ante el encargado de personal de la repartición. [COMPLETAR por Capital Humano: plazo del certificado de fin de clases y desde qué mes se liquida la escolaridad admitida fuera de término].',
   '[{"clave":"certificado_fin_clases","nombre":"Certificado escolar de fin de clases","descripcion":"Formulario de concurrencia escolar del Portal del Empleado, con sello y firma del establecimiento","obligatorio":true}]'::jsonb,
   '[{"clave":"ciclo_lectivo","etiqueta":"Ciclo lectivo","tipo":"numero","obligatorio":true},{"clave":"hijos","etiqueta":"Hijos/as que incluye el certificado","tipo":"texto_largo","obligatorio":true,"ayuda":"Solo los que te generan asignación por hijo/a. Para cada uno: apellido y nombre, DNI, curso o grado, e institución a la que asiste"},{"clave":"observaciones","etiqueta":"Observaciones","tipo":"texto_largo","obligatorio":false}]'::jsonb,
-  5, null, 'normal', false, true,
+  5, 68, 'normal', false, true,
   '008', 'Área Bonificaciones', 3, array['certificado_fin_clases']::text[],
-  false, null, '{}'::text[], false
+  false, null, '{}'::text[], false, null
 ),
 (
   'ESC-FIN-EXT', 'Certificado de fin de clases fuera de término',
@@ -137,9 +137,9 @@ values
   'Competencia: Anexo III del Decreto N.º 2118/SG/04 y su ampliatorio Decreto N.º 2683/SEH/08 (según los modelos de resolución del Área Bonificaciones). Régimen de asignaciones familiares: Ordenanza N.º 546/75 y Decreto Reglamentario N.º 584/SEH/75. El certificado de inicio de clases se presenta dentro de los 60 días de iniciado el ciclo lectivo, ante el encargado de personal de la repartición. [COMPLETAR por Capital Humano: plazo del certificado de fin de clases y desde qué mes se liquida la escolaridad admitida fuera de término].',
   '[{"clave":"certificado_fin_clases","nombre":"Certificado escolar de fin de clases","descripcion":"Formulario de concurrencia escolar del Portal del Empleado, con sello y firma del establecimiento","obligatorio":true}]'::jsonb,
   '[{"clave":"ciclo_lectivo","etiqueta":"Ciclo lectivo","tipo":"numero","obligatorio":true},{"clave":"hijos","etiqueta":"Hijos/as que incluye el certificado","tipo":"texto_largo","obligatorio":true,"ayuda":"Solo los que te generan asignación por hijo/a. Para cada uno: apellido y nombre, DNI, curso o grado, e institución a la que asiste"},{"clave":"motivo","etiqueta":"Motivo de la presentación fuera de término","tipo":"texto_largo","obligatorio":true},{"clave":"observaciones","etiqueta":"Observaciones","tipo":"texto_largo","obligatorio":false}]'::jsonb,
-  10, null, 'normal', false, true,
+  10, 68, 'normal', false, true,
   '009', 'Área Bonificaciones', 8, array['certificado_fin_clases']::text[],
-  false, 'RECON-BONIF', '{}'::text[], false
+  false, 'RECON-BONIF', '{}'::text[], false, null
 ),
 (
   'ESC-INICIO', 'Certificado de inicio de clases',
@@ -148,9 +148,9 @@ values
   'Competencia: Anexo III del Decreto N.º 2118/SG/04 y su ampliatorio Decreto N.º 2683/SEH/08 (según los modelos de resolución del Área Bonificaciones). Régimen de asignaciones familiares: Ordenanza N.º 546/75 y Decreto Reglamentario N.º 584/SEH/75. El certificado de inicio de clases se presenta dentro de los 60 días de iniciado el ciclo lectivo, ante el encargado de personal de la repartición. [COMPLETAR por Capital Humano: plazo del certificado de fin de clases y desde qué mes se liquida la escolaridad admitida fuera de término].',
   '[{"clave":"certificado_inicio_clases","nombre":"Certificado escolar de inicio de clases","descripcion":"Formulario de concurrencia escolar del Portal del Empleado, con sello y firma del establecimiento","obligatorio":true}]'::jsonb,
   '[{"clave":"ciclo_lectivo","etiqueta":"Ciclo lectivo","tipo":"numero","obligatorio":true},{"clave":"hijos","etiqueta":"Hijos/as que incluye el certificado","tipo":"texto_largo","obligatorio":true,"ayuda":"Solo los que te generan asignación por hijo/a. Para cada uno: apellido y nombre, DNI, curso o grado, e institución a la que asiste"},{"clave":"observaciones","etiqueta":"Observaciones","tipo":"texto_largo","obligatorio":false}]'::jsonb,
-  5, null, 'normal', false, true,
+  5, 68, 'normal', false, true,
   '010', 'Área Bonificaciones', 3, array['certificado_inicio_clases']::text[],
-  false, null, '{}'::text[], false
+  false, null, '{}'::text[], false, null
 ),
 (
   'ESC-INICIO-EXT', 'Certificado de inicio de clases fuera de término',
@@ -159,9 +159,9 @@ values
   'Competencia: Anexo III del Decreto N.º 2118/SG/04 y su ampliatorio Decreto N.º 2683/SEH/08 (según los modelos de resolución del Área Bonificaciones). Régimen de asignaciones familiares: Ordenanza N.º 546/75 y Decreto Reglamentario N.º 584/SEH/75. El certificado de inicio de clases se presenta dentro de los 60 días de iniciado el ciclo lectivo, ante el encargado de personal de la repartición. [COMPLETAR por Capital Humano: plazo del certificado de fin de clases y desde qué mes se liquida la escolaridad admitida fuera de término].',
   '[{"clave":"certificado_inicio_clases","nombre":"Certificado escolar de inicio de clases","descripcion":"Formulario de concurrencia escolar del Portal del Empleado, con sello y firma del establecimiento","obligatorio":true}]'::jsonb,
   '[{"clave":"ciclo_lectivo","etiqueta":"Ciclo lectivo","tipo":"numero","obligatorio":true},{"clave":"hijos","etiqueta":"Hijos/as que incluye el certificado","tipo":"texto_largo","obligatorio":true,"ayuda":"Solo los que te generan asignación por hijo/a. Para cada uno: apellido y nombre, DNI, curso o grado, e institución a la que asiste"},{"clave":"motivo","etiqueta":"Motivo de la presentación fuera de término","tipo":"texto_largo","obligatorio":true},{"clave":"observaciones","etiqueta":"Observaciones","tipo":"texto_largo","obligatorio":false}]'::jsonb,
-  10, null, 'normal', false, true,
+  10, 68, 'normal', false, true,
   '011', 'Área Bonificaciones', 8, array['certificado_inicio_clases']::text[],
-  false, 'RECON-BONIF', '{}'::text[], false
+  false, 'RECON-BONIF', '{}'::text[], false, null
 ),
 (
   'ASIG-FAM-NUM', 'Asignación familiar por familia numerosa',
@@ -170,9 +170,9 @@ values
   'Ordenanza N.º 546/75 de Asignaciones Familiares y su Decreto Reglamentario N.º 584/SEH/75. Competencia: Decreto N.º 143/G/79, art. 2º (según los modelos de resolución del Área Bonificaciones). [COMPLETAR por Capital Humano: montos vigentes]. En el pago por nacimiento y por hijo/a, el dictamen modelo cita la Ordenanza N.º 546/75, arts. 2º, 6º y 8º, y el Decreto Reglamentario N.º 584/75, arts. 3º, 5º, 7º y 15; el art. 6º de la Ordenanza exige una antigüedad y un plazo para solicitar la asignación. [COMPLETAR por Capital Humano: antigüedad mínima y plazo para solicitar]. Familia numerosa (según el área): corresponde al declarar el tercer hijo/a, siempre que ninguno de los tres sea mayor de 21 años y que los mayores de 15 perciban la asignación por escolaridad. Se pide por cada hijo/a; al declarar el tercero, se pide en el mismo trámite de la asignación por hijo/a.',
   '[{"clave":"acta_nacimiento","nombre":"Acta de nacimiento del hijo/a","descripcion":"Si pedís por varios hijos/as, juntá todas las actas en un solo archivo (PDF)","obligatorio":true},{"clave":"negativa_anses","nombre":"Negativa de ANSES de la madre o del padre","descripcion":"Certifica que el otro progenitor no percibe la asignación","obligatorio":true},{"clave":"certificado_escolaridad","nombre":"Certificado de escolaridad","descripcion":"Cuando el hijo/a está escolarizado (si son varios, en un solo archivo)","obligatorio":false}]'::jsonb,
   '[{"clave":"hijos","etiqueta":"Hijos/as","tipo":"hijos","obligatorio":true,"ayuda":"Los hijos/as por los que pedís la familia numerosa (desde el tercero)."},{"clave":"cantidad_hijos","etiqueta":"Cantidad de hijos/as a tu cargo","tipo":"numero","obligatorio":true},{"clave":"progenitor","etiqueta":"Apellido y nombre del otro progenitor","tipo":"texto","obligatorio":false,"ayuda":"El de la negativa de ANSES"},{"clave":"cuil_progenitor","etiqueta":"CUIL del otro progenitor","tipo":"texto","obligatorio":false},{"clave":"observaciones","etiqueta":"Observaciones","tipo":"texto_largo","obligatorio":false}]'::jsonb,
-  10, null, 'normal', false, true,
+  10, 68, 'normal', false, true,
   '012', 'Área Bonificaciones', 8, array['acta_nacimiento', 'certificado_escolaridad']::text[],
-  false, 'RECON-BONIF', '{}'::text[], false
+  false, 'RECON-BONIF', '{}'::text[], false, null
 ),
 (
   'ASIG-HIJO', 'Asignación familiar por hijo/a',
@@ -181,9 +181,9 @@ values
   'Ordenanza N.º 546/75 de Asignaciones Familiares y su Decreto Reglamentario N.º 584/SEH/75. Competencia: Decreto N.º 143/G/79, art. 2º (según los modelos de resolución del Área Bonificaciones). [COMPLETAR por Capital Humano: montos vigentes]. En el pago por nacimiento y por hijo/a, el dictamen modelo cita la Ordenanza N.º 546/75, arts. 2º, 6º y 8º, y el Decreto Reglamentario N.º 584/75, arts. 3º, 5º, 7º y 15; el art. 6º de la Ordenanza exige una antigüedad y un plazo para solicitar la asignación. [COMPLETAR por Capital Humano: antigüedad mínima y plazo para solicitar]. Según el área: hasta los 15 años se paga sin certificado de escolaridad; cumplidos los 15, para seguir percibiéndola hay que presentar los certificados de inicio y fin de clases.',
   '[{"clave":"acta_nacimiento","nombre":"Acta de nacimiento del hijo/a","descripcion":"Si pedís por varios hijos/as, juntá todas las actas en un solo archivo (PDF)","obligatorio":true},{"clave":"negativa_anses","nombre":"Negativa de ANSES de la madre o del padre","descripcion":"Certifica que el otro progenitor no percibe la asignación","obligatorio":true},{"clave":"certificado_escolaridad","nombre":"Certificado de escolaridad","descripcion":"Solo por los hijos/as de 15 años o más (si son varios, en un solo archivo)","obligatorio":false}]'::jsonb,
   '[{"clave":"hijos","etiqueta":"Hijos/as","tipo":"hijos","obligatorio":true,"ayuda":"Cargá todos los hijos/as por los que pedís la asignación: van en el mismo trámite y en la misma resolución."},{"clave":"familia_numerosa","etiqueta":"¿Pedís también la asignación por familia numerosa?","tipo":"seleccion","obligatorio":false,"opciones":["No","Sí"],"ayuda":"Corresponde desde el tercer hijo/a, si ninguno de los tres pasa los 21 años y los mayores de 15 cobran escolaridad."},{"clave":"progenitor","etiqueta":"Apellido y nombre del otro progenitor","tipo":"texto","obligatorio":false,"ayuda":"El de la negativa de ANSES"},{"clave":"cuil_progenitor","etiqueta":"CUIL del otro progenitor","tipo":"texto","obligatorio":false},{"clave":"observaciones","etiqueta":"Observaciones","tipo":"texto_largo","obligatorio":false}]'::jsonb,
-  10, null, 'normal', false, true,
+  10, 68, 'normal', false, true,
   '013', 'Área Bonificaciones', 8, array['acta_nacimiento', 'certificado_escolaridad']::text[],
-  false, 'RECON-BONIF', array['ASIG-FAM-NUM']::text[], false
+  false, 'RECON-BONIF', array['ASIG-FAM-NUM']::text[], false, null
 ),
 (
   'ASIG-HIJO-DISC', 'Asignación familiar por hijo/a con discapacidad',
@@ -192,9 +192,9 @@ values
   'Ordenanza N.º 546/75 de Asignaciones Familiares y su Decreto Reglamentario N.º 584/SEH/75. Competencia: Decreto N.º 143/G/79, art. 2º (según los modelos de resolución del Área Bonificaciones). [COMPLETAR por Capital Humano: montos vigentes]. En el pago por nacimiento y por hijo/a, el dictamen modelo cita la Ordenanza N.º 546/75, arts. 2º, 6º y 8º, y el Decreto Reglamentario N.º 584/75, arts. 3º, 5º, 7º y 15; el art. 6º de la Ordenanza exige una antigüedad y un plazo para solicitar la asignación. [COMPLETAR por Capital Humano: antigüedad mínima y plazo para solicitar]. Según el área: se paga sin límite de edad, aun después de los 21 años, mientras el Certificado Único de Discapacidad esté vigente; si vence, se corta la asignación. Se pide por cada hijo/a. Ley 26.378 (Convención sobre los Derechos de las Personas con Discapacidad).',
   '[{"clave":"cud","nombre":"Certificado Único de Discapacidad (CUD)","descripcion":"Vigente","obligatorio":true},{"clave":"acta_nacimiento","nombre":"Acta de nacimiento del hijo/a","descripcion":"Solo la primera vez (en el alta)","obligatorio":false},{"clave":"negativa_anses","nombre":"Negativa de ANSES de la madre o del padre","obligatorio":true}]'::jsonb,
   '[{"clave":"tipo_solicitud","etiqueta":"Tipo de solicitud","tipo":"seleccion","obligatorio":true,"opciones":["Alta","Renovación del CUD"]},{"clave":"familiar","etiqueta":"Apellido y nombre del hijo/a","tipo":"texto","obligatorio":true},{"clave":"dni_familiar","etiqueta":"DNI del hijo/a","tipo":"texto","obligatorio":true},{"clave":"fecha_nacimiento","etiqueta":"Fecha de nacimiento del hijo/a","tipo":"fecha","obligatorio":true},{"clave":"vencimiento_cud","etiqueta":"Vencimiento del CUD","tipo":"fecha","obligatorio":true,"ayuda":"Sirve para avisarte antes de que venza"},{"clave":"progenitor","etiqueta":"Apellido y nombre del otro progenitor","tipo":"texto","obligatorio":false,"ayuda":"El de la negativa de ANSES"},{"clave":"cuil_progenitor","etiqueta":"CUIL del otro progenitor","tipo":"texto","obligatorio":false},{"clave":"observaciones","etiqueta":"Observaciones","tipo":"texto_largo","obligatorio":false,"ayuda":"No incluyas diagnósticos: el CUD ya los contiene"}]'::jsonb,
-  5, null, 'alta', true, true,
+  5, 68, 'alta', true, true,
   '014', 'Área Bonificaciones', 9, '{}'::text[],
-  false, 'RECON-BONIF', '{}'::text[], false
+  false, 'RECON-BONIF', '{}'::text[], false, null
 ),
 (
   'ASIG-MATRIMONIO', 'Asignación familiar por matrimonio (pago único)',
@@ -203,9 +203,9 @@ values
   'Ordenanza N.º 546/75 de Asignaciones Familiares y su Decreto Reglamentario N.º 584/SEH/75. Competencia: Decreto N.º 143/G/79, art. 2º (según los modelos de resolución del Área Bonificaciones). [COMPLETAR por Capital Humano: montos vigentes]. En el pago por nacimiento y por hijo/a, el dictamen modelo cita la Ordenanza N.º 546/75, arts. 2º, 6º y 8º, y el Decreto Reglamentario N.º 584/75, arts. 3º, 5º, 7º y 15; el art. 6º de la Ordenanza exige una antigüedad y un plazo para solicitar la asignación. [COMPLETAR por Capital Humano: antigüedad mínima y plazo para solicitar]. Según el área: se dispone de un (1) año desde la fecha de celebración del matrimonio para solicitarla.',
   '[{"clave":"acta_matrimonio","nombre":"Acta de matrimonio","obligatorio":true}]'::jsonb,
   '[{"clave":"familiar","etiqueta":"Apellido y nombre del/de la cónyuge","tipo":"texto","obligatorio":true},{"clave":"dni_familiar","etiqueta":"DNI del/de la cónyuge","tipo":"texto","obligatorio":true},{"clave":"fecha_matrimonio","etiqueta":"Fecha de matrimonio","tipo":"fecha","obligatorio":true,"ayuda":"Tenés un año desde la celebración para pedirla"},{"clave":"observaciones","etiqueta":"Observaciones","tipo":"texto_largo","obligatorio":false}]'::jsonb,
-  10, null, 'normal', false, true,
+  10, 68, 'normal', false, true,
   '016', 'Área Bonificaciones', 8, array['acta_matrimonio']::text[],
-  false, 'RECON-BONIF', '{}'::text[], false
+  false, 'RECON-BONIF', '{}'::text[], false, null
 ),
 (
   'ASIG-NACIMIENTO', 'Asignación familiar por nacimiento (pago único)',
@@ -214,9 +214,9 @@ values
   'Ordenanza N.º 546/75 de Asignaciones Familiares y su Decreto Reglamentario N.º 584/SEH/75. Competencia: Decreto N.º 143/G/79, art. 2º (según los modelos de resolución del Área Bonificaciones). [COMPLETAR por Capital Humano: montos vigentes]. En el pago por nacimiento y por hijo/a, el dictamen modelo cita la Ordenanza N.º 546/75, arts. 2º, 6º y 8º, y el Decreto Reglamentario N.º 584/75, arts. 3º, 5º, 7º y 15; el art. 6º de la Ordenanza exige una antigüedad y un plazo para solicitar la asignación. [COMPLETAR por Capital Humano: antigüedad mínima y plazo para solicitar].',
   '[{"clave":"acta_nacimiento","nombre":"Acta de nacimiento del hijo/a","descripcion":"Si pedís por varios hijos/as, juntá todas las actas en un solo archivo (PDF)","obligatorio":true},{"clave":"negativa_anses","nombre":"Negativa de ANSES de la madre o del padre","descripcion":"Certifica que el otro progenitor no percibe la asignación","obligatorio":true},{"clave":"no_percepcion_empleador","nombre":"Certificado de no percepción de salario familiar del empleador","descripcion":"Solo si la negativa de ANSES muestra al otro progenitor como trabajador registrado","obligatorio":false},{"clave":"certificado_discapacidad","nombre":"Certificado Único de Discapacidad (CUD)","descripcion":"Solo si el hijo/a tiene discapacidad: se tramita junto con la asignación por hijo/a con discapacidad","obligatorio":false}]'::jsonb,
   '[{"clave":"hijos","etiqueta":"Hijos/as","tipo":"hijos","obligatorio":true,"ayuda":"Si nacieron mellizos o más, cargalos a todos: van en el mismo trámite."},{"clave":"asignacion_hijo","etiqueta":"¿Pedís también la asignación mensual por hijo/a?","tipo":"seleccion","obligatorio":true,"opciones":["Sí","No"],"ayuda":"Con un hijo/a recién nacido/a se piden las dos: el pago único por nacimiento y la asignación mensual. Van en el mismo trámite y en la misma resolución."},{"clave":"familia_numerosa","etiqueta":"¿Pedís también la asignación por familia numerosa?","tipo":"seleccion","obligatorio":false,"opciones":["No","Sí"],"ayuda":"Si con este nacimiento llegás a tres hijos/as o más, ninguno de los tres pasa los 21 años y los mayores de 15 cobran escolaridad."},{"clave":"progenitor","etiqueta":"Apellido y nombre del otro progenitor","tipo":"texto","obligatorio":false,"ayuda":"El de la negativa de ANSES"},{"clave":"cuil_progenitor","etiqueta":"CUIL del otro progenitor","tipo":"texto","obligatorio":false},{"clave":"observaciones","etiqueta":"Observaciones","tipo":"texto_largo","obligatorio":false}]'::jsonb,
-  10, null, 'normal', false, true,
+  10, 68, 'normal', false, true,
   '017', 'Área Bonificaciones', 8, array['acta_nacimiento', 'certificado_discapacidad']::text[],
-  false, 'RECON-BONIF', array['ASIG-HIJO', 'ASIG-FAM-NUM']::text[], false
+  false, 'RECON-BONIF', array['ASIG-HIJO', 'ASIG-FAM-NUM']::text[], false, null
 ),
 (
   'ASIG-PRENATAL', 'Asignación familiar prenatal (agente embarazada)',
@@ -225,9 +225,9 @@ values
   'Ordenanza N.º 546/75 de Asignaciones Familiares y su Decreto Reglamentario N.º 584/SEH/75. Competencia: Decreto N.º 143/G/79, art. 2º (según los modelos de resolución del Área Bonificaciones). [COMPLETAR por Capital Humano: montos vigentes]. En el pago por nacimiento y por hijo/a, el dictamen modelo cita la Ordenanza N.º 546/75, arts. 2º, 6º y 8º, y el Decreto Reglamentario N.º 584/75, arts. 3º, 5º, 7º y 15; el art. 6º de la Ordenanza exige una antigüedad y un plazo para solicitar la asignación. [COMPLETAR por Capital Humano: antigüedad mínima y plazo para solicitar]. [COMPLETAR por Capital Humano: semanas mínimas de gestación y período de pago].',
   '[{"clave":"certificado_medico_fpp","nombre":"Certificado médico con fecha probable de parto","obligatorio":true},{"clave":"ecografia","nombre":"Ecografía","obligatorio":true}]'::jsonb,
   '[{"clave":"fecha_probable_parto","etiqueta":"Fecha probable de parto","tipo":"fecha","obligatorio":true}]'::jsonb,
-  10, null, 'normal', true, true,
+  10, 68, 'normal', true, true,
   '018', 'Área Bonificaciones', 10, array['certificado_medico_fpp', 'ecografia']::text[],
-  false, 'RECON-BONIF', '{}'::text[], false
+  false, 'RECON-BONIF', '{}'::text[], false, 'F'
 ),
 (
   'ASIG-PRENATAL-VARON', 'Asignación familiar prenatal (cónyuge o conviviente embarazada)',
@@ -236,9 +236,9 @@ values
   'Ordenanza N.º 546/75 de Asignaciones Familiares y su Decreto Reglamentario N.º 584/SEH/75. Competencia: Decreto N.º 143/G/79, art. 2º (según los modelos de resolución del Área Bonificaciones). [COMPLETAR por Capital Humano: montos vigentes]. En el pago por nacimiento y por hijo/a, el dictamen modelo cita la Ordenanza N.º 546/75, arts. 2º, 6º y 8º, y el Decreto Reglamentario N.º 584/75, arts. 3º, 5º, 7º y 15; el art. 6º de la Ordenanza exige una antigüedad y un plazo para solicitar la asignación. [COMPLETAR por Capital Humano: antigüedad mínima y plazo para solicitar]. [COMPLETAR por Capital Humano: semanas mínimas de gestación y período de pago].',
   '[{"clave":"certificado_medico_fpp","nombre":"Certificado médico con fecha probable de parto","obligatorio":true},{"clave":"ecografia","nombre":"Ecografía","obligatorio":true},{"clave":"acta_vinculo","nombre":"Acta de matrimonio o de unión convivencial","obligatorio":true},{"clave":"negativa_anses","nombre":"Negativa de ANSES de la madre","descripcion":"Certifica que la madre no percibe la asignación","obligatorio":true}]'::jsonb,
   '[{"clave":"familiar","etiqueta":"Apellido y nombre de tu cónyuge o conviviente","tipo":"texto","obligatorio":true},{"clave":"dni_familiar","etiqueta":"DNI de tu cónyuge o conviviente","tipo":"texto","obligatorio":true},{"clave":"cuil_familiar","etiqueta":"CUIL de tu cónyuge o conviviente","tipo":"texto","obligatorio":false,"ayuda":"El de la negativa de ANSES"},{"clave":"vinculo","etiqueta":"Vínculo","tipo":"seleccion","obligatorio":true,"opciones":["Matrimonio","Unión convivencial"]},{"clave":"fecha_probable_parto","etiqueta":"Fecha probable de parto","tipo":"fecha","obligatorio":true}]'::jsonb,
-  10, null, 'normal', true, true,
+  10, 68, 'normal', true, true,
   '019', 'Área Bonificaciones', 10, array['certificado_medico_fpp', 'ecografia']::text[],
-  false, 'RECON-BONIF', '{}'::text[], false
+  false, 'RECON-BONIF', '{}'::text[], false, null
 ),
 (
   'ASIG-CONYUGE', 'Asignación familiar por cónyuge',
@@ -247,9 +247,9 @@ values
   'Ordenanza N.º 546/75 de Asignaciones Familiares y su Decreto Reglamentario N.º 584/SEH/75. Competencia: Decreto N.º 143/G/79, art. 2º (según los modelos de resolución del Área Bonificaciones). [COMPLETAR por Capital Humano: montos vigentes]. En el pago por nacimiento y por hijo/a, el dictamen modelo cita la Ordenanza N.º 546/75, arts. 2º, 6º y 8º, y el Decreto Reglamentario N.º 584/75, arts. 3º, 5º, 7º y 15; el art. 6º de la Ordenanza exige una antigüedad y un plazo para solicitar la asignación. [COMPLETAR por Capital Humano: antigüedad mínima y plazo para solicitar].',
   '[{"clave":"acta_matrimonio","nombre":"Acta de matrimonio","obligatorio":true},{"clave":"certificado_discapacidad","nombre":"Certificado Único de Discapacidad (CUD) del/de la cónyuge","descripcion":"Solo si tu cónyuge tiene discapacidad","obligatorio":false}]'::jsonb,
   '[{"clave":"familiar","etiqueta":"Apellido y nombre del/de la cónyuge","tipo":"texto","obligatorio":true},{"clave":"dni_familiar","etiqueta":"DNI del/de la cónyuge","tipo":"texto","obligatorio":true},{"clave":"fecha_matrimonio","etiqueta":"Fecha de matrimonio","tipo":"fecha","obligatorio":true},{"clave":"conyuge_discapacidad","etiqueta":"¿Tu cónyuge tiene discapacidad?","tipo":"seleccion","obligatorio":true,"opciones":["No","Sí"]},{"clave":"observaciones","etiqueta":"Observaciones","tipo":"texto_largo","obligatorio":false}]'::jsonb,
-  10, null, 'normal', false, true,
+  10, 68, 'normal', false, true,
   '020', 'Área Bonificaciones', 8, array['acta_matrimonio']::text[],
-  false, 'RECON-BONIF', '{}'::text[], false
+  false, 'RECON-BONIF', '{}'::text[], false, null
 ),
 (
   'CAMBIO-DOMICILIO', 'Cambio de domicilio',
@@ -258,9 +258,9 @@ values
   'Formulario 19 (cambio de domicilio). El recorrido declarado entre el domicilio y el lugar de trabajo es el que se tiene en cuenta ante un accidente en el trayecto (in itinere). [COMPLETAR por Capital Humano: norma aplicable y plazo para informar el cambio].',
   '[]'::jsonb,
   '[{"clave":"domicilio_nuevo","etiqueta":"Nuevo domicilio","tipo":"texto","obligatorio":true,"ayuda":"Calle, número, piso y departamento"},{"clave":"barrio_localidad","etiqueta":"Barrio y localidad","tipo":"texto","obligatorio":true},{"clave":"desde","etiqueta":"Desde cuándo vivís ahí","tipo":"fecha","obligatorio":true},{"clave":"lugar_trabajo","etiqueta":"Dirección de tu lugar de trabajo","tipo":"texto","obligatorio":true,"ayuda":"Donde prestás servicios"},{"clave":"recorrido","etiqueta":"Recorrido de tu casa al trabajo","tipo":"recorrido","obligatorio":true,"ayuda":"Tocá el mapa para marcar tu casa, las esquinas por donde pasás y tu lugar de trabajo, en ese orden"},{"clave":"observaciones","etiqueta":"Observaciones","tipo":"texto_largo","obligatorio":false}]'::jsonb,
-  5, null, 'normal', false, true,
+  5, 87, 'normal', false, true,
   '021', 'Departamento de Higiene y Seguridad', 4, array['presentacion']::text[],
-  false, null, '{}'::text[], false
+  false, null, '{}'::text[], false, null
 ),
 (
   'CERT-TRABAJO', 'Certificado de trabajo',
@@ -271,7 +271,7 @@ values
   '[{"clave":"presentar_ante","etiqueta":"¿Ante quién lo vas a presentar?","tipo":"texto","obligatorio":false,"ayuda":"Por ejemplo, un banco o una institución. Si lo dejás vacío, dice «ante quien corresponda»."}]'::jsonb,
   1, null, 'normal', false, true,
   '022', 'Departamento de Registro', 3, '{}'::text[],
-  false, null, '{}'::text[], true
+  false, null, '{}'::text[], true, null
 ),
 (
   'LIC-EXAMEN', 'Licencia por examen',
@@ -282,7 +282,7 @@ values
   '[{"clave":"institucion","etiqueta":"Institución educativa","tipo":"texto","obligatorio":true},{"clave":"carrera","etiqueta":"Carrera","tipo":"texto","obligatorio":true},{"clave":"materia","etiqueta":"Materia / espacio curricular","tipo":"texto","obligatorio":true},{"clave":"fecha_examen","etiqueta":"Fecha del examen","tipo":"fecha","obligatorio":true},{"clave":"dias_solicitados","etiqueta":"Días de licencia solicitados","tipo":"numero","obligatorio":true,"ayuda":"Incluye el día del examen"}]'::jsonb,
   2, 35, 'normal', false, true,
   null, null, null, array['certificado_rendido']::text[],
-  false, null, '{}'::text[], false
+  false, null, '{}'::text[], false, null
 ),
 (
   'LIC-ENFERMEDAD', 'Licencia por enfermedad',
@@ -291,9 +291,9 @@ values
   'Decreto N.º 337/EH/77 (régimen de licencias), Ordenanza N.º 936/87 y su Decreto Reglamentario N.º 10/G/88, y Ordenanza N.º 223/84 (según el Formulario 15). Competencia: Decreto N.º 337/77, art. 64. Enfermedad: arts. 18 a 31 del Decreto N.º 337/EH/77 (art. 18: 30 días por año; art. 19: afecciones de largo tratamiento, 6 meses con goce íntegro y 6 meses al 50 %; art. 30: cada certificación por hasta 30 días, con nueva revisación). El aviso se da hasta 2 horas después del horario de ingreso y la entrevista con el certificado original es hasta las 11 h del día hábil siguiente. [COMPLETAR por Capital Humano: confirmar plazos y encuadre].',
   '[{"clave":"certificado_medico","nombre":"Certificado médico","descripcion":"Llevá el original a la entrevista en Medicina Laboral, hasta las 11 h del día hábil siguiente","obligatorio":true}]'::jsonb,
   '[{"clave":"fecha_desde","etiqueta":"Desde qué día","tipo":"fecha","obligatorio":true},{"clave":"domicilio_reposo","etiqueta":"Domicilio donde hacés reposo","tipo":"texto","obligatorio":true,"ayuda":"Para la visita domiciliaria de Medicina Laboral"},{"clave":"turno","etiqueta":"Tu turno de trabajo","tipo":"seleccion","obligatorio":true,"opciones":["Mañana","Tarde","Noche","Rotativo"]},{"clave":"dias_certificado","etiqueta":"Días que indica el certificado","tipo":"numero","obligatorio":false},{"clave":"observaciones","etiqueta":"Observaciones","tipo":"texto_largo","obligatorio":false,"ayuda":"No incluyas diagnósticos: el certificado ya los contiene"}]'::jsonb,
-  2, null, 'normal', true, true,
+  2, 53, 'normal', true, true,
   '027', 'Departamento de Medicina Laboral', 6, '{}'::text[],
-  false, 'RECON-MEDLAB', '{}'::text[], false
+  false, 'RECON-MEDLAB', '{}'::text[], false, null
 ),
 (
   'LIC-ACCIDENTE', 'Licencia por accidente de trabajo',
@@ -302,9 +302,9 @@ values
   'Decreto N.º 337/EH/77 (régimen de licencias), Ordenanza N.º 936/87 y su Decreto Reglamentario N.º 10/G/88, y Ordenanza N.º 223/84 (según el Formulario 15). Competencia: Decreto N.º 337/77, art. 64. Accidente de trabajo o enfermedad profesional: art. 28 del Decreto N.º 337/EH/77 (salario íntegro); in itinere, art. 29 (denuncia policial dentro de las 24 horas); art. 30 (certificaciones por hasta 30 días). [COMPLETAR por Capital Humano: régimen de riesgos del trabajo vigente y reintegro de la ART].',
   '[{"clave":"certificado_medico","nombre":"Certificado médico","descripcion":"Llevá el original a Medicina Laboral (vos o alguien autorizado); queda en tu ficha médica","obligatorio":true},{"clave":"denuncia_art","nombre":"Denuncia del accidente ante la ART","descripcion":"Si ya la hiciste","obligatorio":false},{"clave":"constancia_policial","nombre":"Denuncia policial","descripcion":"Solo si el accidente fue en el trayecto: dentro de las 24 horas","obligatorio":false}]'::jsonb,
   '[{"clave":"tipo_accidente","etiqueta":"Dónde ocurrió","tipo":"seleccion","obligatorio":true,"opciones":["En el lugar de trabajo","En el trayecto (in itinere)","En ocasión del trabajo","Enfermedad profesional"]},{"clave":"fecha_accidente","etiqueta":"Fecha del accidente","tipo":"fecha","obligatorio":true},{"clave":"circunstancias","etiqueta":"Cómo ocurrió","tipo":"texto_largo","obligatorio":true,"ayuda":"Lo que pasó, sin datos médicos"},{"clave":"fecha_desde","etiqueta":"Desde qué día","tipo":"fecha","obligatorio":true},{"clave":"domicilio_reposo","etiqueta":"Domicilio donde hacés reposo","tipo":"texto","obligatorio":true,"ayuda":"Para la visita domiciliaria de Medicina Laboral"},{"clave":"turno","etiqueta":"Tu turno de trabajo","tipo":"seleccion","obligatorio":true,"opciones":["Mañana","Tarde","Noche","Rotativo"]},{"clave":"dias_certificado","etiqueta":"Días que indica el certificado","tipo":"numero","obligatorio":false},{"clave":"observaciones","etiqueta":"Observaciones","tipo":"texto_largo","obligatorio":false,"ayuda":"No incluyas diagnósticos: el certificado ya los contiene"}]'::jsonb,
-  3, null, 'alta', true, true,
+  3, 29, 'alta', true, true,
   '023', 'Departamento de Medicina Laboral', 6, '{}'::text[],
-  false, 'RECON-MEDLAB', '{}'::text[], false
+  false, 'RECON-MEDLAB', '{}'::text[], false, null
 ),
 (
   'LIC-FAMILIAR-ENFERMO', 'Licencia por atención de familiar enfermo',
@@ -313,9 +313,9 @@ values
   'Decreto N.º 337/EH/77 (régimen de licencias), Ordenanza N.º 936/87 y su Decreto Reglamentario N.º 10/G/88, y Ordenanza N.º 223/84 (según el Formulario 15). Competencia: Decreto N.º 337/77, art. 64. Atención de familiar enfermo: art. 50 del Decreto N.º EH-337/77, Ordenanza N.º 936/87 y Decreto Reglamentario N.º 10/88: diez días hábiles por año calendario con percepción íntegra de haberes.',
   '[{"clave":"certificado_medico","nombre":"Certificado médico del familiar","descripcion":"Que indique que requiere tu atención personal","obligatorio":true},{"clave":"ddjj_familiar","nombre":"Declaración jurada de parentesco y grupo familiar","descripcion":"Para la justificación por familiar enfermo","obligatorio":true}]'::jsonb,
   '[{"clave":"familiar","etiqueta":"Apellido y nombre del familiar","tipo":"texto","obligatorio":true},{"clave":"dni_familiar","etiqueta":"DNI del familiar","tipo":"texto","obligatorio":true},{"clave":"parentesco","etiqueta":"Parentesco","tipo":"seleccion","obligatorio":true,"opciones":["Cónyuge o conviviente","Hijo/a","Padre o madre","Otro"]},{"clave":"fecha_desde","etiqueta":"Desde","tipo":"fecha","obligatorio":true},{"clave":"fecha_hasta","etiqueta":"Hasta","tipo":"fecha","obligatorio":true},{"clave":"observaciones","etiqueta":"Observaciones","tipo":"texto_largo","obligatorio":false,"ayuda":"No incluyas diagnósticos: el certificado ya los contiene"}]'::jsonb,
-  2, null, 'normal', true, true,
+  2, 53, 'normal', true, true,
   '028', 'Departamento de Medicina Laboral', 6, array['ddjj_familiar']::text[],
-  false, 'RECON-MEDLAB', '{}'::text[], false
+  false, 'RECON-MEDLAB', '{}'::text[], false, null
 ),
 (
   'LIC-FAMILIAR-DISC', 'Licencia especial por familiar con discapacidad',
@@ -324,9 +324,9 @@ values
   'Ordenanza N.º 5363/24 (licencia y asignación especial por hijo/a o cónyuge con discapacidad), art. 4º, de aplicación al personal de todas las reparticiones excepto la Dirección de Educación. Según el Formulario 3: licencia especial de 30 a 90 días por tratamiento dentro de la provincia o de 30 a 180 días fuera de la provincia, o pago especial; agotada la licencia con goce de haberes, se otorga sin goce hasta 60 días por tratamiento dentro de la provincia o 120 días fuera. Al terminar, el/la agente presenta en Medicina Laboral los certificados de los tratamientos realizados. [COMPLETAR por Capital Humano: monto del pago especial y vínculos alcanzados]. Ley 26.378 (Convención sobre los Derechos de las Personas con Discapacidad).',
   '[{"clave":"cud","nombre":"Certificado Único de Discapacidad (CUD)","descripcion":"Vigente","obligatorio":true},{"clave":"certificado_medico","nombre":"Certificado médico","descripcion":"Que indique si el tratamiento es dentro o fuera de la provincia, que requiere tu atención personal y permanente, y el tipo de tratamiento","obligatorio":true},{"clave":"plan_terapeutico","nombre":"Historia clínica y plan de tratamiento","descripcion":"Emitidos por los profesionales que atienden a tu familiar; si la discapacidad es neurológica, también la historia clínica del pediatra o neurólogo","obligatorio":true},{"clave":"acta_vinculo","nombre":"Acta de nacimiento o de matrimonio o unión convivencial","descripcion":"La que acredita el parentesco","obligatorio":true},{"clave":"copia_dni_familiar","nombre":"DNI del familiar","descripcion":"Copia","obligatorio":true},{"clave":"ddjj_grupo_familiar","nombre":"Declaración jurada de grupo familiar conviviente (Formulario 22)","obligatorio":false}]'::jsonb,
   '[{"clave":"vinculo","etiqueta":"Vínculo","tipo":"seleccion","obligatorio":true,"opciones":["Hijo/a","Cónyuge o conviviente"]},{"clave":"familiar","etiqueta":"Apellido y nombre del familiar","tipo":"texto","obligatorio":true},{"clave":"dni_familiar","etiqueta":"DNI del familiar","tipo":"texto","obligatorio":true},{"clave":"fecha_nacimiento","etiqueta":"Fecha de nacimiento del familiar","tipo":"fecha","obligatorio":true},{"clave":"convive","etiqueta":"¿Convive con vos?","tipo":"seleccion","obligatorio":true,"opciones":["Sí","No"]},{"clave":"solicita","etiqueta":"Qué pedís","tipo":"seleccion","obligatorio":true,"opciones":["Días de licencia","Pago especial","Días de licencia y pago especial"]},{"clave":"lugar_tratamiento","etiqueta":"Dónde es el tratamiento","tipo":"seleccion","obligatorio":true,"opciones":["Dentro de la provincia","Fuera de la provincia"],"ayuda":"Dentro de la provincia, de 30 a 90 días; fuera, de 30 a 180 días"},{"clave":"goce","etiqueta":"Goce de haberes","tipo":"seleccion","obligatorio":true,"opciones":["Con goce de haberes","Sin goce de haberes"],"ayuda":"Sin goce, solo si ya agotaste la licencia con goce: hasta 60 días dentro de la provincia o 120 fuera"},{"clave":"fecha_desde","etiqueta":"Desde","tipo":"fecha","obligatorio":true},{"clave":"fecha_hasta","etiqueta":"Hasta","tipo":"fecha","obligatorio":true},{"clave":"vencimiento_cud","etiqueta":"Vencimiento del CUD","tipo":"fecha","obligatorio":true},{"clave":"observaciones","etiqueta":"Observaciones","tipo":"texto_largo","obligatorio":false,"ayuda":"No incluyas diagnósticos: el certificado ya los contiene"}]'::jsonb,
-  5, null, 'alta', true, true,
+  5, 53, 'alta', true, true,
   '024', 'Departamento de Medicina Laboral', 9, array['cud']::text[],
-  false, 'RECON-MEDLAB', '{}'::text[], false
+  false, 'RECON-MEDLAB', '{}'::text[], false, null
 ),
 (
   'MAT-PREPARTO', 'Licencia por maternidad (preparto)',
@@ -335,9 +335,9 @@ values
   'Decreto N.º 337/EH/77 (régimen de licencias), Ordenanza N.º 936/87 y su Decreto Reglamentario N.º 10/G/88, y Ordenanza N.º 223/84 (según el Formulario 15). Competencia: Decreto N.º 337/77, art. 64. Maternidad: Decreto N.º 337/77, arts. 32 a 38, y su modificatoria, Ordenanza N.º 223/84, art. 1º. Requisitos: antigüedad mínima en el municipio superior a un mes y más de seis meses en cualquier actividad en relación de dependencia en los doce meses anteriores a la iniciación del último empleo. [COMPLETAR por Capital Humano: duración del preparto y del postparto, y días de preparto que se pasan al postparto].',
   '[{"clave":"certificado_medico","nombre":"Certificado médico con fecha probable de parto","obligatorio":true}]'::jsonb,
   '[{"clave":"fecha_desde","etiqueta":"Desde qué día","tipo":"fecha","obligatorio":true},{"clave":"fecha_probable_parto","etiqueta":"Fecha probable de parto","tipo":"fecha","obligatorio":true},{"clave":"dias_reduccion","etiqueta":"Días de preparto que pasás al postparto","tipo":"numero","obligatorio":false,"ayuda":"Si optás por reducir el preparto"},{"clave":"observaciones","etiqueta":"Observaciones","tipo":"texto_largo","obligatorio":false,"ayuda":"No incluyas diagnósticos: el certificado ya los contiene"}]'::jsonb,
-  3, null, 'alta', true, true,
+  3, 53, 'alta', true, true,
   '026', 'Departamento de Medicina Laboral', 6, array['certificado_medico']::text[],
-  false, 'RECON-MEDLAB', '{}'::text[], false
+  false, 'RECON-MEDLAB', '{}'::text[], false, 'F'
 ),
 (
   'MAT-POSTPARTO', 'Licencia por maternidad (postparto)',
@@ -346,9 +346,9 @@ values
   'Decreto N.º 337/EH/77 (régimen de licencias), Ordenanza N.º 936/87 y su Decreto Reglamentario N.º 10/G/88, y Ordenanza N.º 223/84 (según el Formulario 15). Competencia: Decreto N.º 337/77, art. 64. Maternidad: Decreto N.º E-H 337/77, art. 32 y siguientes, y su modificatoria, Ordenanza N.º 223/84. Permiso de lactancia: Decreto N.º 337/77, art. 39. [COMPLETAR por Capital Humano: duración del postparto y tratamiento de los días de preparto no gozados].',
   '[{"clave":"certificado_medico","nombre":"Certificado médico","descripcion":"Constancia médica del parto","obligatorio":true},{"clave":"acta_nacimiento","nombre":"Acta de nacimiento del hijo/a","obligatorio":true}]'::jsonb,
   '[{"clave":"familiar","etiqueta":"Apellido y nombre del hijo/a","tipo":"texto","obligatorio":true},{"clave":"dni_familiar","etiqueta":"DNI del hijo/a","tipo":"texto","obligatorio":true},{"clave":"fecha_nacimiento","etiqueta":"Fecha de nacimiento del hijo/a","tipo":"fecha","obligatorio":true},{"clave":"fecha_desde","etiqueta":"Desde qué día","tipo":"fecha","obligatorio":true},{"clave":"resolucion_preparto","etiqueta":"Resolución de la licencia preparto","tipo":"texto","obligatorio":false,"ayuda":"Si la tuviste: número de resolución o de expediente"},{"clave":"solicita_lactancia","etiqueta":"¿Pedís también la hora de lactancia?","tipo":"seleccion","obligatorio":true,"opciones":["Sí","No"],"ayuda":"Una hora diaria desde que termina la licencia postparto hasta que tu hijo/a cumpla un año. Va en la misma resolución."},{"clave":"observaciones","etiqueta":"Observaciones","tipo":"texto_largo","obligatorio":false,"ayuda":"No incluyas diagnósticos: el certificado ya los contiene"}]'::jsonb,
-  3, null, 'alta', true, true,
+  3, 53, 'alta', true, true,
   '025', 'Departamento de Medicina Laboral', 6, array['certificado_medico', 'acta_nacimiento']::text[],
-  false, 'RECON-MEDLAB', '{}'::text[], false
+  false, 'RECON-MEDLAB', '{}'::text[], false, 'F'
 ),
 (
   'MAT-LACTANCIA', 'Permiso de lactancia',
@@ -357,9 +357,9 @@ values
   'Decreto N.º 337/EH/77 (régimen de licencias), Ordenanza N.º 936/87 y su Decreto Reglamentario N.º 10/G/88, y Ordenanza N.º 223/84 (según el Formulario 15). Competencia: Decreto N.º 337/77, art. 64. Permiso de lactancia: Decreto N.º 337/77, art. 39. [COMPLETAR por Capital Humano: si es un turno de una hora o una hora diaria, y si se puede pedir después].',
   '[]'::jsonb,
   '[{"clave":"familiar","etiqueta":"Apellido y nombre del hijo/a","tipo":"texto","obligatorio":true},{"clave":"dni_familiar","etiqueta":"DNI del hijo/a","tipo":"texto","obligatorio":true},{"clave":"fecha_nacimiento","etiqueta":"Fecha de nacimiento del hijo/a","tipo":"fecha","obligatorio":true},{"clave":"fecha_desde","etiqueta":"Desde qué día","tipo":"fecha","obligatorio":true,"ayuda":"En general, al terminar la licencia postparto"},{"clave":"resoluciones_previas","etiqueta":"Resoluciones de preparto y postparto","tipo":"texto","obligatorio":false,"ayuda":"Número de resolución o de expediente"},{"clave":"observaciones","etiqueta":"Observaciones","tipo":"texto_largo","obligatorio":false}]'::jsonb,
-  3, null, 'normal', true, true,
+  3, 53, 'normal', true, true,
   '025', 'Departamento de Medicina Laboral', null, '{}'::text[],
-  false, 'RECON-MEDLAB', '{}'::text[], false
+  false, 'RECON-MEDLAB', '{}'::text[], false, 'F'
 ),
 (
   'RECON-BONIF', 'Recurso de reconsideración (Área Bonificaciones)',
@@ -370,7 +370,7 @@ values
   '[{"clave":"fundamentos","etiqueta":"Fundamentos","tipo":"texto_largo","obligatorio":true}]'::jsonb,
   10, null, 'normal', false, true,
   null, 'Área Bonificaciones', 7, '{}'::text[],
-  true, null, '{}'::text[], false
+  true, null, '{}'::text[], false, null
 ),
 (
   'RECON-MEDLAB', 'Recurso de reconsideración (Departamento de Medicina Laboral)',
@@ -381,7 +381,7 @@ values
   '[{"clave":"fundamentos","etiqueta":"Fundamentos","tipo":"texto_largo","obligatorio":true}]'::jsonb,
   10, null, 'normal', false, true,
   null, 'Departamento de Medicina Laboral', null, '{}'::text[],
-  true, null, '{}'::text[], false
+  true, null, '{}'::text[], false, null
 )
 on conflict (codigo) do update set
   nombre = excluded.nombre, descripcion = excluded.descripcion, categoria = excluded.categoria, icono = excluded.icono,
@@ -390,7 +390,8 @@ on conflict (codigo) do update set
   reservado = excluded.reservado, activo = true, codigo_relevamiento = excluded.codigo_relevamiento,
   oficina = excluded.oficina, pasos_actuales = excluded.pasos_actuales, documentacion_final = excluded.documentacion_final,
   es_recurso = excluded.es_recurso, reconsideracion = excluded.reconsideracion,
-  altas_adicionales = excluded.altas_adicionales, emision_automatica = excluded.emision_automatica;
+  altas_adicionales = excluded.altas_adicionales, emision_automatica = excluded.emision_automatica,
+  solo_sexo = excluded.solo_sexo;
 
 -- Circuitos (se reemplazan completos)
 delete from public.pasos_circuito where tipo_tramite_id in (select id from public.tipos_tramite where codigo in ('BONIF-TIT-SEC', 'BONIF-TIT-TER', 'BONIF-TIT-UNI', 'BAJA-ESTUDIOS', 'BAJA-DIVORCIO', 'BAJA-FALLECIMIENTO', 'BAJA-PARTICULAR', 'ESC-FIN', 'ESC-FIN-EXT', 'ESC-INICIO', 'ESC-INICIO-EXT', 'ASIG-FAM-NUM', 'ASIG-HIJO', 'ASIG-HIJO-DISC', 'ASIG-MATRIMONIO', 'ASIG-NACIMIENTO', 'ASIG-PRENATAL', 'ASIG-PRENATAL-VARON', 'ASIG-CONYUGE', 'CAMBIO-DOMICILIO', 'CERT-TRABAJO', 'LIC-EXAMEN', 'LIC-ENFERMEDAD', 'LIC-ACCIDENTE', 'LIC-FAMILIAR-ENFERMO', 'LIC-FAMILIAR-DISC', 'MAT-PREPARTO', 'MAT-POSTPARTO', 'MAT-LACTANCIA', 'RECON-BONIF', 'RECON-MEDLAB'));
@@ -970,7 +971,7 @@ Que a fs. {{fs}}, obra solicitud de pago del adicional por título efectuada por
 Que a fs. {{fs}}, obra copia certificada del certificado analítico de estudios secundarios de {{titulo_obtenido}} a favor del/de la agente, expedido por {{institucion}};
 Que a fs. {{fs}}, el Área Bonificaciones de esta Dirección deja constancia de la verificación de su autenticidad;
 Que se consultaron en el sistema Civitas la foja de servicios y la situación de revista del/de la agente;
-Que a fs. {{fs}}, obra dictamen de Asesoría Letrada de la Dirección de Capital Humano, aconsejando hacer lugar al pago del adicional por Título Secundario;
+Que a fs. {{fs}}, obra dictamen de Asesoría Legal de la Dirección de Capital Humano, aconsejando hacer lugar al pago del adicional por Título Secundario;
 
 Por lo expuesto, y en virtud de lo establecido por los Decretos N.º 82/77, 23/81, 1320/01, 143/79, Art. 5º, y Ordenanza N.º 3537/04;
 
@@ -1031,7 +1032,7 @@ Que a fs. {{fs}}, obra solicitud de pago del adicional por título efectuada por
 Que a fs. {{fs}}, obra copia certificada del certificado analítico y del diploma de {{titulo_obtenido}} a favor del/de la agente, expedido por {{institucion}};
 Que a fs. {{fs}}, el Área Bonificaciones de esta Dirección deja constancia de la verificación de su autenticidad;
 Que se consultaron en el sistema Civitas la foja de servicios y la situación de revista del/de la agente;
-Que a fs. {{fs}}, obra dictamen de Asesoría Letrada de la Dirección de Capital Humano, aconsejando hacer lugar al pago del adicional por Título Terciario;
+Que a fs. {{fs}}, obra dictamen de Asesoría Legal de la Dirección de Capital Humano, aconsejando hacer lugar al pago del adicional por Título Terciario;
 
 Por lo expuesto, y en virtud de lo establecido por los Decretos N.º 82/77, 23/81, 1320/01, 143/79, Art. 5º, y Ordenanza N.º 3537/04;
 
@@ -1092,7 +1093,7 @@ Que a fs. {{fs}}, obra solicitud de pago del adicional por título efectuada por
 Que a fs. {{fs}}, obra copia certificada del diploma universitario de {{titulo_obtenido}} a favor del/de la agente, expedido por {{institucion}};
 Que a fs. {{fs}}, el Área Bonificaciones de esta Dirección deja constancia de la verificación de su autenticidad;
 Que se consultaron en el sistema Civitas la foja de servicios y la situación de revista del/de la agente;
-Que a fs. {{fs}}, obra dictamen de Asesoría Letrada de la Dirección de Capital Humano, aconsejando hacer lugar al pago del adicional por Título Universitario;
+Que a fs. {{fs}}, obra dictamen de Asesoría Legal de la Dirección de Capital Humano, aconsejando hacer lugar al pago del adicional por Título Universitario;
 
 Por lo expuesto, y en virtud de lo establecido por los Decretos N.º 82/77, 23/81, 1320/01, 143/79, Art. 5º, y Ordenanza N.º 3537/04;
 
@@ -1119,7 +1120,7 @@ El Expediente N.º {{numero_expediente}}, de fecha {{fecha_expediente}}, por el 
 Que a fs. {{fs}}, obra la solicitud de baja de la asignación familiar del/de la agente;
 Que a fs. {{fs}}, obra certificado de estudios y, en su caso, formulario N.º 9.1 de declaración jurada de interrupción de estudios, en relación a {{familiar}}, DNI {{dni_familiar}};
 Que se consultaron en el sistema Civitas la foja de servicios y la situación de revista del/de la agente;
-Que a fs. {{fs}}, obra dictamen de Asesoría Letrada de la Dirección de Capital Humano, aconsejando hacer lugar al pedido de baja de la asignación por hijo/a, por interrupción de estudios, a partir de {{mes_anio_cese}};
+Que a fs. {{fs}}, obra dictamen de Asesoría Legal de la Dirección de Capital Humano, aconsejando hacer lugar al pedido de baja de la asignación por hijo/a, por interrupción de estudios, a partir de {{mes_anio_cese}};
 
 Por lo expuesto y en ejercicio de la competencia que le acuerda el Decreto N.º 143/G/79, artículo 2º;
 
@@ -1146,7 +1147,7 @@ El Expediente N.º {{numero_expediente}}, de fecha {{fecha_expediente}}, por el 
 Que a fs. {{fs}}, obra la solicitud de baja de la asignación familiar del/de la agente;
 Que a fs. {{fs}}, obra acta de matrimonio con la anotación de la sentencia de divorcio, o la sentencia judicial de divorcio, de fecha {{fecha_divorcio}}, en relación a {{familiar}}, DNI {{dni_familiar}};
 Que se consultaron en el sistema Civitas la foja de servicios y la situación de revista del/de la agente;
-Que a fs. {{fs}}, obra dictamen de Asesoría Letrada de la Dirección de Capital Humano, aconsejando hacer lugar al pedido de baja de la asignación por cónyuge, a partir de {{mes_anio_cese}};
+Que a fs. {{fs}}, obra dictamen de Asesoría Legal de la Dirección de Capital Humano, aconsejando hacer lugar al pedido de baja de la asignación por cónyuge, a partir de {{mes_anio_cese}};
 
 Por lo expuesto y en ejercicio de la competencia que le acuerda el Decreto N.º 143/G/79, artículo 2º;
 
@@ -1173,7 +1174,7 @@ El Expediente N.º {{numero_expediente}}, de fecha {{fecha_expediente}}, por el 
 Que a fs. {{fs}}, obra la solicitud de baja de la asignación familiar del/de la agente;
 Que a fs. {{fs}}, obra acta de defunción en relación a {{familiar}}, DNI {{dni_familiar}}, fallecido/a el {{fecha_fallecimiento}};
 Que se consultaron en el sistema Civitas la foja de servicios y la situación de revista del/de la agente;
-Que a fs. {{fs}}, obra dictamen de Asesoría Letrada de la Dirección de Capital Humano, aconsejando hacer lugar al pedido de baja de la asignación por {{vinculo}}, a partir de {{mes_anio_cese}};
+Que a fs. {{fs}}, obra dictamen de Asesoría Legal de la Dirección de Capital Humano, aconsejando hacer lugar al pedido de baja de la asignación por {{vinculo}}, a partir de {{mes_anio_cese}};
 
 Por lo expuesto y en ejercicio de la competencia que le acuerda el Decreto N.º 143/G/79, artículo 2º;
 
@@ -1200,7 +1201,7 @@ El Expediente N.º {{numero_expediente}}, de fecha {{fecha_expediente}}, por el 
 Que a fs. {{fs}}, obra la solicitud de baja de la asignación familiar del/de la agente;
 Que a fs. {{fs}}, obra la manifestación del/de la agente sobre los motivos particulares de la baja, en relación a {{familiar}}, DNI {{dni_familiar}};
 Que se consultaron en el sistema Civitas la foja de servicios y la situación de revista del/de la agente;
-Que a fs. {{fs}}, obra dictamen de Asesoría Letrada de la Dirección de Capital Humano, aconsejando hacer lugar al pedido de baja de la asignación por hijo/a, a partir de {{mes_anio_cese}};
+Que a fs. {{fs}}, obra dictamen de Asesoría Legal de la Dirección de Capital Humano, aconsejando hacer lugar al pedido de baja de la asignación por hijo/a, a partir de {{mes_anio_cese}};
 
 Por lo expuesto y en ejercicio de la competencia que le acuerda el Decreto N.º 143/G/79, artículo 2º;
 
@@ -1227,7 +1228,7 @@ El Expediente N.º {{numero_expediente}}, de fecha {{fecha_expediente}}, por el 
 Que a fs. {{fs}}, obra el pedido del/de la agente, solicitando admitir CFC/{{ciclo_lectivo}};
 Que a fs. {{fs}}, obra certificado de finalización de clases correspondiente al ciclo lectivo {{ciclo_lectivo}}, perteneciente a {{hijos}}, hijos/as del/de la agente;
 Que se consultó en el sistema Civitas la situación de revista del/de la agente;
-Que a fs. {{fs}}, obra dictamen de Asesoría Letrada de la Dirección de Capital Humano, indicando admitir la carga extemporánea del certificado de finalización de clases {{ciclo_lectivo}}, presentado por el/la agente;
+Que a fs. {{fs}}, obra dictamen de Asesoría Legal de la Dirección de Capital Humano, indicando admitir la carga extemporánea del certificado de finalización de clases {{ciclo_lectivo}}, presentado por el/la agente;
 
 Por ello y en uso de las facultades conferidas en el Anexo III del Decreto N.º 2118/SG/04 y su ampliatorio Decreto N.º 2683/SEH/08;
 
@@ -1254,7 +1255,7 @@ El Expediente N.º {{numero_expediente}}, de fecha {{fecha_expediente}}, por el 
 Que a fs. {{fs}}, obra el pedido del/de la agente, solicitando admitir CIC/{{ciclo_lectivo}};
 Que a fs. {{fs}}, obra certificado de inicio de clases correspondiente al ciclo lectivo {{ciclo_lectivo}}, perteneciente a {{hijos}}, hijos/as del/de la agente;
 Que se consultó en el sistema Civitas la situación de revista del/de la agente;
-Que a fs. {{fs}}, obra dictamen de Asesoría Letrada de la Dirección de Capital Humano, indicando admitir la carga extemporánea del certificado de inicio de clases {{ciclo_lectivo}}, presentado por el/la agente;
+Que a fs. {{fs}}, obra dictamen de Asesoría Legal de la Dirección de Capital Humano, indicando admitir la carga extemporánea del certificado de inicio de clases {{ciclo_lectivo}}, presentado por el/la agente;
 
 Por ello y en uso de las facultades conferidas en el Anexo III del Decreto N.º 2118/SG/04 y su ampliatorio Decreto N.º 2683/SEH/08;
 
@@ -1317,7 +1318,7 @@ El Expediente N.º {{numero_expediente}}, de fecha {{fecha_expediente}}, por el 
 Que a fs. {{fs}}, obra solicitud de pago de la asignación familiar por familia numerosa;
 Que a fs. {{fs}}, obra la consulta del grupo familiar en el sistema Civitas respecto de los hijos/as del/de la agente;
 Que se consultaron en el sistema Civitas la foja de servicios y la situación de revista del/de la agente;
-Que a fs. {{fs}}, obra dictamen de Asesoría Letrada de la Dirección de Capital Humano, indicando que corresponde hacer lugar al pedido de pago de la asignación familiar por familia numerosa{{en_relacion_a}}. Dicho pago debe efectuarse desde el mes de {{mes_anio_efecto}};
+Que a fs. {{fs}}, obra dictamen de Asesoría Legal de la Dirección de Capital Humano, indicando que corresponde hacer lugar al pedido de pago de la asignación familiar por familia numerosa{{en_relacion_a}}. Dicho pago debe efectuarse desde el mes de {{mes_anio_efecto}};
 
 Por lo expuesto y en ejercicio de la competencia que le acuerda el Decreto N.º 143/G/79, artículo 2º;
 
@@ -1384,7 +1385,7 @@ Que a fs. {{fs}}, obra acta de nacimiento expedida por el Registro de Estado Civ
 Que a fs. {{fs}}, obra certificación negativa de ANSES de {{progenitor}}, C.U.I.L. N.º {{cuil_progenitor}}, donde consta que no percibe asignaciones familiares;
 Que se consultaron en el sistema Civitas la foja de servicios y la situación de revista del/de la agente;
 {{considerando_familia_numerosa}}
-Que a fs. {{fs}}, obra dictamen de Asesoría Letrada de la Dirección de Capital Humano, indicando que corresponde hacer lugar al pedido de pago de la asignación familiar por hijo/a{{en_relacion_a}}{{y_familia_numerosa}}. Dicho pago debe efectuarse desde el mes de {{mes_anio_efecto}};
+Que a fs. {{fs}}, obra dictamen de Asesoría Legal de la Dirección de Capital Humano, indicando que corresponde hacer lugar al pedido de pago de la asignación familiar por hijo/a{{en_relacion_a}}{{y_familia_numerosa}}. Dicho pago debe efectuarse desde el mes de {{mes_anio_efecto}};
 
 Por lo expuesto y en ejercicio de la competencia que le acuerda el Decreto N.º 143/G/79, artículo 2º;
 
@@ -1452,7 +1453,7 @@ Que a fs. {{fs}}, obra acta de nacimiento expedida por el Registro de Estado Civ
 Que a fs. {{fs}}, obra Certificado Único de Discapacidad de {{familiar}}, con vencimiento el {{vencimiento_cud}}, controlado por el Departamento de Medicina Laboral;
 Que a fs. {{fs}}, obra certificación negativa de ANSES de {{progenitor}}, C.U.I.L. N.º {{cuil_progenitor}}, donde consta que no percibe asignaciones familiares;
 Que se consultaron en el sistema Civitas la foja de servicios y la situación de revista del/de la agente;
-Que a fs. {{fs}}, obra dictamen de Asesoría Letrada de la Dirección de Capital Humano, indicando que corresponde hacer lugar al pedido de pago de la asignación familiar por hijo/a con discapacidad{{en_relacion_a}}. Dicho pago debe efectuarse desde el mes de {{mes_anio_efecto}};
+Que a fs. {{fs}}, obra dictamen de Asesoría Legal de la Dirección de Capital Humano, indicando que corresponde hacer lugar al pedido de pago de la asignación familiar por hijo/a con discapacidad{{en_relacion_a}}. Dicho pago debe efectuarse desde el mes de {{mes_anio_efecto}};
 
 Por lo expuesto y en ejercicio de la competencia que le acuerda el Decreto N.º 143/G/79, artículo 2º;
 
@@ -1514,7 +1515,7 @@ El Expediente N.º {{numero_expediente}}, de fecha {{fecha_expediente}}, por el 
 Que a fs. {{fs}}, obra solicitud de pago de la asignación familiar por matrimonio;
 Que a fs. {{fs}}, obra acta de matrimonio expedida por el Registro de Estado Civil y Capacidad de las Personas, de fecha {{fecha_matrimonio}}, con {{familiar}}, DNI {{dni_familiar}};
 Que se consultaron en el sistema Civitas la foja de servicios y la situación de revista del/de la agente;
-Que a fs. {{fs}}, obra dictamen de Asesoría Letrada de la Dirección de Capital Humano, indicando que corresponde hacer lugar al pedido de pago único de la asignación familiar por matrimonio{{en_relacion_a}}. Dicho pago debe efectuarse desde el mes de {{mes_anio_efecto}};
+Que a fs. {{fs}}, obra dictamen de Asesoría Legal de la Dirección de Capital Humano, indicando que corresponde hacer lugar al pedido de pago único de la asignación familiar por matrimonio{{en_relacion_a}}. Dicho pago debe efectuarse desde el mes de {{mes_anio_efecto}};
 
 Por lo expuesto y en ejercicio de la competencia que le acuerda el Decreto N.º 143/G/79, artículo 2º;
 
@@ -1584,7 +1585,7 @@ Que a fs. {{fs}}, obra certificación negativa de ANSES de {{progenitor}}, C.U.I
 Que se consultaron en el sistema Civitas la foja de servicios y la situación de revista del/de la agente;
 {{considerando_por_hijo}}
 {{considerando_familia_numerosa}}
-Que a fs. {{fs}}, obra dictamen de Asesoría Letrada de la Dirección de Capital Humano, indicando que corresponde hacer lugar al pedido de pago único de la asignación familiar por nacimiento{{en_relacion_a}}{{y_por_hijo}}{{y_familia_numerosa}}. Dicho pago debe efectuarse desde el mes de {{mes_anio_efecto}};
+Que a fs. {{fs}}, obra dictamen de Asesoría Legal de la Dirección de Capital Humano, indicando que corresponde hacer lugar al pedido de pago único de la asignación familiar por nacimiento{{en_relacion_a}}{{y_por_hijo}}{{y_familia_numerosa}}. Dicho pago debe efectuarse desde el mes de {{mes_anio_efecto}};
 
 Por lo expuesto y en ejercicio de la competencia que le acuerda el Decreto N.º 143/G/79, artículo 2º;
 
@@ -1651,7 +1652,7 @@ El Expediente N.º {{numero_expediente}}, de fecha {{fecha_expediente}}, por el 
 Que a fs. {{fs}}, obra solicitud de pago de la asignación familiar prenatal;
 Que a fs. {{fs}}, obra certificado médico con fecha probable de parto el {{fecha_probable_parto}} de la agente e informe del Departamento de Medicina Laboral;
 Que se consultaron en el sistema Civitas la foja de servicios y la situación de revista del/de la agente;
-Que a fs. {{fs}}, obra dictamen de Asesoría Letrada de la Dirección de Capital Humano, indicando que corresponde hacer lugar al pedido de pago de la asignación familiar prenatal{{en_relacion_a}}. Dicho pago debe efectuarse desde el mes de {{mes_anio_efecto}};
+Que a fs. {{fs}}, obra dictamen de Asesoría Legal de la Dirección de Capital Humano, indicando que corresponde hacer lugar al pedido de pago de la asignación familiar prenatal{{en_relacion_a}}. Dicho pago debe efectuarse desde el mes de {{mes_anio_efecto}};
 
 Por lo expuesto y en ejercicio de la competencia que le acuerda el Decreto N.º 143/G/79, artículo 2º;
 
@@ -1717,7 +1718,7 @@ Que a fs. {{fs}}, obra solicitud de pago de la asignación familiar prenatal;
 Que a fs. {{fs}}, obra certificado médico con fecha probable de parto el {{fecha_probable_parto}} de la madre, su cónyuge o conviviente {{familiar}}, e informe del Departamento de Medicina Laboral;
 Que a fs. {{fs}}, obra acta de {{vinculo_acta}} con {{familiar}}, DNI {{dni_familiar}}, y su certificación negativa de ANSES;
 Que se consultaron en el sistema Civitas la foja de servicios y la situación de revista del/de la agente;
-Que a fs. {{fs}}, obra dictamen de Asesoría Letrada de la Dirección de Capital Humano, indicando que corresponde hacer lugar al pedido de pago de la asignación familiar prenatal{{en_relacion_a}}. Dicho pago debe efectuarse desde el mes de {{mes_anio_efecto}};
+Que a fs. {{fs}}, obra dictamen de Asesoría Legal de la Dirección de Capital Humano, indicando que corresponde hacer lugar al pedido de pago de la asignación familiar prenatal{{en_relacion_a}}. Dicho pago debe efectuarse desde el mes de {{mes_anio_efecto}};
 
 Por lo expuesto y en ejercicio de la competencia que le acuerda el Decreto N.º 143/G/79, artículo 2º;
 
@@ -1779,7 +1780,7 @@ El Expediente N.º {{numero_expediente}}, de fecha {{fecha_expediente}}, por el 
 Que a fs. {{fs}}, obra solicitud de pago de la asignación familiar por cónyuge;
 Que a fs. {{fs}}, obra acta de matrimonio expedida por el Registro de Estado Civil y Capacidad de las Personas, con {{familiar}}, DNI {{dni_familiar}};
 Que se consultaron en el sistema Civitas la foja de servicios y la situación de revista del/de la agente;
-Que a fs. {{fs}}, obra dictamen de Asesoría Letrada de la Dirección de Capital Humano, indicando que corresponde hacer lugar al pedido de pago de la asignación familiar por cónyuge{{en_relacion_a}}. Dicho pago debe efectuarse desde el mes de {{mes_anio_efecto}};
+Que a fs. {{fs}}, obra dictamen de Asesoría Legal de la Dirección de Capital Humano, indicando que corresponde hacer lugar al pedido de pago de la asignación familiar por cónyuge{{en_relacion_a}}. Dicho pago debe efectuarse desde el mes de {{mes_anio_efecto}};
 
 Por lo expuesto y en ejercicio de la competencia que le acuerda el Decreto N.º 143/G/79, artículo 2º;
 
@@ -1903,7 +1904,7 @@ Que de las constancias de las presentes actuaciones surge que se han cumplido to
 a. Condición de agente municipal (según la situación de revista consultada en el sistema Civitas).
 b. Derecho del/de la agente a diez días hábiles por año calendario para gozar de licencia por atención de familiar enfermo con percepción íntegra de haberes, de los cuales usó {{dias_usados}} días a la fecha del pedido que se tramita por el presente expediente, por lo que le restan {{dias_restantes}} días (véase informe del Departamento de Medicina Laboral a fs. {{fs}}).
 c. Enfermedad del familiar del/de la agente que requiere su atención personal (véase declaración jurada que acredita el parentesco y la composición del núcleo familiar a fs. {{fs}}, y el informe del Departamento de Medicina Laboral que acredita la enfermedad y la necesidad de asistencia a fs. {{fs}}).
-d. Dictamen de Asesoría Letrada de la Dirección de Capital Humano que aconseja hacer lugar a la licencia (véase fs. {{fs}}).
+d. Dictamen de Asesoría Legal de la Dirección de Capital Humano que aconseja hacer lugar a la licencia (véase fs. {{fs}}).
 e. Solicitud temporánea por parte del/de la agente (véase la fecha y hora de inicio del expediente electrónico).
 
 Por lo expuesto y en ejercicio de la competencia que le acuerda el Decreto N.º 337/77, art. 64;
@@ -1923,7 +1924,7 @@ Por lo expuesto y en ejercicio de la competencia que le acuerda el Decreto N.º 
   'Municipalidad de San Miguel de Tucumán · Dirección de Capital Humano · Departamento de Medicina Laboral
 San Miguel de Tucumán, {{fecha}}
 
-A: Asesoría Letrada
+A: Asesoría Legal
 De: Departamento de Medicina Laboral
 
 REF.: Expte. N.º {{numero_expediente}}.-
@@ -1982,7 +1983,7 @@ El Expediente N.º {{numero_expediente}}, por el cual el/la agente {{agente}}, a
 **CONSIDERANDO:**
 Que la petición del/de la agente está reglada por la Ordenanza N.º 5363/24, art. 4º;
 Que a fs. {{fs}}, obra el informe del Departamento de Medicina Laboral, que encuadra el pedido en el art. 4º inc. {{inciso}}, con tratamiento {{lugar_tratamiento}};
-Que a fs. {{fs}}, obra dictamen de Asesoría Letrada de la Dirección de Capital Humano, aconsejando {{sentido_dictamen}};
+Que a fs. {{fs}}, obra dictamen de Asesoría Legal de la Dirección de Capital Humano, aconsejando {{sentido_dictamen}};
 Que se consultó en el sistema Civitas la situación de revista del/de la agente;
 
 Por lo expuesto y en ejercicio de la competencia que le acuerda el Decreto N.º 337/77, art. 64;
@@ -2131,7 +2132,7 @@ El Expediente N.º {{numero_expediente}}, de fecha {{fecha_expediente}}, por el 
 **CONSIDERANDO:**
 Que a fs. {{fs}}, obra el recurso de reconsideración interpuesto por el/la agente, con sus fundamentos;
 Que el recurso fue interpuesto dentro del plazo de ocho (8) días hábiles desde la notificación de la resolución recurrida;
-Que a fs. {{fs}}, obra dictamen de Asesoría Letrada de la Dirección de Capital Humano, aconsejando {{sentido_dictamen}};
+Que a fs. {{fs}}, obra dictamen de Asesoría Legal de la Dirección de Capital Humano, aconsejando {{sentido_dictamen}};
 
 Por lo expuesto y en ejercicio de la competencia que le acuerda [COMPLETAR: norma de competencia];
 
@@ -2189,7 +2190,7 @@ El Expediente N.º {{numero_expediente}}, de fecha {{fecha_expediente}}, por el 
 **CONSIDERANDO:**
 Que a fs. {{fs}}, obra el recurso de reconsideración interpuesto por el/la agente, con sus fundamentos;
 Que el recurso fue interpuesto dentro del plazo de ocho (8) días hábiles desde la notificación de la resolución recurrida;
-Que a fs. {{fs}}, obra dictamen de Asesoría Letrada de la Dirección de Capital Humano, aconsejando {{sentido_dictamen}};
+Que a fs. {{fs}}, obra dictamen de Asesoría Legal de la Dirección de Capital Humano, aconsejando {{sentido_dictamen}};
 
 Por lo expuesto y en ejercicio de la competencia que le acuerda [COMPLETAR: norma de competencia];
 

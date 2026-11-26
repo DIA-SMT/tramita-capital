@@ -127,9 +127,12 @@ export function SerieDiaria({ datos }: { datos: Dia[] }) {
   )
 }
 
-type TiempoTipo = { codigo: string; nombre: string; promedio: number | null; lineaBase: number | null; plazo: number | null; resueltos: number }
+type TiempoTipo = { codigo: string; nombre: string; promedio: number | null; lineaBase: number | null; plazo: number | null; cerrados: number }
 
-/** Barras horizontales: demora promedio actual, con la línea de base histórica como referencia. */
+/**
+ * Barras horizontales: demora promedio actual (días hábiles hasta el cierre), con la línea de base histórica (también en
+ * días hábiles) y el plazo objetivo (días corridos) como referencias.
+ */
 export function TiemposPorTipo({ datos }: { datos: TiempoTipo[] }) {
   const [activo, setActivo] = useState<string | null>(null)
   const maximo = Math.max(1, ...datos.flatMap((d) => [d.promedio ?? 0, d.lineaBase ?? 0, d.plazo ?? 0]))
@@ -138,13 +141,13 @@ export function TiemposPorTipo({ datos }: { datos: TiempoTipo[] }) {
     <div className="viz space-y-4">
       <div className="flex flex-wrap gap-x-5 gap-y-1 text-xs text-muted-foreground">
         <span className="inline-flex items-center gap-2">
-          <span className="h-2.5 w-4 rounded-[3px]" style={{ background: "var(--serie-1)" }} /> Promedio actual (días)
+          <span className="h-2.5 w-4 rounded-[3px]" style={{ background: "var(--serie-1)" }} /> Promedio actual (días hábiles)
         </span>
         <span className="inline-flex items-center gap-2">
           <span className="h-3 border-l-2 border-dashed border-foreground/60" /> Antes del sistema
         </span>
         <span className="inline-flex items-center gap-2">
-          <span className="h-3 border-l-2 border-emerald-600" /> Objetivo
+          <span className="h-3 border-l-2 border-emerald-600" /> Objetivo (días corridos)
         </span>
       </div>
       <ul className="space-y-3">
@@ -163,7 +166,7 @@ export function TiemposPorTipo({ datos }: { datos: TiempoTipo[] }) {
                     <span className="font-medium text-foreground">{d.promedio.toLocaleString("es-AR")}</span> días
                   </>
                 ) : (
-                  "sin resueltos aún"
+                  "sin cerrados aún"
                 )}
               </span>
             </div>
@@ -182,10 +185,10 @@ export function TiemposPorTipo({ datos }: { datos: TiempoTipo[] }) {
             {activo === d.codigo && (
               <div className="pointer-events-none absolute top-full right-0 z-20 mt-1 w-max rounded-lg border bg-popover px-3 py-2 text-xs shadow-lg">
                 <p className="mb-1 font-medium">{d.nombre}</p>
-                <p className="text-muted-foreground">Promedio actual: <span className="text-foreground tabular">{d.promedio ?? "—"} días</span></p>
-                <p className="text-muted-foreground">Antes del sistema: <span className="text-foreground tabular">{d.lineaBase ?? "sin medir"}{d.lineaBase != null && " días"}</span></p>
-                <p className="text-muted-foreground">Objetivo: <span className="text-foreground tabular">{d.plazo ?? "—"} días</span></p>
-                <p className="text-muted-foreground">Resueltos: <span className="text-foreground tabular">{d.resueltos}</span></p>
+                <p className="text-muted-foreground">Promedio actual: <span className="text-foreground tabular">{d.promedio ?? "—"}{d.promedio != null && " días hábiles"}</span></p>
+                <p className="text-muted-foreground">Antes del sistema: <span className="text-foreground tabular">{d.lineaBase ?? "sin medir"}{d.lineaBase != null && " días hábiles"}</span></p>
+                <p className="text-muted-foreground">Objetivo: <span className="text-foreground tabular">{d.plazo ?? "—"}{d.plazo != null && " días corridos"}</span></p>
+                <p className="text-muted-foreground">Cerrados: <span className="text-foreground tabular">{d.cerrados}</span></p>
               </div>
             )}
           </li>

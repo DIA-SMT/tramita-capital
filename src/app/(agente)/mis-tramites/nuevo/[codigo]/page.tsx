@@ -1,6 +1,7 @@
 import type { Metadata } from "next"
 import { notFound } from "next/navigation"
 import { leerFormulario, leerRequisitos, nombreCompleto } from "@/lib/dominio"
+import { tramiteDisponible } from "@/lib/sexo"
 import { crearClienteServidor } from "@/lib/supabase/servidor"
 import { requerirUsuario } from "@/lib/usuario"
 import { VistaFormularioNuevo } from "./vista"
@@ -15,12 +16,13 @@ export default async function FormularioNuevo({ params }: PageProps<"/mis-tramit
   const supabase = await crearClienteServidor()
   const { data: tipo } = await supabase
     .from("tipos_tramite")
-    .select("id, codigo, nombre, descripcion, icono, plazo_dias, reservado, requisitos, formulario")
+    .select("id, codigo, nombre, descripcion, icono, plazo_dias, reservado, requisitos, formulario, solo_sexo")
     .eq("codigo", decodeURIComponent(codigo))
     .eq("activo", true)
     .eq("es_recurso", false)
     .maybeSingle()
-  if (!tipo) notFound()
+  // Como en el catálogo: un trámite que no le corresponde según el sexo de Civitas no se abre (la base tampoco lo inicia).
+  if (!tipo || !tramiteDisponible(tipo.solo_sexo, perfil.sexo)) notFound()
 
   const { data: pasos } = await supabase
     .from("pasos_circuito")

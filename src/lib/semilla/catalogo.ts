@@ -78,6 +78,8 @@ export type TramiteSemilla = {
   altas_adicionales?: string[]
   /** El sistema emite el documento con una firma autorizada, sin pasar por nadie si el dato de Civitas alcanza (migración 001900). */
   emision_automatica?: boolean
+  /** Solo para agentes de ese sexo según Civitas (`perfiles.sexo`); a quien no tiene el dato se le ofrece igual (migración 002100). */
+  solo_sexo?: "F" | "M"
 }
 
 // ---------------------------------------------------------------------
@@ -92,7 +94,7 @@ export const AREAS_SEMILLA: AreaSemilla[] = [
   },
   { codigo: "LIC", nombre: "Sección Licencias", descripcion: "Control de días disponibles de la licencia por examen (provisorio)" },
   { codigo: "MEDLAB", nombre: "Departamento de Medicina Laboral", descripcion: "Licencias médicas y por maternidad, entrevistas e informes médicos" },
-  // A validar con el área: el membrete de los dictámenes dice "Asesoría Legal" y las resoluciones, "Asesoría Letrada".
+  // "Asesoría Legal" en circuitos, dictámenes y resoluciones; nunca "Asesoría Letrada" (respuesta del área del 26/11/2026).
   { codigo: "DICT", nombre: "Asesoría Legal", descripcion: "Dictámenes jurídicos de la Dirección de Capital Humano" },
   { codigo: "DESP", nombre: "Despacho", descripcion: "Proyectos de resolución de la licencia por examen (provisorio)" },
   { codigo: "DIR", nombre: "Dirección de Capital Humano", descripcion: "Control y firma de resoluciones" },
@@ -105,7 +107,7 @@ export const AREAS_SEMILLA: AreaSemilla[] = [
   {
     codigo: "REG",
     nombre: "Departamento de Registro",
-    descripcion: "Certificados de trabajo y datos de Civitas del personal («Liquida SÍ», ingreso y situación de revista)",
+    descripcion: "Certificados de trabajo y datos de Civitas del personal («Liquida SÍ», ingreso, situación de revista y sexo)",
   },
 ]
 
@@ -115,6 +117,24 @@ export const AREAS_SEMILLA: AreaSemilla[] = [
  * la segunda reconsideración, intervendrán como remisión a otro organismo, no como áreas.
  */
 export const AREAS_RETIRADAS = ["FISC", "SGOB"]
+
+/**
+ * Líneas de base del tablero (respuesta del área del 26/11/2026, Informe de Manejo de Expedientes DCH 2024): permanencia
+ * promedio en Capital Humano, en días hábiles, desde el ingreso hasta la salida o el archivo. El informe no discrimina
+ * subtipos: cada trámite toma la de su categoría. El tablero mide igual (días hábiles hasta el cierre, migración 002100).
+ * Sin dato: certificado de trabajo y reconsideraciones. Reducción horaria (58) no está en el catálogo.
+ */
+const LINEA_BASE = {
+  /** Todos los trámites del Área Bonificaciones. */
+  bonificaciones: 68,
+  cambioDomicilio: 87,
+  accidente: 29,
+  /**
+   * Licencias médicas y por maternidad: el área propuso la de "Notas médicas" (53) y pidió confirmarla frente a la de
+   * "Licencias" (67). Se toma la más baja, que no agranda la mejora.
+   */
+  notasMedicas: 53,
+} as const
 
 // Recursos de reconsideración (migración 001700; los trámites de recurso, al final del archivo). Según el relevamiento del 16/11:
 // - Primera: siempre que el/la agente no esté de acuerdo con lo resuelto, dentro de 8 días hábiles
@@ -290,8 +310,8 @@ const ART_NOTIFICACION = "Notificar al/a la agente por medio del sistema de expe
 const VISTO_AGENTE = "el/la agente {{agente}}, afiliado/a N.º {{legajo}}, dependiente de {{dependencia}}, y con prestación de servicios en {{reparticion}}"
 const VISTO_AGENTE_CATEGORIA = "el/la agente {{agente}}, afiliado/a N.º {{legajo}}, categoría {{categoria}}, dependiente de {{dependencia}}, y con prestación de servicios en {{reparticion}}"
 
-// Así nombran a la Asesoría los modelos de resolución del área.
-const ASESORIA = "Asesoría Letrada de la Dirección de Capital Humano"
+// Así nombran a la Asesoría los modelos de resolución: "Asesoría Legal", como sus dictámenes (respuesta del área del 26/11/2026).
+const ASESORIA = "Asesoría Legal de la Dirección de Capital Humano"
 
 // Foja de servicios y situación de revista ya no se agregan al expediente: se citan como consulta a Civitas.
 const CONSULTA_CIVITAS = "Que se consultaron en el sistema Civitas la foja de servicios y la situación de revista del/de la agente;"
@@ -566,7 +586,7 @@ const titulo = (op: {
     icono: op.icono,
     normativa: `${NORMATIVA_TITULO} ${op.normativa}`,
     plazo_dias: 10,
-    linea_base_dias: null,
+    linea_base_dias: LINEA_BASE.bonificaciones,
     prioridad_base: "normal",
     reservado: false,
     pasos_actuales: 8,
@@ -576,7 +596,7 @@ const titulo = (op: {
       ...(op.conDiploma ? [req("diploma", "Diploma autenticado", "Copia certificada, anverso y reverso")] : []),
     ],
     // Formulario 17: el área lo elimina y los datos del agente salen del legajo de Civitas (acá, del perfil). Quedan
-    // los del título, que Civitas no tiene. A validar con el área: domicilio y domicilio laboral, que el perfil no tiene.
+    // los del título, que Civitas no tiene. El domicilio y el lugar de trabajo también salen de Civitas (respuesta del 26/11).
     formulario: [
       campo("titulo_obtenido", "Título obtenido", "texto", { ayuda: "Tal como figura en el diploma" }),
       ...(conDuracion ? [campo("duracion", "Duración de la carrera (años)", "numero", { ayuda: "Según el plan de estudios" })] : []),
@@ -642,7 +662,7 @@ const certificadoEnTermino = (op: { codigo: string; relevamiento: string; moment
     icono: "backpack",
     normativa: NORMATIVA_ESCOLARIDAD,
     plazo_dias: 5,
-    linea_base_dias: null,
+    linea_base_dias: LINEA_BASE.bonificaciones,
     prioridad_base: "normal",
     reservado: false,
     pasos_actuales: 3,
@@ -697,7 +717,7 @@ const certificadoFueraDeTermino = (op: { codigo: string; relevamiento: string; m
     icono: "backpack",
     normativa: NORMATIVA_ESCOLARIDAD,
     plazo_dias: 10,
-    linea_base_dias: null,
+    linea_base_dias: LINEA_BASE.bonificaciones,
     prioridad_base: "normal",
     reservado: false,
     pasos_actuales: 8,
@@ -741,14 +761,15 @@ const certificadoFueraDeTermino = (op: { codigo: string; relevamiento: string; m
 // (019, nuevo en el relevamiento del 16/11). Mismo circuito: Bonificaciones → Medicina Laboral (documentación y
 // entrevista) → Asesoría → Bonificaciones → Dirección → Bonificaciones. Al legajo: certificado, ecografía y resolución.
 // A validar con el área: semanas mínimas de gestación y período de pago; en el 019, a quién entrevista Medicina Laboral
-// (el relevamiento dice "a la agente", como en el 018). El 018 "no debe aparecer a los hombres", pero el perfil no
-// tiene el dato del sexo (vendría de Civitas o de CiDiTuc).
+// (el relevamiento dice "a la agente", como en el 018). El 018 "no debe aparecer a los hombres": se ofrece según el sexo
+// que Civitas tiene cargado (perfiles.sexo, migración 002100); el 019 no, porque la cónyuge o conviviente puede ser mujer.
 const FPP = "Certificado médico con fecha probable de parto"
 const prenatal = (varon: boolean): TramiteSemilla => {
   const aportados = [FORMULARIO, FPP, "Ecografía", ...(varon ? ["Acta de matrimonio o de unión convivencial", "Negativa de ANSES de la madre"] : [])]
   const quien = varon ? "la madre, su cónyuge o conviviente {{familiar}}," : "la agente"
   return {
     codigo: varon ? "ASIG-PRENATAL-VARON" : "ASIG-PRENATAL",
+    ...(varon ? {} : { solo_sexo: "F" as const }),
     relevamiento: varon ? "019" : "018",
     nombre: varon ? "Asignación familiar prenatal (cónyuge o conviviente embarazada)" : "Asignación familiar prenatal (agente embarazada)",
     descripcion: varon
@@ -758,7 +779,7 @@ const prenatal = (varon: boolean): TramiteSemilla => {
     icono: "heart-pulse",
     normativa: `${NORMATIVA_ALTAS} [COMPLETAR por Capital Humano: semanas mínimas de gestación y período de pago].`,
     plazo_dias: 10,
-    linea_base_dias: null,
+    linea_base_dias: LINEA_BASE.bonificaciones,
     prioridad_base: "normal",
     reservado: true,
     pasos_actuales: 10,
@@ -906,7 +927,7 @@ export const TRAMITES_BONIFICACIONES: TramiteSemilla[] = [
     icono: "user-minus",
     normativa: `${NORMATIVA_ASIGNACIONES} Declaración jurada de interrupción de estudios: art. 19 del Decreto N.º 584/SEH/75 (falsedad de lo declarado).`,
     plazo_dias: 10,
-    linea_base_dias: null,
+    linea_base_dias: LINEA_BASE.bonificaciones,
     prioridad_base: "normal",
     reservado: false,
     pasos_actuales: 8,
@@ -955,7 +976,7 @@ export const TRAMITES_BONIFICACIONES: TramiteSemilla[] = [
     icono: "user-minus",
     normativa: NORMATIVA_ASIGNACIONES,
     plazo_dias: 5,
-    linea_base_dias: null,
+    linea_base_dias: LINEA_BASE.bonificaciones,
     prioridad_base: "normal",
     reservado: false,
     pasos_actuales: 8,
@@ -1000,7 +1021,7 @@ export const TRAMITES_BONIFICACIONES: TramiteSemilla[] = [
     icono: "user-minus",
     normativa: NORMATIVA_ASIGNACIONES,
     plazo_dias: 5,
-    linea_base_dias: null,
+    linea_base_dias: LINEA_BASE.bonificaciones,
     prioridad_base: "normal",
     reservado: false,
     pasos_actuales: 8,
@@ -1039,7 +1060,7 @@ export const TRAMITES_BONIFICACIONES: TramiteSemilla[] = [
     icono: "user-minus",
     normativa: NORMATIVA_ASIGNACIONES,
     plazo_dias: 10,
-    linea_base_dias: null,
+    linea_base_dias: LINEA_BASE.bonificaciones,
     prioridad_base: "normal",
     reservado: false,
     pasos_actuales: 5,
@@ -1085,7 +1106,7 @@ export const TRAMITES_BONIFICACIONES: TramiteSemilla[] = [
     icono: "users-round",
     normativa: `${NORMATIVA_ALTAS} Familia numerosa (según el área): corresponde al declarar el tercer hijo/a, siempre que ninguno de los tres sea mayor de 21 años y que los mayores de 15 perciban la asignación por escolaridad. Se pide por cada hijo/a; al declarar el tercero, se pide en el mismo trámite de la asignación por hijo/a.`,
     plazo_dias: 10,
-    linea_base_dias: null,
+    linea_base_dias: LINEA_BASE.bonificaciones,
     prioridad_base: "normal",
     reservado: false,
     pasos_actuales: 8,
@@ -1158,7 +1179,7 @@ export const TRAMITES_BONIFICACIONES: TramiteSemilla[] = [
     icono: "users",
     normativa: `${NORMATIVA_ALTAS} Según el área: hasta los 15 años se paga sin certificado de escolaridad; cumplidos los 15, para seguir percibiéndola hay que presentar los certificados de inicio y fin de clases.`,
     plazo_dias: 10,
-    linea_base_dias: null,
+    linea_base_dias: LINEA_BASE.bonificaciones,
     prioridad_base: "normal",
     reservado: false,
     pasos_actuales: 8,
@@ -1237,7 +1258,7 @@ export const TRAMITES_BONIFICACIONES: TramiteSemilla[] = [
     icono: "heart-handshake",
     normativa: `${NORMATIVA_ALTAS} Según el área: se paga sin límite de edad, aun después de los 21 años, mientras el Certificado Único de Discapacidad esté vigente; si vence, se corta la asignación. Se pide por cada hijo/a. Ley 26.378 (Convención sobre los Derechos de las Personas con Discapacidad).`,
     plazo_dias: 5,
-    linea_base_dias: null,
+    linea_base_dias: LINEA_BASE.bonificaciones,
     prioridad_base: "alta",
     reservado: true,
     pasos_actuales: 9,
@@ -1321,7 +1342,7 @@ export const TRAMITES_BONIFICACIONES: TramiteSemilla[] = [
     icono: "heart",
     normativa: `${NORMATIVA_ALTAS} Según el área: se dispone de un (1) año desde la fecha de celebración del matrimonio para solicitarla.`,
     plazo_dias: 10,
-    linea_base_dias: null,
+    linea_base_dias: LINEA_BASE.bonificaciones,
     prioridad_base: "normal",
     reservado: false,
     pasos_actuales: 8,
@@ -1381,7 +1402,7 @@ export const TRAMITES_BONIFICACIONES: TramiteSemilla[] = [
     icono: "baby",
     normativa: NORMATIVA_ALTAS,
     plazo_dias: 10,
-    linea_base_dias: null,
+    linea_base_dias: LINEA_BASE.bonificaciones,
     prioridad_base: "normal",
     reservado: false,
     pasos_actuales: 8,
@@ -1483,7 +1504,7 @@ export const TRAMITES_BONIFICACIONES: TramiteSemilla[] = [
     icono: "heart",
     normativa: NORMATIVA_ALTAS,
     plazo_dias: 10,
-    linea_base_dias: null,
+    linea_base_dias: LINEA_BASE.bonificaciones,
     prioridad_base: "normal",
     reservado: false,
     pasos_actuales: 8,
@@ -1715,7 +1736,7 @@ Por ello,
     icono: "stethoscope",
     normativa: `${NORMATIVA_LICENCIAS} Enfermedad: arts. 18 a 31 del Decreto N.º 337/EH/77 (art. 18: 30 días por año; art. 19: afecciones de largo tratamiento, 6 meses con goce íntegro y 6 meses al 50 %; art. 30: cada certificación por hasta 30 días, con nueva revisación). El aviso se da hasta 2 horas después del horario de ingreso y la entrevista con el certificado original es hasta las 11 h del día hábil siguiente. [COMPLETAR por Capital Humano: confirmar plazos y encuadre].`,
     plazo_dias: 2,
-    linea_base_dias: null,
+    linea_base_dias: LINEA_BASE.notasMedicas,
     prioridad_base: "normal",
     reservado: true,
     pasos_actuales: 6,
@@ -1765,7 +1786,7 @@ Por ello,
     icono: "hard-hat",
     normativa: `${NORMATIVA_LICENCIAS} Accidente de trabajo o enfermedad profesional: art. 28 del Decreto N.º 337/EH/77 (salario íntegro); in itinere, art. 29 (denuncia policial dentro de las 24 horas); art. 30 (certificaciones por hasta 30 días). [COMPLETAR por Capital Humano: régimen de riesgos del trabajo vigente y reintegro de la ART].`,
     plazo_dias: 3,
-    linea_base_dias: null,
+    linea_base_dias: LINEA_BASE.accidente,
     prioridad_base: "alta",
     reservado: true,
     pasos_actuales: 6,
@@ -1821,7 +1842,7 @@ Por ello,
     icono: "hand-heart",
     normativa: `${NORMATIVA_LICENCIAS} Atención de familiar enfermo: art. 50 del Decreto N.º EH-337/77, Ordenanza N.º 936/87 y Decreto Reglamentario N.º 10/88: diez días hábiles por año calendario con percepción íntegra de haberes.`,
     plazo_dias: 2,
-    linea_base_dias: null,
+    linea_base_dias: LINEA_BASE.notasMedicas,
     prioridad_base: "normal",
     reservado: true,
     pasos_actuales: 6,
@@ -1891,7 +1912,7 @@ Por ello,
     normativa:
       "Ordenanza N.º 5363/24 (licencia y asignación especial por hijo/a o cónyuge con discapacidad), art. 4º, de aplicación al personal de todas las reparticiones excepto la Dirección de Educación. Según el Formulario 3: licencia especial de 30 a 90 días por tratamiento dentro de la provincia o de 30 a 180 días fuera de la provincia, o pago especial; agotada la licencia con goce de haberes, se otorga sin goce hasta 60 días por tratamiento dentro de la provincia o 120 días fuera. Al terminar, el/la agente presenta en Medicina Laboral los certificados de los tratamientos realizados. [COMPLETAR por Capital Humano: monto del pago especial y vínculos alcanzados]. Ley 26.378 (Convención sobre los Derechos de las Personas con Discapacidad).",
     plazo_dias: 5,
-    linea_base_dias: null,
+    linea_base_dias: LINEA_BASE.notasMedicas,
     prioridad_base: "alta",
     reservado: true,
     pasos_actuales: 9,
@@ -1974,7 +1995,7 @@ Por ello,
         cuerpo: `Municipalidad de San Miguel de Tucumán · Dirección de Capital Humano · Departamento de Medicina Laboral
 San Miguel de Tucumán, {{fecha}}
 
-A: Asesoría Letrada
+A: Asesoría Legal
 De: Departamento de Medicina Laboral
 
 REF.: Expte. N.º {{numero_expediente}}.-
@@ -2045,11 +2066,13 @@ ${COMPETENCIA_LICENCIAS}
   // campo del postparto ("solicita o no hora de lactancia"): si la pide, la resolución del postparto la concede en un
   // artículo propio (como el nacimiento con la asignación por hijo/a: una resolución, sin migración). El permiso de
   // lactancia aparte queda para quien no la pidió en el postparto. Solo para agentes mujeres ("no debe aparecer a los
-  // hombres"): el perfil no tiene el dato del sexo. A validar con el área: duraciones (en el ejemplo, preparto de 30 días
-  // reducible y postparto hasta completar 180), parto anticipado o múltiple, goce según la planta, adopción o
-  // paternidad, y desde cuándo rige la hora de lactancia (acá, desde que termina la licencia postparto).
+  // hombres"): se ofrecen según el sexo cargado de Civitas (`solo_sexo`, migración 002100). A validar con el área:
+  // duraciones (en el ejemplo, preparto de 30 días reducible y postparto hasta completar 180), parto anticipado o
+  // múltiple, goce según la planta, adopción o paternidad (el área la nombra entre las licencias, pero no está en el
+  // catálogo), y desde cuándo rige la hora de lactancia (acá, desde que termina la licencia postparto).
   {
     codigo: "MAT-PREPARTO",
+    solo_sexo: "F",
     relevamiento: "026",
     nombre: "Licencia por maternidad (preparto)",
     descripcion: "Licencia por maternidad antes del parto. Después del parto se pide la licencia postparto.",
@@ -2057,7 +2080,7 @@ ${COMPETENCIA_LICENCIAS}
     icono: "heart-pulse",
     normativa: `${NORMATIVA_LICENCIAS} Maternidad: Decreto N.º 337/77, arts. 32 a 38, y su modificatoria, Ordenanza N.º 223/84, art. 1º. Requisitos: antigüedad mínima en el municipio superior a un mes y más de seis meses en cualquier actividad en relación de dependencia en los doce meses anteriores a la iniciación del último empleo. [COMPLETAR por Capital Humano: duración del preparto y del postparto, y días de preparto que se pasan al postparto].`,
     plazo_dias: 3,
-    linea_base_dias: null,
+    linea_base_dias: LINEA_BASE.notasMedicas,
     prioridad_base: "alta",
     reservado: true,
     pasos_actuales: 6,
@@ -2113,6 +2136,7 @@ ${COMPETENCIA_LICENCIAS}
   },
   {
     codigo: "MAT-POSTPARTO",
+    solo_sexo: "F",
     relevamiento: "025",
     nombre: "Licencia por maternidad (postparto)",
     descripcion: "Licencia por maternidad después del parto, con el acta de nacimiento. En el mismo trámite se pide la hora de lactancia.",
@@ -2120,7 +2144,7 @@ ${COMPETENCIA_LICENCIAS}
     icono: "baby",
     normativa: `${NORMATIVA_LICENCIAS} Maternidad: Decreto N.º E-H 337/77, art. 32 y siguientes, y su modificatoria, Ordenanza N.º 223/84. Permiso de lactancia: Decreto N.º 337/77, art. 39. [COMPLETAR por Capital Humano: duración del postparto y tratamiento de los días de preparto no gozados].`,
     plazo_dias: 3,
-    linea_base_dias: null,
+    linea_base_dias: LINEA_BASE.notasMedicas,
     prioridad_base: "alta",
     reservado: true,
     pasos_actuales: 6,
@@ -2182,6 +2206,7 @@ Por ello, y de conformidad con las facultades conferidas por el artículo 64 del
   },
   {
     codigo: "MAT-LACTANCIA",
+    solo_sexo: "F",
     // En el relevamiento del 16/11 la hora de lactancia se pide en el formulario del postparto (025), y va en esa
     // resolución. Este trámite queda para quien no la pidió en el postparto.
     relevamiento: "025",
@@ -2192,7 +2217,7 @@ Por ello, y de conformidad con las facultades conferidas por el artículo 64 del
     icono: "milk",
     normativa: `${NORMATIVA_LICENCIAS} Permiso de lactancia: Decreto N.º 337/77, art. 39. [COMPLETAR por Capital Humano: si es un turno de una hora o una hora diaria, y si se puede pedir después].`,
     plazo_dias: 3,
-    linea_base_dias: null,
+    linea_base_dias: LINEA_BASE.notasMedicas,
     prioridad_base: "normal",
     reservado: true,
     // El relevamiento cuenta los pasos de toda la maternidad en preparto y postparto.
@@ -2263,7 +2288,7 @@ export const TRAMITES_DATOS: TramiteSemilla[] = [
     normativa:
       "Formulario 19 (cambio de domicilio). El recorrido declarado entre el domicilio y el lugar de trabajo es el que se tiene en cuenta ante un accidente en el trayecto (in itinere). [COMPLETAR por Capital Humano: norma aplicable y plazo para informar el cambio].",
     plazo_dias: 5,
-    linea_base_dias: null,
+    linea_base_dias: LINEA_BASE.cambioDomicilio,
     prioridad_base: "normal",
     reservado: false,
     pasos_actuales: 4,

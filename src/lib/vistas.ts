@@ -2,6 +2,7 @@
 // la vista previa de diseño (/vista-previa) las arma con datos de ejemplo.
 import type { Enum, Fila } from "@/lib/database.types"
 import type { DatosMenu } from "@/components/menu-usuario"
+import type { Sexo } from "@/lib/sexo"
 
 export type UsuarioVista = {
   id: string
@@ -68,10 +69,15 @@ export type ImpactoMetricas = {
 export type MetricaTipo = {
   codigo: string
   nombre: string
+  /** Días hábiles desde el ingreso hasta el cierre (archivo o rechazo), como la línea de base (migración 002100). */
   promedio: number | null
+  /** Línea de base del área: días hábiles desde el ingreso hasta la salida o el archivo (informe DCH 2024). */
   lineaBase: number | null
+  /** Plazo objetivo del trámite, en días corridos (vence_at). */
   plazo: number | null
   resueltos: number
+  /** Archivados o rechazados: son los que entran en el promedio. */
+  cerrados: number
   total: number
 }
 
@@ -150,8 +156,8 @@ export type FichaAgente = {
     categoria: string | null
     email: string
     telefono: string | null
-    /** Datos de Civitas (migración 001900): con «Liquida SÍ» al día, el certificado de trabajo sale al pedirlo. */
-    civitas: { liquida: boolean | null; liquidaAl: string | null; fechaIngreso: string | null; situacionRevista: string | null }
+    /** Datos de Civitas (migraciones 001900 y 002100): con «Liquida SÍ» al día, el certificado de trabajo sale al pedirlo. */
+    civitas: { liquida: boolean | null; liquidaAl: string | null; fechaIngreso: string | null; situacionRevista: string | null; sexo: Sexo | null }
   } | null
   tramites: (Pick<Fila<"expedientes">, "id" | "numero" | "asunto" | "estado" | "resultado" | "reservado" | "created_at" | "resuelto_at"> & {
     tipo: { nombre: string; icono: string | null }
