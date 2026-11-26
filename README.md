@@ -16,7 +16,7 @@ y firma humanas, y mide el impacto en tiempo real.
 | IA | Claude Opus 5.5, directo (SDK de Anthropic, con respaldo del lado del servidor) o vía OpenRouter (`src/lib/ia/proveedor.ts`) |
 | Email | Resend |
 | Bot | Migue (API `/api/migue` y webhook saliente) |
-| Hosting | Vercel |
+| Hosting | VPS municipal: Node 22, pm2 y nginx con Let's Encrypt (antes, Vercel) |
 
 ## Cómo funciona
 
@@ -72,8 +72,8 @@ GitHub Actions (`.github/workflows/ci.yml`) corre todo en cada PR y en cada push
 ## Despliegue
 
 1. Crear el proyecto en Supabase y aplicar las migraciones con `npx supabase link` y luego `npx supabase db push`. Cargar solo `seeds/01_catalogo.sql`; **nunca** `02_demo_local.sql` ni `02b_firma_demo.sql`.
-2. En Supabase Auth, configurar SMTP con Resend y agregar la URL de Vercel en *Redirect URLs* (`https://<dominio>/auth/callback`).
-3. En Vercel, importar el repo y cargar las variables de `.env.example`. El proyecto `tramita-capital` ya está creado y conectado: cada push a `main` publica en producción. `vercel.json` fija las funciones en `gru1` (São Paulo), junto a la base.
+2. En Supabase Auth, configurar SMTP con Resend y agregar la URL del sitio en *Redirect URLs* (`https://<dominio>/auth/callback`).
+3. En el servidor, la app corre con pm2 como usuario `tramita` en `127.0.0.1:3022`, detrás de nginx. Las variables de `.env.example` van en `/srv/tramita/compartido/.env` (permisos 600). Para publicar `main`, como root: `cd /srv/tramita && ./desplegar.sh` (clona, compila, cambia la versión activa y recarga pm2; guarda las 3 últimas). `NEXT_PUBLIC_SITE_URL` se fija al compilar: si cambia el dominio, hay que volver a desplegar.
 4. Usuarios de prueba (`seeds/03_usuarios_prueba.sql`, solo para el piloto) y su contraseña común `123456` (`seeds/03b_clave_prueba.sql`): la pantalla de ingreso muestra un botón por usuario para entrar con un clic. Se apaga con `ACCESO_PRUEBA=0`. Para volver a contraseñas aleatorias: `npx tsx scripts/claves-prueba.ts` (quedan en `credenciales-prueba.txt`, fuera del repo), pero el acceso con un clic deja de funcionar.
 
 ## Estructura

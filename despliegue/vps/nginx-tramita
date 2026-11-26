@@ -1,0 +1,74 @@
+# Tramita Capital (Capital Humano). Antes en Vercel (tramita-capital.vercel.app).
+# Dominio provisorio nip.io: sslip.io llegó al tope de certificados de Let's Encrypt.
+server {
+    server_name tramita.195-35-42-168.nip.io;
+
+    access_log /var/log/nginx/tramita.access.log;
+    error_log  /var/log/nginx/tramita.error.log;
+
+    client_max_body_size 12M;
+
+    location /_next/static/ {
+        alias /srv/tramita/actual/.next/static/;
+        expires 1y;
+        access_log off;
+    }
+
+    # La IA (redactor, resumen y Migue) responde en streaming y puede tardar hasta 300 s
+    # (maxDuration de las rutas): sin buffer y con tiempo de espera largo.
+    location /api/ia/ {
+        proxy_pass http://127.0.0.1:3022;
+        proxy_http_version 1.1;
+        proxy_set_header Host              $host;
+        proxy_set_header X-Real-IP         $remote_addr;
+        proxy_set_header X-Forwarded-For   $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_set_header X-Forwarded-Host  $host;
+        proxy_buffering off;
+        proxy_read_timeout 310s;
+        proxy_send_timeout 310s;
+    }
+
+    location / {
+        proxy_pass http://127.0.0.1:3022;
+        proxy_http_version 1.1;
+        proxy_set_header Host              $host;
+        proxy_set_header X-Real-IP         $remote_addr;
+        proxy_set_header X-Forwarded-For   $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_set_header X-Forwarded-Host  $host;
+        proxy_set_header Upgrade           $http_upgrade;
+        proxy_set_header Connection        "upgrade";
+        # Las acciones de servidor también llaman a la IA (dictamen, resolución, novedades).
+        proxy_read_timeout 310s;
+        proxy_send_timeout 310s;
+
+        # Next 16 arma los redirects absolutos con localhost:3022 (proxy.ts y /auth/callback).
+        proxy_redirect http://localhost:3022/  https://$host/;
+        proxy_redirect https://localhost:3022/ https://$host/;
+        proxy_redirect http://127.0.0.1:3022/  https://$host/;
+        proxy_redirect https://127.0.0.1:3022/ https://$host/;
+    }
+
+    listen [::]:443 ssl http2; # managed by Certbot
+    listen 443 ssl http2; # managed by Certbot
+    ssl_certificate /etc/letsencrypt/live/tramita.195-35-42-168.nip.io/fullchain.pem; # managed by Certbot
+    ssl_certificate_key /etc/letsencrypt/live/tramita.195-35-42-168.nip.io/privkey.pem; # managed by Certbot
+    include /etc/letsencrypt/options-ssl-nginx.conf; # managed by Certbot
+    ssl_dhparam /etc/letsencrypt/ssl-dhparams.pem; # managed by Certbot
+
+}
+
+server {
+    if ($host = tramita.195-35-42-168.nip.io) {
+        return 301 https://$host$request_uri;
+    } # managed by Certbot
+
+
+    listen 80;
+    listen [::]:80;
+    server_name tramita.195-35-42-168.nip.io;
+    return 404; # managed by Certbot
+
+
+}
