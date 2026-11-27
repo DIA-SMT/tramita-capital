@@ -53,5 +53,5 @@ supabase/.branches
 /INFORMES_*/
 /credenciales-prueba.txt
 
-# Archivo único de la tanda de cambios para Supabase (npm run tanda): se genera, no se versiona.
-supabase/tanda.sql
+# Tanda de cambios para Supabase (npm run tanda: tanda.sql o tanda-1.sql, tanda-2.sql...): se genera, no se versiona.
+supabase/tanda*.sql

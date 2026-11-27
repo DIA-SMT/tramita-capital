@@ -4,6 +4,7 @@
 import { writeFileSync } from "node:fs"
 import { join } from "node:path"
 import { AREAS_RETIRADAS, AREAS_SEMILLA, CATALOGO_SEMILLA, CODIGOS_RETIRADOS } from "../src/lib/semilla/catalogo"
+import { CORTE } from "./lib/tanda"
 
 const txt = (s: string | null | undefined) => (s == null ? "null" : `'${s.replace(/'/g, "''")}'`)
 const num = (n: number | null | undefined) => (n == null ? "null" : String(n))
@@ -96,14 +97,29 @@ join public.areas a on a.codigo = p.area;`)
 
 const plantillas = CATALOGO_SEMILLA.flatMap((t) => t.plantillas.map((pl) => ({ codigo: t.codigo, ...pl })))
 partes.push(`-- Modelos (se reemplazan completos)
-delete from public.plantillas where tipo_tramite_id in (select id from public.tipos_tramite where codigo in (${lista(codigos)}));
+delete from public.plantillas where tipo_tramite_id in (select id from public.tipos_tramite where codigo in (${lista(codigos)}));`)
+
+// Los modelos se insertan en varias sentencias de hasta ~40 KB, para que la tanda pueda cortar entre ellas.
+const filasModelos = plantillas.map(
+  (pl) => `(\n  ${txt(pl.codigo)}, ${txt(pl.tipo)}, ${txt(pl.nombre)},\n  ${txt(pl.cuerpo)},\n  ${txt(pl.instrucciones)}\n)`,
+)
+const grupos: string[][] = []
+for (const fila of filasModelos) {
+  const ultimo = grupos.at(-1)
+  if (ultimo && ultimo.reduce((n, f) => n + f.length, 0) + fila.length <= 40_000) ultimo.push(fila)
+  else grupos.push([fila])
+}
+grupos.forEach((grupo, i) =>
+  partes.push(`-- Modelos, ${i + 1} de ${grupos.length}
 insert into public.plantillas (tipo_tramite_id, tipo_documento, nombre, cuerpo, instrucciones_ia)
 select t.id, p.tipo::public.tipo_actuacion, p.nombre, p.cuerpo, p.instrucciones
 from (values
-${plantillas.map((pl) => `(\n  ${txt(pl.codigo)}, ${txt(pl.tipo)}, ${txt(pl.nombre)},\n  ${txt(pl.cuerpo)},\n  ${txt(pl.instrucciones)}\n)`).join(",\n")}
+${grupo.join(",\n")}
 ) as p(codigo, tipo, nombre, cuerpo, instrucciones)
-join public.tipos_tramite t on t.codigo = p.codigo;`)
+join public.tipos_tramite t on t.codigo = p.codigo;`),
+)
 
+// Entre sentencias completas va la línea de corte: la tanda (scripts/sql-tanda.ts) arma sus partes cortando ahí.
 const destino = join(process.cwd(), "supabase", "seeds", "01_catalogo.sql")
-writeFileSync(destino, partes.join("\n\n") + "\n", "utf8")
+writeFileSync(destino, partes.join(`\n\n${CORTE}\n\n`) + "\n", "utf8")
 console.log(`Catálogo generado: ${CATALOGO_SEMILLA.length} trámites, ${AREAS_SEMILLA.length} áreas, ${plantillas.length} modelos → ${destino}`)

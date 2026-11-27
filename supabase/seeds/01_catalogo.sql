@@ -9,6 +9,8 @@
 -- No crea usuarios.
 -- =====================================================================
 
+-- (corte)
+
 -- Áreas
 insert into public.areas (codigo, nombre, descripcion) values
   ('MESA', 'Mesa de Entradas', 'Recepción y notificaciones. En el circuito digital de Bonificaciones no interviene.'),
@@ -31,11 +33,15 @@ delete from public.areas a
    and not exists (select 1 from public.movimientos m where m.desde_area_id = a.id or m.hacia_area_id = a.id)
    and not exists (select 1 from public.actuaciones x where x.area_id = a.id);
 
+-- (corte)
+
 -- Trámites retirados: se desactivan y, si no tienen expedientes, se borran (con sus pasos y modelos)
 update public.tipos_tramite set activo = false where codigo in ('BONIF-TITULO', 'ASIG-FAMILIAR', 'LIC-HIJO-DISC');
 delete from public.tipos_tramite t
  where t.codigo in ('BONIF-TITULO', 'ASIG-FAMILIAR', 'LIC-HIJO-DISC')
    and not exists (select 1 from public.expedientes e where e.tipo_tramite_id = t.id);
+
+-- (corte)
 
 -- Tipos de trámite
 insert into public.tipos_tramite
@@ -392,6 +398,8 @@ on conflict (codigo) do update set
   es_recurso = excluded.es_recurso, reconsideracion = excluded.reconsideracion,
   altas_adicionales = excluded.altas_adicionales, emision_automatica = excluded.emision_automatica,
   solo_sexo = excluded.solo_sexo;
+
+-- (corte)
 
 -- Circuitos (se reemplazan completos)
 delete from public.pasos_circuito where tipo_tramite_id in (select id from public.tipos_tramite where codigo in ('BONIF-TIT-SEC', 'BONIF-TIT-TER', 'BONIF-TIT-UNI', 'BAJA-ESTUDIOS', 'BAJA-DIVORCIO', 'BAJA-FALLECIMIENTO', 'BAJA-PARTICULAR', 'ESC-FIN', 'ESC-FIN-EXT', 'ESC-INICIO', 'ESC-INICIO-EXT', 'ASIG-FAM-NUM', 'ASIG-HIJO', 'ASIG-HIJO-DISC', 'ASIG-MATRIMONIO', 'ASIG-NACIMIENTO', 'ASIG-PRENATAL', 'ASIG-PRENATAL-VARON', 'ASIG-CONYUGE', 'CAMBIO-DOMICILIO', 'CERT-TRABAJO', 'LIC-EXAMEN', 'LIC-ENFERMEDAD', 'LIC-ACCIDENTE', 'LIC-FAMILIAR-ENFERMO', 'LIC-FAMILIAR-DISC', 'MAT-PREPARTO', 'MAT-POSTPARTO', 'MAT-LACTANCIA', 'RECON-BONIF', 'RECON-MEDLAB'));
@@ -919,8 +927,14 @@ from (values
 join public.tipos_tramite t on t.codigo = p.codigo
 join public.areas a on a.codigo = p.area;
 
+-- (corte)
+
 -- Modelos (se reemplazan completos)
 delete from public.plantillas where tipo_tramite_id in (select id from public.tipos_tramite where codigo in ('BONIF-TIT-SEC', 'BONIF-TIT-TER', 'BONIF-TIT-UNI', 'BAJA-ESTUDIOS', 'BAJA-DIVORCIO', 'BAJA-FALLECIMIENTO', 'BAJA-PARTICULAR', 'ESC-FIN', 'ESC-FIN-EXT', 'ESC-INICIO', 'ESC-INICIO-EXT', 'ASIG-FAM-NUM', 'ASIG-HIJO', 'ASIG-HIJO-DISC', 'ASIG-MATRIMONIO', 'ASIG-NACIMIENTO', 'ASIG-PRENATAL', 'ASIG-PRENATAL-VARON', 'ASIG-CONYUGE', 'CAMBIO-DOMICILIO', 'CERT-TRABAJO', 'LIC-EXAMEN', 'LIC-ENFERMEDAD', 'LIC-ACCIDENTE', 'LIC-FAMILIAR-ENFERMO', 'LIC-FAMILIAR-DISC', 'MAT-PREPARTO', 'MAT-POSTPARTO', 'MAT-LACTANCIA', 'RECON-BONIF', 'RECON-MEDLAB'));
+
+-- (corte)
+
+-- Modelos, 1 de 4
 insert into public.plantillas (tipo_tramite_id, tipo_documento, nombre, cuerpo, instrucciones_ia)
 select t.id, p.tipo::public.tipo_actuacion, p.nombre, p.cuerpo, p.instrucciones
 from (values
@@ -1331,7 +1345,16 @@ Por lo expuesto y en ejercicio de la competencia que le acuerda el Decreto N.º 
 
 **Artículo 3º:** Notificar al/a la agente por medio del sistema de expedientes electrónicos, con constancia de fecha en el expediente. Notificado/a, archívese.',
   'Las referencias "a fs." tomalas de la numeración de fojas del expediente. Si el sentido indicado es NO hacer lugar, el Artículo 1º dice "No hacer lugar al pedido..." con los fundamentos del dictamen, y se omite el porcentaje o la fecha de efecto. Concordá el género (el/la agente) con los datos del agente. El pago rige desde el mes de la solicitud (fecha del expediente) salvo que el dictamen diga otra cosa. Los hijos/as salen del campo "Hijos/as" del formulario. {{hijos}}: cada uno como "[apellido y nombre], DNI [dni], nacido/a el [fecha]", separados por punto y coma y con "y" antes del último. Si son varios, pasá a plural las frases que los nombran ("las actas de nacimiento ... correspondientes a", "sus hijos/as"). {{en_relacion_a}}: ", en relación a {{hijos}}". Modelo real del área.'
-),
+)
+) as p(codigo, tipo, nombre, cuerpo, instrucciones)
+join public.tipos_tramite t on t.codigo = p.codigo;
+
+-- (corte)
+
+-- Modelos, 2 de 4
+insert into public.plantillas (tipo_tramite_id, tipo_documento, nombre, cuerpo, instrucciones_ia)
+select t.id, p.tipo::public.tipo_actuacion, p.nombre, p.cuerpo, p.instrucciones
+from (values
 (
   'ASIG-HIJO', 'dictamen', 'Dictamen sobre asignación por hijo/a',
   'Municipalidad de San Miguel de Tucumán · Dirección de Capital Humano · Asesoría Legal
@@ -1703,7 +1726,16 @@ Por ello, y conforme a lo considerado, se aconseja HACER LUGAR al/a la agente {{
 
 Tal es mi dictamen.',
   'El dictamen no lleva número. {{fecha}} es la fecha de hoy. Las referencias "A fs." tomalas de la numeración de fojas del expediente; la planta, el vínculo y la fecha de alta salen de la consulta de Civitas (si no están en el expediente, [COMPLETAR]). Si la documentación no alcanza para hacer lugar, no lo aconsejes: señalá qué falta. Concordá el género (el/la agente) con los datos del agente. Expediente RESERVADO: no transcribas datos de salud; referí a "la documentación médica obrante". {{vinculo_acta}} es "matrimonio" o "unión convivencial" según el formulario. {{en_relacion_a}}: ", respecto del embarazo de su cónyuge o conviviente [apellido y nombre], DNI [dni]". Los artículos de la Ordenanza N.º 546/75 y del Decreto N.º 584/75 del modelo corresponden al pago por nacimiento y por hijo/a: para esta asignación escribí [COMPLETAR: artículos aplicables de la Ordenanza N.º 546/75 y del Decreto N.º 584/75].'
-),
+)
+) as p(codigo, tipo, nombre, cuerpo, instrucciones)
+join public.tipos_tramite t on t.codigo = p.codigo;
+
+-- (corte)
+
+-- Modelos, 3 de 4
+insert into public.plantillas (tipo_tramite_id, tipo_documento, nombre, cuerpo, instrucciones_ia)
+select t.id, p.tipo::public.tipo_actuacion, p.nombre, p.cuerpo, p.instrucciones
+from (values
 (
   'ASIG-PRENATAL-VARON', 'resolucion', 'Resolución de asignación prenatal (cónyuge o conviviente)',
   'RESOLUCIÓN N.º {{numero_resolucion}}
@@ -2119,7 +2151,16 @@ Por ello, y conforme a lo considerado, se aconseja {{conclusion}} el recurso de 
 
 Tal es mi dictamen.',
   'El dictamen no lleva número. {{fecha}} es la fecha de hoy. Las referencias "A fs." tomalas de la numeración de fojas del expediente; la planta, el vínculo y la fecha de alta salen de la consulta de Civitas (si no están en el expediente, [COMPLETAR]). Si la documentación no alcanza para hacer lugar, no lo aconsejes: señalá qué falta. Concordá el género (el/la agente) con los datos del agente. Lo recurrido (los datos, el dictamen y la resolución del expediente de origen) está en <expediente_recurrido>; la resolución recurrida, el expediente de origen y el trámite salen de los datos del recurso. Resumí los fundamentos del/de la agente sin agregar nada; si sumó documentación nueva, decí qué aporta. {{conclusion}} es "HACER LUGAR" o "NO HACER LUGAR"; {{hacer_lugar}}, "Hacer lugar" o "No hacer lugar". Si se hace lugar, {{en_consecuencia}} es ", y en consecuencia [lo que se otorga o se corrige, con la fecha de efecto]"; si no, queda vacío. Si no se hace lugar, agregá antes del registro un artículo que haga saber al/a la agente que puede interponer el recurso jerárquico: [COMPLETAR: plazo y ante quién]. No inventes normas: lo que no esté en el expediente va como [COMPLETAR]. Sin modelo del área: validar.'
-),
+)
+) as p(codigo, tipo, nombre, cuerpo, instrucciones)
+join public.tipos_tramite t on t.codigo = p.codigo;
+
+-- (corte)
+
+-- Modelos, 4 de 4
+insert into public.plantillas (tipo_tramite_id, tipo_documento, nombre, cuerpo, instrucciones_ia)
+select t.id, p.tipo::public.tipo_actuacion, p.nombre, p.cuerpo, p.instrucciones
+from (values
 (
   'RECON-BONIF', 'resolucion', 'Resolución del recurso de reconsideración',
   'RESOLUCIÓN N.º {{numero_resolucion}}
