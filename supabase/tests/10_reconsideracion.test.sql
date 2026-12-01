@@ -42,6 +42,14 @@ reset role;
 select pruebas.resolver(:'origen', 'rechazado');
 select pruebas.como(:'ana');
 select ok((public.plazo_reconsideracion(:'origen') ->> 'vigente')::boolean, 'Recién notificada, el plazo está vigente');
+select is(
+  to_char(((public.plazo_reconsideracion(:'origen') ->> 'limite')::timestamptz) at time zone 'America/Argentina/Tucuman', 'HH24:MI'),
+  '10:00',
+  'El plazo extraordinario vence a las 10 del día hábil siguiente (atención desde las 8, art. 25 de la Ordenanza N.º 731/82)');
+select is(
+  (((public.plazo_reconsideracion(:'origen') ->> 'limite')::timestamptz) at time zone 'America/Argentina/Tucuman')::date,
+  public.dia_habil((public.plazo_reconsideracion(:'origen') ->> 'ultimo_dia')::date, 1),
+  'Y vence el día hábil siguiente al último');
 
 select pruebas.como(:'beto');
 select throws_ok(format($$select public.interponer_reconsideracion(%L, 'Ajeno')$$, :'origen'), '42501', null,

@@ -64,3 +64,61 @@ describe("Asesoría Legal", () => {
       }
   })
 })
+
+// Actualización de la primera parte (30/11/2026) y segunda parte (01/12/2026).
+describe("respuestas del 30/11 y del 01/12", () => {
+  const modelo = (codigo: string, tipo: "dictamen" | "resolucion") => {
+    const p = tramite(codigo).plantillas.find((x) => x.tipo === tipo)
+    assert.ok(p, `${codigo} sin ${tipo}`)
+    return p
+  }
+
+  it("títulos: el terciario paga 30 % y el universitario pide el tipo de título (Ordenanza N.º 3537/04)", () => {
+    assert.match(modelo("BONIF-TIT-TER", "resolucion").cuerpo, /con porcentaje del 30 % de la categoría de revista\{\{minimo_categoria\}\}/)
+    assert.doesNotMatch(tramite("BONIF-TIT-TER").normativa, /COMPLETAR/)
+    assert.doesNotMatch(tramite("BONIF-TIT-UNI").normativa, /COMPLETAR/)
+    assert.ok(tramite("BONIF-TIT-UNI").formulario.some((c) => c.clave === "tipo_titulo"))
+    assert.ok(tramite("BONIF-TIT-TER").pasos[0].controles?.some((c) => c.includes("al menos 3 años")))
+    assert.doesNotMatch(modelo("BONIF-TIT-SEC", "resolucion").cuerpo, /minimo_categoria/)
+  })
+
+  it("bajas: la de interrupción de estudios se pide con declaración jurada, sin certificado", () => {
+    const t = tramite("BAJA-ESTUDIOS")
+    assert.deepEqual(t.requisitos, [])
+    assert.ok(t.formulario.some((c) => c.clave === "declaracion_jurada" && c.obligatorio))
+    for (const codigo of ["BAJA-ESTUDIOS", "BAJA-DIVORCIO", "BAJA-FALLECIMIENTO", "BAJA-PARTICULAR"])
+      assert.match(modelo(codigo, "resolucion").cuerpo, /dependiente de \{\{dependencia\}\}, con prestación de servicios en \{\{reparticion\}\}, conforme/, codigo)
+  })
+
+  it("bajas: la de motivos particulares sirve para cualquier asignación o adicional", () => {
+    const t = tramite("BAJA-PARTICULAR")
+    const concepto = t.formulario.find((c) => c.clave === "concepto")
+    assert.ok(concepto?.opciones?.includes("Adicional por título"))
+    assert.ok(concepto?.opciones?.includes("Solo la escolaridad de un hijo/a"))
+    assert.equal(t.formulario.find((c) => c.clave === "familiar")?.obligatorio, false)
+  })
+
+  it("escolaridad: plazos del 30/4 y del 31/12, y nada va al legajo", () => {
+    for (const codigo of ["ESC-INICIO", "ESC-FIN", "ESC-INICIO-EXT", "ESC-FIN-EXT"]) assert.deepEqual(tramite(codigo).documentacion_final, [], codigo)
+    assert.match(tramite("ESC-INICIO").descripcion, /30 de abril/)
+    assert.match(tramite("ESC-FIN").descripcion, /31 de diciembre/)
+    assert.match(tramite("ESC-INICIO-EXT").normativa, /de los 3 a los 21 años/)
+    assert.equal(tramite("ESC-INICIO-EXT").reconsideracion, "RECON-BONIF")
+  })
+
+  it("reconsideración: OPA 731/82, plazo extraordinario hasta las 10 y dictamen con el modelo de Asesoría Legal", () => {
+    for (const codigo of ["RECON-BONIF", "RECON-MEDLAB"]) {
+      assert.match(tramite(codigo).normativa, /Ordenanza N\.º 731\/82/)
+      assert.match(tramite(codigo).normativa, /hasta las 10/)
+      assert.match(modelo(codigo, "dictamen").cuerpo, /I\. Documentación obrante en el expediente y normativa aplicable/)
+      assert.doesNotMatch(modelo(codigo, "resolucion").cuerpo, /COMPLETAR: norma de competencia/)
+    }
+    assert.match(modelo("RECON-MEDLAB", "resolucion").cuerpo, /Decreto N\.º 337\/77, art\. 64, y conforme a la Ordenanza N\.º 731\/82/)
+    assert.match(modelo("RECON-BONIF", "resolucion").cuerpo, /Decreto N\.º 143\/G\/79, artículo 2º, y conforme a la Ordenanza N\.º 731\/82/)
+  })
+
+  it("asignaciones: suma las normas del Formulario 14", () => {
+    assert.match(tramite("ASIG-HIJO").normativa, /Ordenanza N\.º 646\/86/)
+    assert.match(tramite("ASIG-HIJO").normativa, /Dictamen de Fiscalía Municipal N\.º 19963/)
+  })
+})

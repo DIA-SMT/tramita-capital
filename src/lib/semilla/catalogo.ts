@@ -371,7 +371,7 @@ Por lo expuesto, y en virtud de lo establecido por los Decretos N.º 82/77, 23/8
 **LA DIRECTORA DE CAPITAL HUMANO**
 **R E S U E L V E:**
 
-**Artículo 1º:** Hacer lugar al pedido de pago del adicional por título y otorgar al/a la agente {{agente}}, afiliado/a N.º {{legajo}}, el pago del adicional por Título ${nivel} de {{titulo_obtenido}}${conDuracion ? ", con duración de {{duracion}} años" : ""}, con porcentaje del ${porcentaje} de la categoría de revista, a partir de {{mes_anio_efecto}}, por los motivos expresados en los considerandos que anteceden.
+**Artículo 1º:** Hacer lugar al pedido de pago del adicional por título y otorgar al/a la agente {{agente}}, afiliado/a N.º {{legajo}}, el pago del adicional por Título ${nivel} de {{titulo_obtenido}}${conDuracion ? ", con duración de {{duracion}} años" : ""}, con porcentaje del ${porcentaje} de la categoría de revista${conDuracion ? "{{minimo_categoria}}" : ""}, a partir de {{mes_anio_efecto}}, por los motivos expresados en los considerandos que anteceden.
 
 **Artículo 2º:** ${ART_REGISTRO}
 
@@ -486,25 +486,34 @@ const ENUMERACION_ALTAS =
   'Si pide también la familia numerosa, enumerá las asignaciones con comas y una sola "y" ("por nacimiento, por hijo/a y por familia numerosa").'
 const INSTRUCCIONES_POR_HIJO_DICTAMEN = `${SI_PIDE_POR_HIJO}: {{y_por_hijo}} es " y por hijo/a" (en el párrafo que aconseja, en mayúsculas: " Y AL PAGO DE LA ASIGNACIÓN FAMILIAR POR HIJO/A"), y {{analisis_por_hijo}} es un párrafo que analiza que, con la misma acta de nacimiento (fs. {{fs}}), el/la agente acredita el vínculo con {{hijos}}, que de la consulta en Civitas no surge que perciba por él/ella la asignación por hijo/a (si no surge del expediente, [REVISAR: grupo familiar en Civitas]) y que su pago es mensual, desde el mes de la solicitud. Si no la pide ("No"), {{y_por_hijo}} queda vacío y se borra el párrafo de {{analisis_por_hijo}}. ${ENUMERACION_ALTAS}`
 const INSTRUCCIONES_POR_HIJO_RESOLUCION = `${SI_PIDE_POR_HIJO}: {{y_por_hijo}} es " y por hijo/a"; {{considerando_por_hijo}} es "${CONSIDERANDO_POR_HIJO}"; {{articulo_por_hijo}} es "${ARTICULO_POR_HIJO}". Si no la pide ("No"), {{y_por_hijo}} queda vacío y se borran las líneas de {{considerando_por_hijo}} y de {{articulo_por_hijo}}. ${SI_PIDE_FAMILIA_NUMEROSA}: {{y_familia_numerosa}} es " y por familia numerosa"; {{considerando_familia_numerosa}} es "${CONSIDERANDO_FAMILIA_NUMEROSA}"; {{articulo_familia_numerosa}} es "${articuloFamiliaNumerosa("[N]º")}". Si no la pide, {{y_familia_numerosa}} queda vacío y se borran las líneas de {{considerando_familia_numerosa}} y de {{articulo_familia_numerosa}}. Numerá los artículos en orden y sin saltos: el 1º es el pago único por nacimiento; después, los que queden de la asignación por hijo/a y de la familia numerosa; al final, el registro y la notificación. ${ENUMERACION_ALTAS}`
-// A validar con el área: el dictamen modelo cita estos artículos para nacimiento y por hijo/a; no se sabe si valen para las demás asignaciones.
+// El dictamen modelo cita estos artículos para nacimiento y por hijo/a. El área (01/12/2026) no dio una equivalencia
+// general: se determinan según cada concepto.
 const ARTICULOS_A_CONFIRMAR =
   "Los artículos de la Ordenanza N.º 546/75 y del Decreto N.º 584/75 del modelo corresponden al pago por nacimiento y por hijo/a: para esta asignación escribí [COMPLETAR: artículos aplicables de la Ordenanza N.º 546/75 y del Decreto N.º 584/75]."
 const NEGATIVA_ANSES = "certificación negativa de ANSES de {{progenitor}}, C.U.I.L. N.º {{cuil_progenitor}}, donde consta que no percibe asignaciones familiares"
 const ANALISIS_NEGATIVA = "De la constancia de certificación negativa correspondiente a {{progenitor}} (fs. {{fs}}), surge que no registra liquidación de asignaciones familiares."
 
 // --- Bajas de asignaciones --------------------------------------------
-function resolucionBaja(asignacion: string, acredita: string, conDictamen: boolean) {
+// Modelos del área (01/12/2026) para la baja por divorcio, por fallecimiento de hijo/a y por motivos particulares.
+// `concepto` es lo que cesa ("la asignación familiar por cónyuge"); `relacion`, el familiar.
+function resolucionBaja(
+  concepto: string,
+  acredita: string,
+  conDictamen: boolean,
+  relacion = " en relación a {{familiar}}, DNI {{dni_familiar}}",
+  solicitud = "la solicitud de baja de la asignación familiar del/de la agente",
+) {
   return `${ENCABEZADO}
 
 **VISTO:**
-El Expediente N.º {{numero_expediente}}, de fecha {{fecha_expediente}}, por el cual ${VISTO_AGENTE}, solicita el cese del pago de la asignación familiar por ${asignacion}; y
+El Expediente N.º {{numero_expediente}}, de fecha {{fecha_expediente}}, por el cual ${VISTO_AGENTE}, solicita el cese del pago de ${concepto}; y
 
 **CONSIDERANDO:**
-Que a fs. {{fs}}, obra la solicitud de baja de la asignación familiar del/de la agente;
+Que a fs. {{fs}}, obra ${solicitud};
 Que a fs. {{fs}}, obra ${acredita};
 ${CONSULTA_CIVITAS}${
     conDictamen
-      ? `\nQue a fs. {{fs}}, obra dictamen de ${ASESORIA}, aconsejando hacer lugar al pedido de baja de la asignación por ${asignacion}, a partir de {{mes_anio_cese}};`
+      ? `\nQue a fs. {{fs}}, obra dictamen de ${ASESORIA}, aconsejando hacer lugar al pedido de baja de ${concepto}${relacion}, a partir de {{mes_anio_cese}};`
       : ""
   }
 
@@ -513,12 +522,19 @@ Por lo expuesto y en ejercicio de la competencia que le acuerda el Decreto N.º 
 **LA DIRECTORA DE CAPITAL HUMANO**
 **R E S U E L V E:**
 
-**Artículo 1º:** Hacer lugar al pedido y disponer el cese del pago de la asignación familiar por ${asignacion} en relación a {{familiar}}, DNI {{dni_familiar}}, a partir de {{mes_anio_cese}}, al/a la agente {{agente}}, afiliado/a N.º {{legajo}}, conforme a lo citado en los considerandos que anteceden.
+**Artículo 1º:** Hacer lugar al pedido y disponer el cese del pago de ${concepto}${relacion}, y a partir de {{mes_anio_cese}}, al/a la agente {{agente}}, afiliado/a N.º {{legajo}}, dependiente de {{dependencia}}, con prestación de servicios en {{reparticion}}, conforme a lo citado en los considerandos que anteceden.
 
 **Artículo 2º:** ${ART_REGISTRO}
 
 **Artículo 3º:** ${ART_NOTIFICACION}`
 }
+
+// La baja de la asignación por hijo/a corta todo lo de ese hijo/a; la familia numerosa se analiza en cada caso
+// (respuestas del área del 01/12/2026, Ordenanza N.º 546/75, arts. 10 y 14).
+const INSTRUCCIONES_BAJA_HIJO =
+  "{{asignaciones}} enumera lo que el/la agente percibe por ese hijo/a, según Civitas o el dictamen: la baja de la asignación por hijo/a corta todas las de ese hijo/a (la escolaridad es accesoria: Ordenanza N.º 546/75, art. 14). Por ejemplo, «hijo/a y escolaridad» o «hijo/a, hijo/a con discapacidad y escolaridad»; si no surge, «hijo/a [REVISAR: demás asignaciones por ese hijo/a]». La familia numerosa (desde el tercer hijo/a, art. 10) se analiza en cada caso según los hijos/as que quedan a cargo: si el/la agente la percibe, marcá [REVISAR: familia numerosa] para que el área lo analice."
+const CONTROL_BAJA_HIJO =
+  "Verificar en Civitas qué percibe por ese hijo/a (asignación por hijo/a, con discapacidad, escolaridad) y si cobra familia numerosa: la baja corta todo lo de ese hijo/a, y la familia numerosa se analiza según los hijos/as que quedan a cargo"
 
 // --- Certificados escolares presentados fuera de término ---------------
 function resolucionEscolaridad(momento: "inicio" | "fin") {
@@ -550,15 +566,15 @@ Por ello y en uso de las facultades conferidas en el Anexo III del Decreto N.º 
 // ---------------------------------------------------------------------
 // Normativa
 // ---------------------------------------------------------------------
+// Respuestas del área (30/11 y 01/12/2026): porcentajes del art. 1º de la Ordenanza N.º 3537/04, con un mínimo sobre la
+// categoría 13; pueden pedirlo los agentes de planta permanente y los contratados.
 const NORMATIVA_TITULO =
-  "Decretos N.º 82/77, 23/81, 1320/01 y 143/79 (art. 5º) y Ordenanza N.º 3537/04, según el modelo de resolución del Área Bonificaciones."
-// El Formulario 14 cita además la Ord. N.º 646/86, los Dtos. N.º 302/90, 550/86 y 557/99, la Ley N.º 24.195 y el
-// Dictamen de Fiscalía Municipal N.º 19963 (leídos de una imagen). A validar con el área antes de pasarlos a la normativa.
+  "Ordenanza N.º 3537/04, art. 1º (porcentajes sobre la asignación de la categoría de revista), y Decretos N.º 82/77, 23/81, 204/91, 1320/01 y 143/79 (art. 5º), según el formulario y los modelos del Área Bonificaciones. Pueden pedirlo los agentes de planta permanente y los contratados."
 const NORMATIVA_ASIGNACIONES =
   "Ordenanza N.º 546/75 de Asignaciones Familiares y su Decreto Reglamentario N.º 584/SEH/75. Competencia: Decreto N.º 143/G/79, art. 2º (según los modelos de resolución del Área Bonificaciones). [COMPLETAR por Capital Humano: montos vigentes]."
-const NORMATIVA_ALTAS = `${NORMATIVA_ASIGNACIONES} En el pago por nacimiento y por hijo/a, el dictamen modelo cita la Ordenanza N.º 546/75, arts. 2º, 6º y 8º, y el Decreto Reglamentario N.º 584/75, arts. 3º, 5º, 7º y 15; el art. 6º de la Ordenanza exige una antigüedad y un plazo para solicitar la asignación. [COMPLETAR por Capital Humano: antigüedad mínima y plazo para solicitar].`
+const NORMATIVA_ALTAS = `${NORMATIVA_ASIGNACIONES} En el pago por nacimiento y por hijo/a, el dictamen modelo cita la Ordenanza N.º 546/75, arts. 2º, 6º y 8º, y el Decreto Reglamentario N.º 584/75, arts. 3º, 5º, 7º y 15; el art. 6º de la Ordenanza exige una antigüedad y un plazo para solicitar la asignación. El Formulario 14 cita además la Ordenanza N.º 646/86, los Decretos N.º 302/90, 550/86 y 557/99, la Ley N.º 24.195 y el Dictamen de Fiscalía Municipal N.º 19963 (el área confirmó que se suman a la normativa). [COMPLETAR por Capital Humano: antigüedad mínima y plazo para solicitar].`
 const NORMATIVA_ESCOLARIDAD =
-  "Competencia: Anexo III del Decreto N.º 2118/SG/04 y su ampliatorio Decreto N.º 2683/SEH/08 (según los modelos de resolución del Área Bonificaciones). Régimen de asignaciones familiares: Ordenanza N.º 546/75 y Decreto Reglamentario N.º 584/SEH/75. El certificado de inicio de clases se presenta dentro de los 60 días de iniciado el ciclo lectivo, ante el encargado de personal de la repartición. [COMPLETAR por Capital Humano: plazo del certificado de fin de clases y desde qué mes se liquida la escolaridad admitida fuera de término]."
+  "Competencia: Anexo III del Decreto N.º 2118/SG/04 y su ampliatorio Decreto N.º 2683/SEH/08 (según los modelos de resolución del Área Bonificaciones). Régimen: Ordenanza N.º 546/75 (la escolaridad es accesoria de la asignación por hijo/a, art. 14) y Decreto Reglamentario N.º 584/SEH/75. Plazos: el certificado de inicio de clases se presenta en término hasta el 30 de abril inclusive y el de fin de clases hasta el 31 de diciembre inclusive; fuera de término, hasta dos años después del vencimiento. Cubre los niveles inicial, primario, secundario y superior, de los 3 a los 21 años, y se puede presentar por varios hijos/as en un mismo trámite. Fuera de término, el inicio de clases se liquida desde marzo del ciclo lectivo si el hijo/a ya estaba declarado/a con la asignación por hijo/a vigente, o desde el mes en que se declaró. Estos certificados no van al legajo. [COMPLETAR por Liquidación de Haberes: desde qué mes se liquida el certificado de fin de clases fuera de término y cómo se aplica el límite de edad]."
 
 // ---------------------------------------------------------------------
 // Trámites del Área Bonificaciones (relevamiento 16/11/2026)
@@ -573,6 +589,9 @@ const titulo = (op: {
   porcentaje: string
   normativa: string
   instruccionesPorcentaje: string
+  /** Control del primer paso sobre la duración o el tipo de título (define el porcentaje). */
+  controlDuracion?: string
+  camposExtra?: CampoFormulario[]
 }): TramiteSemilla => {
   const aportados = [FORMULARIO, ...(op.conAnalitico ? ["Certificado analítico"] : []), ...(op.conDiploma ? ["Diploma autenticado"] : [])]
   const conDuracion = op.nivel !== "Secundario"
@@ -600,6 +619,7 @@ const titulo = (op: {
     formulario: [
       campo("titulo_obtenido", "Título obtenido", "texto", { ayuda: "Tal como figura en el diploma" }),
       ...(conDuracion ? [campo("duracion", "Duración de la carrera (años)", "numero", { ayuda: "Según el plan de estudios" })] : []),
+      ...(op.camposExtra ?? []),
       campo("institucion", "Establecimiento que lo expide", "texto"),
       campo("localidad_institucion", "Localidad del establecimiento", "texto"),
       campo("domicilio_institucion", "Domicilio del establecimiento", "texto", { obligatorio: false }),
@@ -616,10 +636,11 @@ const titulo = (op: {
         [
           "Controlar la documentación adjunta",
           op.nivel === "Universitario"
-            ? "Verificar el título online en el Registro Público de Graduados Universitarios (SIU-CIN) o, si es extranjero, en el de convalidaciones"
+            ? "Verificar el título online en el Registro Público de Graduados Universitarios (SIU-CIN) o, si es extranjero, en el de convalidaciones; si es anterior a 2012 (el registro empieza ese año), pedir la verificación a la institución por correo electrónico o en forma presencial"
             : "Verificar la autenticidad del título",
           CIVITAS_ALTA,
           `Verificar en Civitas que el/la agente no esté cobrando ya el adicional por título ${n}`,
+          ...(op.controlDuracion ? [op.controlDuracion] : []),
         ],
         aportados,
       ),
@@ -637,7 +658,7 @@ const titulo = (op: {
         tipo: "resolucion",
         nombre: `Resolución de adicional por título ${n}`,
         cuerpo: resolucionTitulo(op.nivel, op.porcentaje, conDuracion),
-        instrucciones: `${INSTRUCCIONES_COMUNES} El adicional rige a partir del mes de la solicitud salvo que el dictamen diga otra cosa. ${op.instruccionesPorcentaje}`,
+        instrucciones: `${INSTRUCCIONES_COMUNES} El adicional rige a partir del mes de la solicitud salvo que el dictamen diga otra cosa. ${op.instruccionesPorcentaje}${conDuracion ? ` ${INSTRUCCIONES_MINIMO}` : ""}`,
       },
     ],
   }
@@ -645,8 +666,8 @@ const titulo = (op: {
 
 // Certificados escolares dentro de término (008 y 010): un solo paso de Bonificaciones (control y carga en el sistema de
 // escolaridad y en la foja), sin dictamen ni resolución. Cierran sin resolución (migración 001600): el área los cierra
-// con la constancia de lo hecho. No admiten recurso de reconsideración. A validar con el área: el plazo del certificado
-// de fin de clases y qué va al legajo (el relevamiento no lo define).
+// con la constancia de lo hecho. No admiten recurso de reconsideración. En término: inicio hasta el 30 de abril y fin
+// hasta el 31 de diciembre; nada va al legajo (respuesta del área del 01/12/2026).
 const certificadoEnTermino = (op: { codigo: string; relevamiento: string; momento: "inicio" | "fin" }): TramiteSemilla => {
   const clave = `certificado_${op.momento}_clases`
   const certificado = `Certificado escolar de ${op.momento} de clases`
@@ -656,8 +677,8 @@ const certificadoEnTermino = (op: { codigo: string; relevamiento: string; moment
     nombre: `Certificado de ${op.momento} de clases`,
     descripcion:
       op.momento === "inicio"
-        ? "Presentación del certificado de inicio de clases dentro de los 60 días del inicio del ciclo lectivo, para cobrar la asignación por escolaridad. Si ya pasó el plazo, iniciá el de fuera de término."
-        : "Presentación del certificado de fin de clases en término, para cobrar la asignación por escolaridad. Si ya pasó el plazo, iniciá el de fuera de término.",
+        ? "Presentación del certificado de inicio de clases en término (hasta el 30 de abril inclusive), para cobrar la asignación por escolaridad. Si ya pasó el plazo, iniciá el de fuera de término."
+        : "Presentación del certificado de fin de clases en término (hasta el 31 de diciembre inclusive), para cobrar la asignación por escolaridad. Si ya pasó el plazo, iniciá el de fuera de término.",
     categoria: "Escolaridad",
     icono: "backpack",
     normativa: NORMATIVA_ESCOLARIDAD,
@@ -675,7 +696,7 @@ const certificadoEnTermino = (op: { codigo: string; relevamiento: string; moment
       }),
       OBSERVACIONES,
     ],
-    documentacion_final: [clave],
+    documentacion_final: [],
     pasos: [
       {
         nombre: "Control y carga en el sistema de escolaridad",
@@ -684,7 +705,7 @@ const certificadoEnTermino = (op: { codigo: string; relevamiento: string; moment
         plazo_horas: 48,
         controles: [
           "Controlar la documentación adjunta",
-          "Controlar que el certificado corresponda al ciclo lectivo, esté en término y tenga sello y firma del establecimiento",
+          "Controlar que el certificado corresponda al ciclo lectivo, esté en término (inicio: hasta el 30 de abril; fin: hasta el 31 de diciembre) y tenga sello y firma del establecimiento",
           CIVITAS_HIJO_PERCIBE,
           CIVITAS_ALTA,
           CIVITAS_ACTIVO,
@@ -711,8 +732,8 @@ const certificadoFueraDeTermino = (op: { codigo: string; relevamiento: string; m
     nombre: `Certificado de ${op.momento} de clases fuera de término`,
     descripcion:
       op.momento === "inicio"
-        ? "Presentación del certificado de inicio de clases pasados los 60 días del inicio del ciclo lectivo, para cobrar la asignación por escolaridad."
-        : "Presentación del certificado de fin de clases fuera de plazo, para cobrar la asignación por escolaridad.",
+        ? "Presentación del certificado de inicio de clases después del 30 de abril, hasta dos años después, para cobrar la asignación por escolaridad."
+        : "Presentación del certificado de fin de clases después del 31 de diciembre, hasta dos años después, para cobrar la asignación por escolaridad.",
     categoria: "Escolaridad",
     icono: "backpack",
     normativa: NORMATIVA_ESCOLARIDAD,
@@ -725,7 +746,7 @@ const certificadoFueraDeTermino = (op: { codigo: string; relevamiento: string; m
     requisitos: [req(clave, certificado, "Formulario de concurrencia escolar del Portal del Empleado, con sello y firma del establecimiento")],
     // La nota de pedido del papel pasa a ser el campo Motivo, como en la baja por motivos particulares. El relevamiento
     // pide elegir uno por uno los hijos/as por los que percibe asignación (con API de Civitas, de una lista), con su
-    // curso o grado y la institución. A validar con el área: un expediente por presentación (varios hijos/as) o uno por hijo/a.
+    // curso o grado y la institución. Va un expediente por presentación, con todos los hijos/as (respuesta del 01/12/2026).
     formulario: [
       campo("ciclo_lectivo", "Ciclo lectivo", "numero"),
       campo("hijos", "Hijos/as que incluye el certificado", "texto_largo", {
@@ -734,12 +755,17 @@ const certificadoFueraDeTermino = (op: { codigo: string; relevamiento: string; m
       campo("motivo", "Motivo de la presentación fuera de término", "texto_largo"),
       OBSERVACIONES,
     ],
-    // A validar con el área: el relevamiento no define qué va al legajo.
-    documentacion_final: [clave],
+    documentacion_final: [],
     pasos: circuitoEstandar({
       control: control(
         "Control de documentación",
-        ["Controlar la documentación adjunta", "Controlar que el certificado corresponda al ciclo lectivo y tenga sello y firma del establecimiento", CIVITAS_HIJO_PERCIBE],
+        [
+          "Controlar la documentación adjunta",
+          "Controlar que el certificado corresponda al ciclo lectivo y tenga sello y firma del establecimiento",
+          CIVITAS_HIJO_PERCIBE,
+          "Controlar que se presente dentro de los 2 años del vencimiento (inicio: 30 de abril; fin: 31 de diciembre del ciclo lectivo)",
+          "Controlar que cada hijo/a tenga entre 3 y 21 años y curse nivel inicial, primario, secundario o superior",
+        ],
         aportados,
       ),
       aportados,
@@ -751,7 +777,7 @@ const certificadoFueraDeTermino = (op: { codigo: string; relevamiento: string; m
         tipo: "resolucion",
         nombre: `Resolución de certificado de ${op.momento} de clases fuera de término`,
         cuerpo: resolucionEscolaridad(op.momento),
-        instrucciones: `${INSTRUCCIONES_COMUNES} En {{hijos}} poné, para cada hijo/a, "[apellido y nombre], DNI [dni], nacido/a el [fecha], con asistencia a [grado o año] [nivel]", unidos con "y". {{nivel_escolaridad}} es "primaria" o "media" según el nivel (si hay de los dos, "primaria y media"). Si el dictamen indica desde qué mes se liquida, agregá "a partir de [mes y año]" al final del Artículo 1º; si no, marcá [REVISAR: desde qué mes se liquida].`,
+        instrucciones: `${INSTRUCCIONES_COMUNES} En {{hijos}} poné, para cada hijo/a, "[apellido y nombre], DNI [dni], nacido/a el [fecha], con asistencia a [grado o año] [nivel]", unidos con "y". {{nivel_escolaridad}} es el nivel: "inicial", "primaria", "media" o "superior" (si hay varios, unidos con comas y "y"). ${op.momento === "inicio" ? 'Al final del Artículo 1º agregá "a partir de [mes y año]": marzo del ciclo lectivo si el hijo/a ya estaba declarado/a con la asignación por hijo/a vigente, o el mes en que se declaró si fue después (según el dictamen o Civitas; si no surge, [REVISAR: desde qué mes se liquida]).' : 'Desde qué mes se liquida el fin de clases fuera de término está pendiente de Liquidación de Haberes: si el dictamen no lo indica, marcá [REVISAR: desde qué mes se liquida].'}`,
       },
     ],
   }
@@ -872,6 +898,10 @@ const prenatal = (varon: boolean): TramiteSemilla => {
   }
 }
 
+// Ordenanza N.º 3537/04, art. 1º: los títulos universitarios y terciarios tienen un mínimo sobre la categoría 13.
+const INSTRUCCIONES_MINIMO =
+  "{{minimo_categoria}} es «, con un mínimo equivalente al [porcentaje] de la categoría 13» si la categoría de revista del/de la agente es menor que la 13 (Ordenanza N.º 3537/04, art. 1º); si es la 13 o mayor, queda vacío; si la categoría no surge del expediente, [REVISAR: mínimo sobre la categoría 13]."
+
 export const TRAMITES_BONIFICACIONES: TramiteSemilla[] = [
   titulo({
     codigo: "BONIF-TIT-SEC",
@@ -882,7 +912,7 @@ export const TRAMITES_BONIFICACIONES: TramiteSemilla[] = [
     conAnalitico: true,
     conDiploma: false,
     porcentaje: "17,5 %",
-    normativa: "Porcentaje: 17,5 % de la categoría de revista.",
+    normativa: "Porcentaje: 17,5 % de la asignación de la categoría de revista (Ordenanza N.º 3537/04, art. 1º, inc. d).",
     instruccionesPorcentaje: "El porcentaje es 17,5 % de la categoría de revista.",
   }),
   titulo({
@@ -892,10 +922,14 @@ export const TRAMITES_BONIFICACIONES: TramiteSemilla[] = [
     icono: "book-open",
     conAnalitico: true,
     conDiploma: true,
-    porcentaje: "{{porcentaje}}",
-    // A validar con el área: no hay modelo del terciario.
-    normativa: "[COMPLETAR por Capital Humano: porcentaje para el título terciario y si depende de la duración de la carrera].",
-    instruccionesPorcentaje: "El porcentaje del título terciario no está definido: dejá [COMPLETAR: porcentaje] si no surge de la normativa cargada.",
+    // Respuesta del área (30/11/2026): 30 % con una carrera de al menos 3 años; el modelo de resolución que mandó
+    // Bonificaciones es el mismo de los demás títulos.
+    porcentaje: "30 %",
+    controlDuracion: "Controlar que la carrera dure al menos 3 años (si dura menos, no corresponde el 30 %)",
+    normativa:
+      "Porcentaje: 30 % de la asignación de la categoría de revista, con un mínimo equivalente al 30 % de la categoría 13 (Ordenanza N.º 3537/04, art. 1º, inc. c: estudios superiores de nivel terciario). Según el Área Bonificaciones, la carrera tiene que durar al menos 3 años.",
+    instruccionesPorcentaje:
+      "El porcentaje es 30 % de la categoría de revista. Corresponde si la carrera dura al menos 3 años: si dura menos, no aconsejes hacer lugar y marcá [REVISAR: duración mínima de 3 años].",
   }),
   titulo({
     codigo: "BONIF-TIT-UNI",
@@ -905,19 +939,21 @@ export const TRAMITES_BONIFICACIONES: TramiteSemilla[] = [
     conAnalitico: false,
     conDiploma: true,
     porcentaje: "{{porcentaje}}",
-    // A validar con el área: porcentaje para carreras de menos de 5 años y de pregrado; verificación de títulos anteriores
-    // a 2012 (el registro SIU-CIN cubre desde 2012, los extranjeros desde 2010); si "agentes activos" incluye contratados.
+    // Respuesta del área (01/12/2026): el porcentaje sale del tipo de título y de la duración (Ordenanza N.º 3537/04).
+    camposExtra: [campo("tipo_titulo", "Tipo de título", "seleccion", { opciones: ["De grado", "De pregrado"], ayuda: "Figura en el diploma o en el plan de estudios" })],
+    controlDuracion: "Controlar la duración de la carrera y si el título es de grado o de pregrado: definen el porcentaje",
     normativa:
-      "Porcentaje: 50 % de la categoría de revista para títulos universitarios de grado de 5 años de duración (según el dictamen modelo del área). [COMPLETAR por Capital Humano: porcentaje para carreras de grado de menor duración y de pregrado].",
+      "Porcentajes de la Ordenanza N.º 3537/04, art. 1º, sobre la asignación de la categoría de revista: títulos de grado de 4, 5 o más años, 50 % (mínimo: 50 % de la categoría 13); de pregrado de 4 años, 40 % (mínimo: 40 % de la categoría 13); universitarios de 3 años, 30 % (mínimo: 30 % de la categoría 13). Los títulos anteriores a 2012 (el registro SIU-CIN empieza ese año) se verifican por correo electrónico o en forma presencial ante la institución.",
     instruccionesPorcentaje:
-      "El porcentaje es 50 % de la categoría de revista para títulos de grado de 5 años de duración; para otra duración, dejá [COMPLETAR: porcentaje].",
+      "{{porcentaje}} sale de la Ordenanza N.º 3537/04, art. 1º, con el tipo de título y la duración del formulario: de grado de 4 años o más, «50 %»; de pregrado de 4 años, «40 %»; universitario de 3 años, «30 %». Si no encaja en ninguno (por ejemplo, de menos de 3 años), no aconsejes hacer lugar y marcá [REVISAR: porcentaje según la Ordenanza N.º 3537/04].",
   }),
 
-  // Bajas por hijo/a (004, 006 y 007) — A validar con el área: si cesa también la familia numerosa.
-  // 004 — A validar con el área: si el certificado de estudios es obligatorio o alcanza con la declaración jurada
-  // (Formulario 9.1, solo para mayores de 15 años), qué pasa con los menores de 15, quién reemplaza la firma del
-  // encargado de personal y si la baja incluye siempre la escolaridad. Al legajo va solo la resolución firmada. No admite
-  // recurso de reconsideración.
+  // Bajas por hijo/a (004, 006 y 007): cortan todo lo de ese hijo/a y la familia numerosa se analiza en cada caso
+  // (respuesta del área del 01/12/2026).
+  // 004 — Alcanza la declaración jurada del/de la agente: sin certificado de estudios ni firma del encargado de personal,
+  // porque el trámite lo inicia desde su cuenta. La baja comprende siempre la escolaridad. A validar con el área: si hay
+  // un tratamiento distinto para los menores de 15 años. Al legajo va solo la resolución firmada. No admite recurso de
+  // reconsideración.
   {
     codigo: "BAJA-ESTUDIOS",
     relevamiento: "004",
@@ -925,48 +961,49 @@ export const TRAMITES_BONIFICACIONES: TramiteSemilla[] = [
     descripcion: "Cese del pago de la asignación familiar por hijo/a cuando deja de estudiar.",
     categoria: "Bajas de asignaciones",
     icono: "user-minus",
-    normativa: `${NORMATIVA_ASIGNACIONES} Declaración jurada de interrupción de estudios: art. 19 del Decreto N.º 584/SEH/75 (falsedad de lo declarado).`,
+    normativa: `${NORMATIVA_ASIGNACIONES} Declaración jurada de interrupción de estudios: art. 19 del Decreto N.º 584/SEH/75 (falsedad de lo declarado). No se pide certificado de estudios ni la firma del encargado de personal. La baja comprende la escolaridad y las demás asignaciones por ese hijo/a.`,
     plazo_dias: 10,
     linea_base_dias: LINEA_BASE.bonificaciones,
     prioridad_base: "normal",
     reservado: false,
     pasos_actuales: 8,
     oficina: "Área Bonificaciones",
-    requisitos: [
-      req("certificado_estudios", "Certificado de estudios con fecha hasta", "Indica hasta cuándo cursó el hijo/a"),
-      req(
-        "ddjj_interrupcion",
-        "Declaración jurada de interrupción de estudios (Formulario 9.1)",
-        "Obligatoria si tu hijo/a es mayor de 15 años. La firman vos y el encargado de personal de tu repartición",
-        false,
-      ),
+    // La declaración jurada (antes, el Formulario 9.1 firmado con el encargado de personal) es un campo del formulario.
+    requisitos: [],
+    formulario: [
+      ...CAMPOS_HIJO,
+      campo("fecha_interrupcion", "Fecha de interrupción de los estudios", "fecha"),
+      campo("declaracion_jurada", "Declaración jurada", "seleccion", {
+        opciones: ["Declaro bajo juramento que mi hijo/a dejó de estudiar en la fecha indicada"],
+        ayuda: "Reemplaza al Formulario 9.1: no hace falta el certificado de estudios ni la firma del encargado de personal",
+      }),
+      OBSERVACIONES,
     ],
-    formulario: [...CAMPOS_HIJO, campo("fecha_interrupcion", "Fecha de interrupción de los estudios", "fecha"), OBSERVACIONES],
     documentacion_final: [],
     pasos: circuitoEstandar({
       control: control(
-        "Control de documentación",
-        ["Controlar la documentación adjunta", CIVITAS_HIJO_PERCIBE, CIVITAS_BAJA],
-        [FORMULARIO, "Certificado de estudios con fecha hasta", "Declaración jurada de interrupción de estudios"],
+        "Control de la declaración jurada",
+        ["Controlar la declaración jurada y la fecha de interrupción", CIVITAS_HIJO_PERCIBE, CIVITAS_BAJA, CONTROL_BAJA_HIJO],
+        [FORMULARIO],
       ),
-      aportados: [FORMULARIO, "Certificado de estudios con fecha hasta", "Declaración jurada de interrupción de estudios"],
-      focoDictamen: "Dictaminar sobre la baja, la fecha de cese y si alcanza también a la escolaridad",
+      aportados: [FORMULARIO],
+      focoDictamen: "Dictaminar sobre la baja y la fecha de cese (comprende la escolaridad y lo demás que perciba por ese hijo/a)",
     }),
     plantillas: [
       {
         tipo: "resolucion",
         nombre: "Resolución de baja de asignación por hijo/a (interrupción de estudios)",
         cuerpo: resolucionBaja(
-          "hijo/a, por interrupción de estudios",
-          "certificado de estudios y, en su caso, formulario N.º 9.1 de declaración jurada de interrupción de estudios, en relación a {{familiar}}, DNI {{dni_familiar}}",
+          "la asignación familiar por {{asignaciones}}",
+          "la declaración jurada del/de la agente sobre la interrupción de los estudios de {{familiar}}, DNI {{dni_familiar}}, desde el {{fecha_interrupcion}}",
           true,
         ),
-        instrucciones: `${INSTRUCCIONES_COMUNES} Si el dictamen aconseja también la baja de la asignación por escolaridad, incluila en el Artículo 1º; si no lo dice, marcá [REVISAR: ¿corresponde también la baja por escolaridad?].`,
+        instrucciones: `${INSTRUCCIONES_COMUNES} ${INSTRUCCIONES_BAJA_HIJO}`,
       },
     ],
   },
   // 005 — Desde el relevamiento del 16/11 pasa por la Asesoría, como las demás bajas (antes eran 3 pasos sin dictamen).
-  // A validar con el área: el modelo de resolución adjunto es el de título (no hay uno propio de la baja por divorcio).
+  // Modelo de resolución propio del área (01/12/2026).
   {
     codigo: "BAJA-DIVORCIO",
     relevamiento: "005",
@@ -1002,16 +1039,17 @@ export const TRAMITES_BONIFICACIONES: TramiteSemilla[] = [
         tipo: "resolucion",
         nombre: "Resolución de baja de asignación por cónyuge (divorcio)",
         cuerpo: resolucionBaja(
-          "cónyuge",
-          "acta de matrimonio con la anotación de la sentencia de divorcio, o la sentencia judicial de divorcio, de fecha {{fecha_divorcio}}, en relación a {{familiar}}, DNI {{dni_familiar}}",
+          "la asignación familiar por cónyuge",
+          "Acta de Matrimonio con sentencia de divorcio de fecha {{fecha_divorcio}}, en relación a {{familiar}}, DNI {{dni_familiar}}",
           true,
+          "",
         ),
         instrucciones: `${INSTRUCCIONES_COMUNES} El cese rige desde el mes que indique el dictamen (en general, el de la sentencia de divorcio); si es anterior al pedido, señalá con [REVISAR: períodos liquidados después del divorcio] para que el área defina el tratamiento.`,
       },
     ],
   },
-  // 006 — A validar con el área: el modelo es de cónyuge (no hay de hijo/a) y no se sabe si la baja por hijo/a
-  // arrastra también la escolaridad.
+  // 006 — Modelo de resolución del área para el fallecimiento de un hijo/a (01/12/2026): cesan la asignación por hijo/a,
+  // con discapacidad y escolaridad, y todo lo que se perciba por ese hijo/a.
   {
     codigo: "BAJA-FALLECIMIENTO",
     relevamiento: "006",
@@ -1035,7 +1073,11 @@ export const TRAMITES_BONIFICACIONES: TramiteSemilla[] = [
     ],
     documentacion_final: ["acta_defuncion"],
     pasos: circuitoEstandar({
-      control: control("Control de documentación", ["Controlar la documentación adjunta", civitasDeclarado("el familiar"), CIVITAS_BAJA], [FORMULARIO, "Acta de defunción"]),
+      control: control(
+        "Control de documentación",
+        ["Controlar la documentación adjunta", civitasDeclarado("el familiar"), CIVITAS_BAJA, `Si es un hijo/a: ${CONTROL_BAJA_HIJO.replace("Verificar", "verificar")}`],
+        [FORMULARIO, "Acta de defunción"],
+      ),
       aportados: [FORMULARIO, "Acta de defunción"],
       focoDictamen: "Dictaminar sobre la baja y la fecha de cese",
     }),
@@ -1043,19 +1085,25 @@ export const TRAMITES_BONIFICACIONES: TramiteSemilla[] = [
       {
         tipo: "resolucion",
         nombre: "Resolución de baja de asignación por fallecimiento",
-        cuerpo: resolucionBaja("{{vinculo}}", "acta de defunción en relación a {{familiar}}, DNI {{dni_familiar}}, fallecido/a el {{fecha_fallecimiento}}", true),
-        instrucciones: `${INSTRUCCIONES_COMUNES} El vínculo (cónyuge o hijo/a) sale del formulario. El cese rige desde el mes del fallecimiento: indicá la fecha de fallecimiento en el Artículo 1º. No transcribas la causa de muerte aunque figure en el acta.`,
+        cuerpo: resolucionBaja(
+          "la asignación familiar por {{asignaciones}}",
+          "copia certificada del acta de defunción correspondiente a {{familiar}}, DNI {{dni_familiar}}, fallecido/a el {{fecha_fallecimiento}}",
+          true,
+        ),
+        instrucciones: `${INSTRUCCIONES_COMUNES} El vínculo sale del formulario: si es el/la cónyuge, {{asignaciones}} es «cónyuge»; si es un hijo/a, ${INSTRUCCIONES_BAJA_HIJO} El cese rige desde el mes del fallecimiento. No transcribas la causa de muerte aunque figure en el acta.`,
       },
     ],
   },
-  // 007 — La "nota solicitando la baja" ya no se adjunta (lo confirma el área): pasa a ser el campo Motivo. Se pide por
-  // cada hijo/a. A validar con el área: la observación dice que sirve para la baja de cualquier asignación (cónyuge,
-  // hijo/a, etc.) pero el trámite y la condición de Civitas son por hijo/a; si hay modelo de resolución propio.
+  // 007 — La "nota solicitando la baja" ya no se adjunta (lo confirma el área): pasa a ser el campo Motivo. Respuesta del
+  // área (01/12/2026): sirve para cualquier asignación o adicional (hijo/a, cónyuge, escolaridad, título u otro); la
+  // escolaridad se puede dar de baja sola, pero la baja de la asignación por hijo/a corta todo lo de ese hijo/a. Modelo de
+  // resolución propio del área.
   {
     codigo: "BAJA-PARTICULAR",
     relevamiento: "007",
-    nombre: "Baja de asignación por hijo/a por motivos particulares",
-    descripcion: "Pedido del/de la agente para dejar de percibir la asignación familiar por un hijo/a.",
+    nombre: "Baja de asignación o adicional por motivos particulares",
+    descripcion:
+      "Pedido del/de la agente para dejar de percibir una asignación familiar o un adicional (por hijo/a, cónyuge, escolaridad, título u otro). La baja de la asignación por hijo/a corta también la escolaridad y lo demás de ese hijo/a.",
     categoria: "Bajas de asignaciones",
     icono: "user-minus",
     normativa: NORMATIVA_ASIGNACIONES,
@@ -1066,26 +1114,51 @@ export const TRAMITES_BONIFICACIONES: TramiteSemilla[] = [
     pasos_actuales: 5,
     oficina: "Área Bonificaciones",
     requisitos: [],
-    formulario: [...CAMPOS_HIJO, campo("desde", "A partir de", "fecha"), campo("motivo", "Motivo", "texto_largo"), OBSERVACIONES],
+    formulario: [
+      campo("concepto", "Qué querés dar de baja", "seleccion", {
+        opciones: ["Asignación por hijo/a", "Solo la escolaridad de un hijo/a", "Asignación por cónyuge", "Adicional por título", "Otra asignación o adicional"],
+      }),
+      campo("familiar", "Apellido y nombre del familiar", "texto", { obligatorio: false, ayuda: "Si es por un hijo/a o por tu cónyuge" }),
+      campo("dni_familiar", "DNI del familiar", "texto", { obligatorio: false }),
+      campo("detalle", "Cuál", "texto", { obligatorio: false, ayuda: "Si elegiste un adicional u otra asignación" }),
+      campo("desde", "A partir de", "fecha"),
+      campo("motivo", "Motivo", "texto_largo"),
+      OBSERVACIONES,
+    ],
     documentacion_final: [],
     pasos: circuitoEstandar({
-      control: control("Control de la solicitud", ["Controlar la solicitud y el motivo", CIVITAS_HIJO_PERCIBE, CIVITAS_BAJA], [FORMULARIO]),
+      control: control(
+        "Control de la solicitud",
+        [
+          "Controlar la solicitud y el motivo",
+          "Verificar en Civitas que el/la agente perciba lo que pide dar de baja y, si es por un familiar, que esté declarado/a en el grupo familiar",
+          CIVITAS_BAJA,
+          `Si es la asignación por hijo/a: ${CONTROL_BAJA_HIJO.replace("Verificar", "verificar")}`,
+        ],
+        [FORMULARIO],
+      ),
       aportados: [FORMULARIO],
       focoDictamen: "Dictaminar sobre la baja solicitada",
     }),
     plantillas: [
       {
         tipo: "resolucion",
-        nombre: "Resolución de baja de asignación por hijo/a por motivos particulares",
-        cuerpo: resolucionBaja("hijo/a", "la manifestación del/de la agente sobre los motivos particulares de la baja, en relación a {{familiar}}, DNI {{dni_familiar}}", true),
-        instrucciones: `${INSTRUCCIONES_COMUNES} El motivo sale del formulario. Sin modelo del área: validar.`,
+        nombre: "Resolución de baja de asignación o adicional por motivos particulares",
+        cuerpo: resolucionBaja(
+          "{{concepto_baja}}",
+          "la manifestación del/de la agente sobre los motivos particulares de la baja",
+          true,
+          "{{en_relacion_a}}",
+          "la solicitud de baja del/de la agente",
+        ),
+        instrucciones: `${INSTRUCCIONES_COMUNES} {{concepto_baja}} sale de lo que eligió en el formulario: «la asignación familiar por [asignaciones]» si es la asignación por hijo/a (${INSTRUCCIONES_BAJA_HIJO.replace("{{asignaciones}}", "[asignaciones]")}); «la asignación familiar por escolaridad» si es solo la escolaridad (la asignación por hijo/a sigue); «la asignación familiar por cónyuge»; «el adicional por título [nivel]», o lo que diga el campo «Cuál». {{en_relacion_a}} es « en relación a [familiar], DNI [dni]» si es por un familiar; si no, queda vacío. El motivo sale del formulario.`,
       },
     ],
   },
 
   // 009 y 011 — Cierran con la carga en el sistema de escolaridad y en la foja de servicios (ya no es novedad a
-  // Liquidación). A validar con el área: plazo del certificado de fin, desde qué mes se liquida lo admitido, qué
-  // niveles y edades cubre y qué va al legajo.
+  // Liquidación). Plazos, niveles, edades y retroactividad: respuestas del área del 01/12/2026 (ver NORMATIVA_ESCOLARIDAD).
+  // Ninguno va al legajo. El 011 admite reconsideración (el relevamiento decía que no por un error).
   certificadoEnTermino({ codigo: "ESC-FIN", relevamiento: "008", momento: "fin" }),
   certificadoFueraDeTermino({ codigo: "ESC-FIN-EXT", relevamiento: "009", momento: "fin" }),
   certificadoEnTermino({ codigo: "ESC-INICIO", relevamiento: "010", momento: "inicio" }),
@@ -2394,32 +2467,38 @@ Certificado emitido por el sistema Tramita Capital con la firma electrónica de 
 // ---------------------------------------------------------------------
 // El circuito digital es el mismo en todos los trámites que la admiten: Asesoría Legal (plazo y fondo, nuevo dictamen)
 // → el área del trámite (proyecto de resolución) → Dirección (firma) → el área del trámite (novedad o carga en Civitas).
-// Se pide desde el trámite resuelto (interponer_reconsideracion) y tramita en un expediente vinculado. A validar con el
-// área: el número de la OPA, la norma de competencia, la hora de inicio de la atención (el límite se calcula a las 9:
-// 2 horas desde las 7), los feriados (se cargan en public.feriados) y el modelo de dictamen y de resolución (no hay).
+// Se pide desde el trámite resuelto (interponer_reconsideracion) y tramita en un expediente vinculado. Respuestas del
+// área (30/11/2026): la OPA es la Ordenanza N.º 731/82 (competencia, Título III, arts. 7º a 20); la atención es de 8 a 13,
+// así que el plazo extraordinario vence a las 10 (migración 002200). El dictamen sigue el modelo de Asesoría Legal para
+// la nota médica. A validar con el área: el modelo de resolución del recurso (no lo mandaron; la competencia es la de
+// los modelos de cada área).
 const NORMATIVA_RECONSIDERACION =
-  "Recurso de reconsideración: se interpone dentro de los ocho (8) días hábiles de la notificación de la resolución. Por el plazo extraordinario del art. 25 de la Ordenanza de Procedimiento Administrativo (OPA), se admite para su análisis de fondo incluso en las dos (2) primeras horas del día hábil siguiente. Si se rechaza, procede el recurso jerárquico, que se presenta en papel. [COMPLETAR por Capital Humano: número de la OPA y norma de competencia]."
+  "Recurso de reconsideración: Ordenanza N.º 731/82 de Procedimiento Administrativo (OPA); la competencia general de la Administración Pública Municipal está en su Título III (arts. 7º a 20). Se interpone dentro de los ocho (8) días hábiles de la notificación de la resolución. Por el plazo extraordinario del art. 25 de la OPA, se admite incluso en las dos (2) primeras horas del día hábil siguiente: con la atención de 8 a 13, hasta las 10. Si se rechaza, procede el recurso jerárquico, que se presenta en papel."
 
+// Modelo de Asesoría Legal (dictamen de reconsideración de una nota médica, 30/11/2026).
 function dictamenReconsideracion() {
   return `${encabezadoDictamen("RECURSO DE RECONSIDERACIÓN")}
 
-Vienen las presentes actuaciones a este servicio jurídico, por medio de las cuales el/la agente {{agente}}, AF {{legajo}}, dependiente de {{dependencia}}, interpone recurso de reconsideración contra la Resolución N.º {{resolucion_recurrida}}, dictada en el Expediente N.º {{expediente_origen}} ({{tramite_origen}}).
+Vienen los presentes autos, por los cuales el/la agente {{agente}}, afiliado/a N.º {{legajo}}, dependiente de {{dependencia}}, interpone Recurso de Reconsideración en fecha {{fecha_expediente}} en contra de la Resolución N.º {{resolucion_recurrida}}, dictada en el Expediente N.º {{expediente_origen}} ({{tramite_origen}}).
 
-Admisibilidad formal.-
-El recurso fue interpuesto el {{fecha_expediente}}, dentro del plazo de ocho (8) días hábiles desde la notificación de la resolución recurrida.
+I. Documentación obrante en el expediente y normativa aplicable.-
+{{documentacion}}
 
-Fundamentos del recurso.-
+La normativa aplicable en el caso traído a estudio es: Ordenanza N.º 731/82{{normativa_aplicable}} y demás normativa concordante.
+
+II. Análisis.-
+Entrando a analizar la cuestión planteada, resulta que el/la agente interpone Recurso de Reconsideración (fs. {{fs}}) en contra del art. 1º de la Resolución N.º {{resolucion_recurrida}}, mediante el cual se dispone "{{dispositivo_recurrido}}". Dicha interposición se realiza {{en_termino}}, por lo que corresponde el tratamiento de la cuestión de fondo.
+
 {{fundamentos}}
 
-Análisis.-
 {{analisis}}
 
-Por ello, y conforme a lo considerado, se aconseja {{conclusion}} el recurso de reconsideración interpuesto{{en_consecuencia}}.
+Por todo lo anteriormente expuesto y de conformidad a lo considerado, aconsejo {{conclusion}} al pedido de Reconsideración interpuesto por el/la agente {{agente}}, afiliado/a N.º {{legajo}}, dependiente de {{dependencia}}{{en_consecuencia}}.
 
 Tal es mi dictamen.`
 }
 
-function resolucionReconsideracion(oficina: string) {
+function resolucionReconsideracion(oficina: string, competencia: string) {
   return `${encabezadoResolucion(oficina)}
 
 **VISTO:**
@@ -2430,7 +2509,7 @@ Que a fs. {{fs}}, obra el recurso de reconsideración interpuesto por el/la agen
 Que el recurso fue interpuesto dentro del plazo de ocho (8) días hábiles desde la notificación de la resolución recurrida;
 Que a fs. {{fs}}, obra dictamen de ${ASESORIA}, aconsejando {{sentido_dictamen}};
 
-Por lo expuesto y en ejercicio de la competencia que le acuerda [COMPLETAR: norma de competencia];
+${competencia.replace(/;$/, "")}, y conforme a la Ordenanza N.º 731/82 de Procedimiento Administrativo;
 
 **LA DIRECTORA DE CAPITAL HUMANO**
 **R E S U E L V E:**
@@ -2444,10 +2523,13 @@ Por lo expuesto y en ejercicio de la competencia que le acuerda [COMPLETAR: norm
 
 const INSTRUCCIONES_RECONSIDERACION = [
   "Lo recurrido (los datos, el dictamen y la resolución del expediente de origen) está en <expediente_recurrido>; la resolución recurrida, el expediente de origen y el trámite salen de los datos del recurso.",
-  "Resumí los fundamentos del/de la agente sin agregar nada; si sumó documentación nueva, decí qué aporta.",
-  "{{conclusion}} es \"HACER LUGAR\" o \"NO HACER LUGAR\"; {{hacer_lugar}}, \"Hacer lugar\" o \"No hacer lugar\". Si se hace lugar, {{en_consecuencia}} es \", y en consecuencia [lo que se otorga o se corrige, con la fecha de efecto]\"; si no, queda vacío.",
+  "{{documentacion}}: una línea por cada foja que importa, del expediente de origen y del recurso, como \"A fs. [n], obra [documento].\" (formulario, informes, la resolución recurrida con su fecha, el recurso con su fecha y la documentación nueva).",
+  "{{normativa_aplicable}}: las normas del trámite recurrido, precedidas de coma (por ejemplo, \", el Decreto N.º 337/77, en especial el artículo 18\"); si no surgen, \", [COMPLETAR: normativa del trámite recurrido]\".",
+  "{{dispositivo_recurrido}}: lo que dispone el art. 1º de la resolución recurrida, citado textual y abreviado con \"(…)\". {{en_termino}} es \"en término legal\"; si se presentó en las dos primeras horas del día hábil siguiente al último, \"dentro del plazo extraordinario del art. 25 de la Ordenanza N.º 731/82\".",
+  "{{fundamentos}}: un párrafo que empieza \"En su descargo, el/la recurrente sostiene que\" y resume los fundamentos sin agregar nada; si sumó documentación nueva, decí qué aporta. {{analisis}}: uno o más párrafos con los informes del área y la norma aplicada.",
+  "{{conclusion}} es \"HACER LUGAR\" o \"NO HACER LUGAR\"; {{hacer_lugar}}, \"Hacer lugar\" o \"No hacer lugar\". Si se hace lugar, {{en_consecuencia}} es \" y [lo que se otorga o se corrige, en mayúsculas el verbo, con la fecha y la norma]\" (por ejemplo, \" y JUSTIFICAR la inasistencia del día [fecha] por razones de enfermedad, conforme lo establecido en el artículo 18 del Decreto N.º 337/77\"); si no, queda vacío.",
   "Si no se hace lugar, agregá antes del registro un artículo que haga saber al/a la agente que puede interponer el recurso jerárquico: [COMPLETAR: plazo y ante quién].",
-  "No inventes normas: lo que no esté en el expediente va como [COMPLETAR]. Sin modelo del área: validar.",
+  "No inventes normas: lo que no esté en el expediente va como [COMPLETAR]. La resolución no tiene modelo del área: validar.",
 ].join(" ")
 
 const recurso = (op: { codigo: string; area: "BONIF" | "MEDLAB"; oficina: string; pasos_actuales: number | null }): TramiteSemilla => ({
@@ -2476,7 +2558,7 @@ const recurso = (op: { codigo: string; area: "BONIF" | "MEDLAB"; oficina: string
       accion: "dictamen",
       plazo_horas: 48,
       controles: [
-        "Controlar que el recurso esté en término: 8 días hábiles desde la notificación (art. 25 de la OPA: hasta las 2 primeras horas del día hábil siguiente)",
+        "Controlar que el recurso esté en término: 8 días hábiles desde la notificación (art. 25 de la OPA, Ordenanza N.º 731/82: hasta las 2 primeras horas del día hábil siguiente, es decir, hasta las 10)",
         "Revisar el dictamen y la resolución recurridos (expediente de origen) y la documentación nueva",
         "Analizar el fondo y dictaminar si se hace lugar o no, con el motivo",
       ],
@@ -2515,7 +2597,10 @@ const recurso = (op: { codigo: string; area: "BONIF" | "MEDLAB"; oficina: string
     {
       tipo: "resolucion",
       nombre: "Resolución del recurso de reconsideración",
-      cuerpo: resolucionReconsideracion(op.oficina),
+      cuerpo: resolucionReconsideracion(
+        op.oficina,
+        op.area === "BONIF" ? "Por lo expuesto y en ejercicio de la competencia que le acuerda el Decreto N.º 143/G/79, artículo 2º;" : COMPETENCIA_LICENCIAS,
+      ),
       instrucciones: `${INSTRUCCIONES_COMUNES} ${INSTRUCCIONES_RECONSIDERACION}`,
     },
   ],

@@ -16,7 +16,7 @@ export type PlazoReconsideracion = {
   notificacion: string
   /** 8.º día hábil desde la notificación. */
   ultimoDia: string
-  /** Límite con el plazo extraordinario del art. 25 de la OPA (las 2 primeras horas del día hábil siguiente). */
+  /** Límite con el plazo extraordinario del art. 25 de la OPA, Ordenanza N.º 731/82: las 10 del día hábil siguiente. */
   limite: string
   vigente: boolean
   /** El recurso, si ya se pidió. */

@@ -52,7 +52,7 @@ values
   'BONIF-TIT-SEC', 'Adicional por título secundario',
   'Pago del adicional salarial por título secundario.',
   'Bonificaciones por título', 'school',
-  'Decretos N.º 82/77, 23/81, 1320/01 y 143/79 (art. 5º) y Ordenanza N.º 3537/04, según el modelo de resolución del Área Bonificaciones. Porcentaje: 17,5 % de la categoría de revista.',
+  'Ordenanza N.º 3537/04, art. 1º (porcentajes sobre la asignación de la categoría de revista), y Decretos N.º 82/77, 23/81, 204/91, 1320/01 y 143/79 (art. 5º), según el formulario y los modelos del Área Bonificaciones. Pueden pedirlo los agentes de planta permanente y los contratados. Porcentaje: 17,5 % de la asignación de la categoría de revista (Ordenanza N.º 3537/04, art. 1º, inc. d).',
   '[{"clave":"certificado_analitico","nombre":"Certificado analítico","descripcion":"Copia certificada","obligatorio":true}]'::jsonb,
   '[{"clave":"titulo_obtenido","etiqueta":"Título obtenido","tipo":"texto","obligatorio":true,"ayuda":"Tal como figura en el diploma"},{"clave":"institucion","etiqueta":"Establecimiento que lo expide","tipo":"texto","obligatorio":true},{"clave":"localidad_institucion","etiqueta":"Localidad del establecimiento","tipo":"texto","obligatorio":true},{"clave":"domicilio_institucion","etiqueta":"Domicilio del establecimiento","tipo":"texto","obligatorio":false},{"clave":"mail_institucion","etiqueta":"Mail del establecimiento","tipo":"texto","obligatorio":false,"ayuda":"Sirve para pedir la verificación del título"},{"clave":"fecha_egreso","etiqueta":"Fecha de egreso","tipo":"fecha","obligatorio":false},{"clave":"observaciones","etiqueta":"Observaciones","tipo":"texto_largo","obligatorio":false}]'::jsonb,
   10, 68, 'normal', false, true,
@@ -63,7 +63,7 @@ values
   'BONIF-TIT-TER', 'Adicional por título terciario',
   'Pago del adicional salarial por título terciario.',
   'Bonificaciones por título', 'book-open',
-  'Decretos N.º 82/77, 23/81, 1320/01 y 143/79 (art. 5º) y Ordenanza N.º 3537/04, según el modelo de resolución del Área Bonificaciones. [COMPLETAR por Capital Humano: porcentaje para el título terciario y si depende de la duración de la carrera].',
+  'Ordenanza N.º 3537/04, art. 1º (porcentajes sobre la asignación de la categoría de revista), y Decretos N.º 82/77, 23/81, 204/91, 1320/01 y 143/79 (art. 5º), según el formulario y los modelos del Área Bonificaciones. Pueden pedirlo los agentes de planta permanente y los contratados. Porcentaje: 30 % de la asignación de la categoría de revista, con un mínimo equivalente al 30 % de la categoría 13 (Ordenanza N.º 3537/04, art. 1º, inc. c: estudios superiores de nivel terciario). Según el Área Bonificaciones, la carrera tiene que durar al menos 3 años.',
   '[{"clave":"certificado_analitico","nombre":"Certificado analítico","descripcion":"Copia certificada","obligatorio":true},{"clave":"diploma","nombre":"Diploma autenticado","descripcion":"Copia certificada, anverso y reverso","obligatorio":true}]'::jsonb,
   '[{"clave":"titulo_obtenido","etiqueta":"Título obtenido","tipo":"texto","obligatorio":true,"ayuda":"Tal como figura en el diploma"},{"clave":"duracion","etiqueta":"Duración de la carrera (años)","tipo":"numero","obligatorio":true,"ayuda":"Según el plan de estudios"},{"clave":"institucion","etiqueta":"Establecimiento que lo expide","tipo":"texto","obligatorio":true},{"clave":"localidad_institucion","etiqueta":"Localidad del establecimiento","tipo":"texto","obligatorio":true},{"clave":"domicilio_institucion","etiqueta":"Domicilio del establecimiento","tipo":"texto","obligatorio":false},{"clave":"mail_institucion","etiqueta":"Mail del establecimiento","tipo":"texto","obligatorio":false,"ayuda":"Sirve para pedir la verificación del título"},{"clave":"fecha_egreso","etiqueta":"Fecha de egreso","tipo":"fecha","obligatorio":false},{"clave":"observaciones","etiqueta":"Observaciones","tipo":"texto_largo","obligatorio":false}]'::jsonb,
   10, 68, 'normal', false, true,
@@ -74,9 +74,9 @@ values
   'BONIF-TIT-UNI', 'Adicional por título universitario',
   'Pago del adicional salarial por título universitario.',
   'Bonificaciones por título', 'graduation-cap',
-  'Decretos N.º 82/77, 23/81, 1320/01 y 143/79 (art. 5º) y Ordenanza N.º 3537/04, según el modelo de resolución del Área Bonificaciones. Porcentaje: 50 % de la categoría de revista para títulos universitarios de grado de 5 años de duración (según el dictamen modelo del área). [COMPLETAR por Capital Humano: porcentaje para carreras de grado de menor duración y de pregrado].',
+  'Ordenanza N.º 3537/04, art. 1º (porcentajes sobre la asignación de la categoría de revista), y Decretos N.º 82/77, 23/81, 204/91, 1320/01 y 143/79 (art. 5º), según el formulario y los modelos del Área Bonificaciones. Pueden pedirlo los agentes de planta permanente y los contratados. Porcentajes de la Ordenanza N.º 3537/04, art. 1º, sobre la asignación de la categoría de revista: títulos de grado de 4, 5 o más años, 50 % (mínimo: 50 % de la categoría 13); de pregrado de 4 años, 40 % (mínimo: 40 % de la categoría 13); universitarios de 3 años, 30 % (mínimo: 30 % de la categoría 13). Los títulos anteriores a 2012 (el registro SIU-CIN empieza ese año) se verifican por correo electrónico o en forma presencial ante la institución.',
   '[{"clave":"diploma","nombre":"Diploma autenticado","descripcion":"Copia certificada, anverso y reverso","obligatorio":true}]'::jsonb,
-  '[{"clave":"titulo_obtenido","etiqueta":"Título obtenido","tipo":"texto","obligatorio":true,"ayuda":"Tal como figura en el diploma"},{"clave":"duracion","etiqueta":"Duración de la carrera (años)","tipo":"numero","obligatorio":true,"ayuda":"Según el plan de estudios"},{"clave":"institucion","etiqueta":"Establecimiento que lo expide","tipo":"texto","obligatorio":true},{"clave":"localidad_institucion","etiqueta":"Localidad del establecimiento","tipo":"texto","obligatorio":true},{"clave":"domicilio_institucion","etiqueta":"Domicilio del establecimiento","tipo":"texto","obligatorio":false},{"clave":"mail_institucion","etiqueta":"Mail del establecimiento","tipo":"texto","obligatorio":false,"ayuda":"Sirve para pedir la verificación del título"},{"clave":"fecha_egreso","etiqueta":"Fecha de egreso","tipo":"fecha","obligatorio":false},{"clave":"observaciones","etiqueta":"Observaciones","tipo":"texto_largo","obligatorio":false}]'::jsonb,
+  '[{"clave":"titulo_obtenido","etiqueta":"Título obtenido","tipo":"texto","obligatorio":true,"ayuda":"Tal como figura en el diploma"},{"clave":"duracion","etiqueta":"Duración de la carrera (años)","tipo":"numero","obligatorio":true,"ayuda":"Según el plan de estudios"},{"clave":"tipo_titulo","etiqueta":"Tipo de título","tipo":"seleccion","obligatorio":true,"opciones":["De grado","De pregrado"],"ayuda":"Figura en el diploma o en el plan de estudios"},{"clave":"institucion","etiqueta":"Establecimiento que lo expide","tipo":"texto","obligatorio":true},{"clave":"localidad_institucion","etiqueta":"Localidad del establecimiento","tipo":"texto","obligatorio":true},{"clave":"domicilio_institucion","etiqueta":"Domicilio del establecimiento","tipo":"texto","obligatorio":false},{"clave":"mail_institucion","etiqueta":"Mail del establecimiento","tipo":"texto","obligatorio":false,"ayuda":"Sirve para pedir la verificación del título"},{"clave":"fecha_egreso","etiqueta":"Fecha de egreso","tipo":"fecha","obligatorio":false},{"clave":"observaciones","etiqueta":"Observaciones","tipo":"texto_largo","obligatorio":false}]'::jsonb,
   10, 68, 'normal', false, true,
   '003', 'Área Bonificaciones', 8, array['diploma']::text[],
   false, 'RECON-BONIF', '{}'::text[], false, null
@@ -85,9 +85,9 @@ values
   'BAJA-ESTUDIOS', 'Baja de asignación por hijo/a por interrupción de estudios',
   'Cese del pago de la asignación familiar por hijo/a cuando deja de estudiar.',
   'Bajas de asignaciones', 'user-minus',
-  'Ordenanza N.º 546/75 de Asignaciones Familiares y su Decreto Reglamentario N.º 584/SEH/75. Competencia: Decreto N.º 143/G/79, art. 2º (según los modelos de resolución del Área Bonificaciones). [COMPLETAR por Capital Humano: montos vigentes]. Declaración jurada de interrupción de estudios: art. 19 del Decreto N.º 584/SEH/75 (falsedad de lo declarado).',
-  '[{"clave":"certificado_estudios","nombre":"Certificado de estudios con fecha hasta","descripcion":"Indica hasta cuándo cursó el hijo/a","obligatorio":true},{"clave":"ddjj_interrupcion","nombre":"Declaración jurada de interrupción de estudios (Formulario 9.1)","descripcion":"Obligatoria si tu hijo/a es mayor de 15 años. La firman vos y el encargado de personal de tu repartición","obligatorio":false}]'::jsonb,
-  '[{"clave":"familiar","etiqueta":"Apellido y nombre del hijo/a","tipo":"texto","obligatorio":true},{"clave":"dni_familiar","etiqueta":"DNI del hijo/a","tipo":"texto","obligatorio":true},{"clave":"fecha_nacimiento","etiqueta":"Fecha de nacimiento del hijo/a","tipo":"fecha","obligatorio":true},{"clave":"fecha_interrupcion","etiqueta":"Fecha de interrupción de los estudios","tipo":"fecha","obligatorio":true},{"clave":"observaciones","etiqueta":"Observaciones","tipo":"texto_largo","obligatorio":false}]'::jsonb,
+  'Ordenanza N.º 546/75 de Asignaciones Familiares y su Decreto Reglamentario N.º 584/SEH/75. Competencia: Decreto N.º 143/G/79, art. 2º (según los modelos de resolución del Área Bonificaciones). [COMPLETAR por Capital Humano: montos vigentes]. Declaración jurada de interrupción de estudios: art. 19 del Decreto N.º 584/SEH/75 (falsedad de lo declarado). No se pide certificado de estudios ni la firma del encargado de personal. La baja comprende la escolaridad y las demás asignaciones por ese hijo/a.',
+  '[]'::jsonb,
+  '[{"clave":"familiar","etiqueta":"Apellido y nombre del hijo/a","tipo":"texto","obligatorio":true},{"clave":"dni_familiar","etiqueta":"DNI del hijo/a","tipo":"texto","obligatorio":true},{"clave":"fecha_nacimiento","etiqueta":"Fecha de nacimiento del hijo/a","tipo":"fecha","obligatorio":true},{"clave":"fecha_interrupcion","etiqueta":"Fecha de interrupción de los estudios","tipo":"fecha","obligatorio":true},{"clave":"declaracion_jurada","etiqueta":"Declaración jurada","tipo":"seleccion","obligatorio":true,"opciones":["Declaro bajo juramento que mi hijo/a dejó de estudiar en la fecha indicada"],"ayuda":"Reemplaza al Formulario 9.1: no hace falta el certificado de estudios ni la firma del encargado de personal"},{"clave":"observaciones","etiqueta":"Observaciones","tipo":"texto_largo","obligatorio":false}]'::jsonb,
   10, 68, 'normal', false, true,
   '004', 'Área Bonificaciones', 8, '{}'::text[],
   false, null, '{}'::text[], false, null
@@ -115,65 +115,65 @@ values
   false, 'RECON-BONIF', '{}'::text[], false, null
 ),
 (
-  'BAJA-PARTICULAR', 'Baja de asignación por hijo/a por motivos particulares',
-  'Pedido del/de la agente para dejar de percibir la asignación familiar por un hijo/a.',
+  'BAJA-PARTICULAR', 'Baja de asignación o adicional por motivos particulares',
+  'Pedido del/de la agente para dejar de percibir una asignación familiar o un adicional (por hijo/a, cónyuge, escolaridad, título u otro). La baja de la asignación por hijo/a corta también la escolaridad y lo demás de ese hijo/a.',
   'Bajas de asignaciones', 'user-minus',
   'Ordenanza N.º 546/75 de Asignaciones Familiares y su Decreto Reglamentario N.º 584/SEH/75. Competencia: Decreto N.º 143/G/79, art. 2º (según los modelos de resolución del Área Bonificaciones). [COMPLETAR por Capital Humano: montos vigentes].',
   '[]'::jsonb,
-  '[{"clave":"familiar","etiqueta":"Apellido y nombre del hijo/a","tipo":"texto","obligatorio":true},{"clave":"dni_familiar","etiqueta":"DNI del hijo/a","tipo":"texto","obligatorio":true},{"clave":"fecha_nacimiento","etiqueta":"Fecha de nacimiento del hijo/a","tipo":"fecha","obligatorio":true},{"clave":"desde","etiqueta":"A partir de","tipo":"fecha","obligatorio":true},{"clave":"motivo","etiqueta":"Motivo","tipo":"texto_largo","obligatorio":true},{"clave":"observaciones","etiqueta":"Observaciones","tipo":"texto_largo","obligatorio":false}]'::jsonb,
+  '[{"clave":"concepto","etiqueta":"Qué querés dar de baja","tipo":"seleccion","obligatorio":true,"opciones":["Asignación por hijo/a","Solo la escolaridad de un hijo/a","Asignación por cónyuge","Adicional por título","Otra asignación o adicional"]},{"clave":"familiar","etiqueta":"Apellido y nombre del familiar","tipo":"texto","obligatorio":false,"ayuda":"Si es por un hijo/a o por tu cónyuge"},{"clave":"dni_familiar","etiqueta":"DNI del familiar","tipo":"texto","obligatorio":false},{"clave":"detalle","etiqueta":"Cuál","tipo":"texto","obligatorio":false,"ayuda":"Si elegiste un adicional u otra asignación"},{"clave":"desde","etiqueta":"A partir de","tipo":"fecha","obligatorio":true},{"clave":"motivo","etiqueta":"Motivo","tipo":"texto_largo","obligatorio":true},{"clave":"observaciones","etiqueta":"Observaciones","tipo":"texto_largo","obligatorio":false}]'::jsonb,
   10, 68, 'normal', false, true,
   '007', 'Área Bonificaciones', 5, '{}'::text[],
   false, null, '{}'::text[], false, null
 ),
 (
   'ESC-FIN', 'Certificado de fin de clases',
-  'Presentación del certificado de fin de clases en término, para cobrar la asignación por escolaridad. Si ya pasó el plazo, iniciá el de fuera de término.',
+  'Presentación del certificado de fin de clases en término (hasta el 31 de diciembre inclusive), para cobrar la asignación por escolaridad. Si ya pasó el plazo, iniciá el de fuera de término.',
   'Escolaridad', 'backpack',
-  'Competencia: Anexo III del Decreto N.º 2118/SG/04 y su ampliatorio Decreto N.º 2683/SEH/08 (según los modelos de resolución del Área Bonificaciones). Régimen de asignaciones familiares: Ordenanza N.º 546/75 y Decreto Reglamentario N.º 584/SEH/75. El certificado de inicio de clases se presenta dentro de los 60 días de iniciado el ciclo lectivo, ante el encargado de personal de la repartición. [COMPLETAR por Capital Humano: plazo del certificado de fin de clases y desde qué mes se liquida la escolaridad admitida fuera de término].',
+  'Competencia: Anexo III del Decreto N.º 2118/SG/04 y su ampliatorio Decreto N.º 2683/SEH/08 (según los modelos de resolución del Área Bonificaciones). Régimen: Ordenanza N.º 546/75 (la escolaridad es accesoria de la asignación por hijo/a, art. 14) y Decreto Reglamentario N.º 584/SEH/75. Plazos: el certificado de inicio de clases se presenta en término hasta el 30 de abril inclusive y el de fin de clases hasta el 31 de diciembre inclusive; fuera de término, hasta dos años después del vencimiento. Cubre los niveles inicial, primario, secundario y superior, de los 3 a los 21 años, y se puede presentar por varios hijos/as en un mismo trámite. Fuera de término, el inicio de clases se liquida desde marzo del ciclo lectivo si el hijo/a ya estaba declarado/a con la asignación por hijo/a vigente, o desde el mes en que se declaró. Estos certificados no van al legajo. [COMPLETAR por Liquidación de Haberes: desde qué mes se liquida el certificado de fin de clases fuera de término y cómo se aplica el límite de edad].',
   '[{"clave":"certificado_fin_clases","nombre":"Certificado escolar de fin de clases","descripcion":"Formulario de concurrencia escolar del Portal del Empleado, con sello y firma del establecimiento","obligatorio":true}]'::jsonb,
   '[{"clave":"ciclo_lectivo","etiqueta":"Ciclo lectivo","tipo":"numero","obligatorio":true},{"clave":"hijos","etiqueta":"Hijos/as que incluye el certificado","tipo":"texto_largo","obligatorio":true,"ayuda":"Solo los que te generan asignación por hijo/a. Para cada uno: apellido y nombre, DNI, curso o grado, e institución a la que asiste"},{"clave":"observaciones","etiqueta":"Observaciones","tipo":"texto_largo","obligatorio":false}]'::jsonb,
   5, 68, 'normal', false, true,
-  '008', 'Área Bonificaciones', 3, array['certificado_fin_clases']::text[],
+  '008', 'Área Bonificaciones', 3, '{}'::text[],
   false, null, '{}'::text[], false, null
 ),
 (
   'ESC-FIN-EXT', 'Certificado de fin de clases fuera de término',
-  'Presentación del certificado de fin de clases fuera de plazo, para cobrar la asignación por escolaridad.',
+  'Presentación del certificado de fin de clases después del 31 de diciembre, hasta dos años después, para cobrar la asignación por escolaridad.',
   'Escolaridad', 'backpack',
-  'Competencia: Anexo III del Decreto N.º 2118/SG/04 y su ampliatorio Decreto N.º 2683/SEH/08 (según los modelos de resolución del Área Bonificaciones). Régimen de asignaciones familiares: Ordenanza N.º 546/75 y Decreto Reglamentario N.º 584/SEH/75. El certificado de inicio de clases se presenta dentro de los 60 días de iniciado el ciclo lectivo, ante el encargado de personal de la repartición. [COMPLETAR por Capital Humano: plazo del certificado de fin de clases y desde qué mes se liquida la escolaridad admitida fuera de término].',
+  'Competencia: Anexo III del Decreto N.º 2118/SG/04 y su ampliatorio Decreto N.º 2683/SEH/08 (según los modelos de resolución del Área Bonificaciones). Régimen: Ordenanza N.º 546/75 (la escolaridad es accesoria de la asignación por hijo/a, art. 14) y Decreto Reglamentario N.º 584/SEH/75. Plazos: el certificado de inicio de clases se presenta en término hasta el 30 de abril inclusive y el de fin de clases hasta el 31 de diciembre inclusive; fuera de término, hasta dos años después del vencimiento. Cubre los niveles inicial, primario, secundario y superior, de los 3 a los 21 años, y se puede presentar por varios hijos/as en un mismo trámite. Fuera de término, el inicio de clases se liquida desde marzo del ciclo lectivo si el hijo/a ya estaba declarado/a con la asignación por hijo/a vigente, o desde el mes en que se declaró. Estos certificados no van al legajo. [COMPLETAR por Liquidación de Haberes: desde qué mes se liquida el certificado de fin de clases fuera de término y cómo se aplica el límite de edad].',
   '[{"clave":"certificado_fin_clases","nombre":"Certificado escolar de fin de clases","descripcion":"Formulario de concurrencia escolar del Portal del Empleado, con sello y firma del establecimiento","obligatorio":true}]'::jsonb,
   '[{"clave":"ciclo_lectivo","etiqueta":"Ciclo lectivo","tipo":"numero","obligatorio":true},{"clave":"hijos","etiqueta":"Hijos/as que incluye el certificado","tipo":"texto_largo","obligatorio":true,"ayuda":"Solo los que te generan asignación por hijo/a. Para cada uno: apellido y nombre, DNI, curso o grado, e institución a la que asiste"},{"clave":"motivo","etiqueta":"Motivo de la presentación fuera de término","tipo":"texto_largo","obligatorio":true},{"clave":"observaciones","etiqueta":"Observaciones","tipo":"texto_largo","obligatorio":false}]'::jsonb,
   10, 68, 'normal', false, true,
-  '009', 'Área Bonificaciones', 8, array['certificado_fin_clases']::text[],
+  '009', 'Área Bonificaciones', 8, '{}'::text[],
   false, 'RECON-BONIF', '{}'::text[], false, null
 ),
 (
   'ESC-INICIO', 'Certificado de inicio de clases',
-  'Presentación del certificado de inicio de clases dentro de los 60 días del inicio del ciclo lectivo, para cobrar la asignación por escolaridad. Si ya pasó el plazo, iniciá el de fuera de término.',
+  'Presentación del certificado de inicio de clases en término (hasta el 30 de abril inclusive), para cobrar la asignación por escolaridad. Si ya pasó el plazo, iniciá el de fuera de término.',
   'Escolaridad', 'backpack',
-  'Competencia: Anexo III del Decreto N.º 2118/SG/04 y su ampliatorio Decreto N.º 2683/SEH/08 (según los modelos de resolución del Área Bonificaciones). Régimen de asignaciones familiares: Ordenanza N.º 546/75 y Decreto Reglamentario N.º 584/SEH/75. El certificado de inicio de clases se presenta dentro de los 60 días de iniciado el ciclo lectivo, ante el encargado de personal de la repartición. [COMPLETAR por Capital Humano: plazo del certificado de fin de clases y desde qué mes se liquida la escolaridad admitida fuera de término].',
+  'Competencia: Anexo III del Decreto N.º 2118/SG/04 y su ampliatorio Decreto N.º 2683/SEH/08 (según los modelos de resolución del Área Bonificaciones). Régimen: Ordenanza N.º 546/75 (la escolaridad es accesoria de la asignación por hijo/a, art. 14) y Decreto Reglamentario N.º 584/SEH/75. Plazos: el certificado de inicio de clases se presenta en término hasta el 30 de abril inclusive y el de fin de clases hasta el 31 de diciembre inclusive; fuera de término, hasta dos años después del vencimiento. Cubre los niveles inicial, primario, secundario y superior, de los 3 a los 21 años, y se puede presentar por varios hijos/as en un mismo trámite. Fuera de término, el inicio de clases se liquida desde marzo del ciclo lectivo si el hijo/a ya estaba declarado/a con la asignación por hijo/a vigente, o desde el mes en que se declaró. Estos certificados no van al legajo. [COMPLETAR por Liquidación de Haberes: desde qué mes se liquida el certificado de fin de clases fuera de término y cómo se aplica el límite de edad].',
   '[{"clave":"certificado_inicio_clases","nombre":"Certificado escolar de inicio de clases","descripcion":"Formulario de concurrencia escolar del Portal del Empleado, con sello y firma del establecimiento","obligatorio":true}]'::jsonb,
   '[{"clave":"ciclo_lectivo","etiqueta":"Ciclo lectivo","tipo":"numero","obligatorio":true},{"clave":"hijos","etiqueta":"Hijos/as que incluye el certificado","tipo":"texto_largo","obligatorio":true,"ayuda":"Solo los que te generan asignación por hijo/a. Para cada uno: apellido y nombre, DNI, curso o grado, e institución a la que asiste"},{"clave":"observaciones","etiqueta":"Observaciones","tipo":"texto_largo","obligatorio":false}]'::jsonb,
   5, 68, 'normal', false, true,
-  '010', 'Área Bonificaciones', 3, array['certificado_inicio_clases']::text[],
+  '010', 'Área Bonificaciones', 3, '{}'::text[],
   false, null, '{}'::text[], false, null
 ),
 (
   'ESC-INICIO-EXT', 'Certificado de inicio de clases fuera de término',
-  'Presentación del certificado de inicio de clases pasados los 60 días del inicio del ciclo lectivo, para cobrar la asignación por escolaridad.',
+  'Presentación del certificado de inicio de clases después del 30 de abril, hasta dos años después, para cobrar la asignación por escolaridad.',
   'Escolaridad', 'backpack',
-  'Competencia: Anexo III del Decreto N.º 2118/SG/04 y su ampliatorio Decreto N.º 2683/SEH/08 (según los modelos de resolución del Área Bonificaciones). Régimen de asignaciones familiares: Ordenanza N.º 546/75 y Decreto Reglamentario N.º 584/SEH/75. El certificado de inicio de clases se presenta dentro de los 60 días de iniciado el ciclo lectivo, ante el encargado de personal de la repartición. [COMPLETAR por Capital Humano: plazo del certificado de fin de clases y desde qué mes se liquida la escolaridad admitida fuera de término].',
+  'Competencia: Anexo III del Decreto N.º 2118/SG/04 y su ampliatorio Decreto N.º 2683/SEH/08 (según los modelos de resolución del Área Bonificaciones). Régimen: Ordenanza N.º 546/75 (la escolaridad es accesoria de la asignación por hijo/a, art. 14) y Decreto Reglamentario N.º 584/SEH/75. Plazos: el certificado de inicio de clases se presenta en término hasta el 30 de abril inclusive y el de fin de clases hasta el 31 de diciembre inclusive; fuera de término, hasta dos años después del vencimiento. Cubre los niveles inicial, primario, secundario y superior, de los 3 a los 21 años, y se puede presentar por varios hijos/as en un mismo trámite. Fuera de término, el inicio de clases se liquida desde marzo del ciclo lectivo si el hijo/a ya estaba declarado/a con la asignación por hijo/a vigente, o desde el mes en que se declaró. Estos certificados no van al legajo. [COMPLETAR por Liquidación de Haberes: desde qué mes se liquida el certificado de fin de clases fuera de término y cómo se aplica el límite de edad].',
   '[{"clave":"certificado_inicio_clases","nombre":"Certificado escolar de inicio de clases","descripcion":"Formulario de concurrencia escolar del Portal del Empleado, con sello y firma del establecimiento","obligatorio":true}]'::jsonb,
   '[{"clave":"ciclo_lectivo","etiqueta":"Ciclo lectivo","tipo":"numero","obligatorio":true},{"clave":"hijos","etiqueta":"Hijos/as que incluye el certificado","tipo":"texto_largo","obligatorio":true,"ayuda":"Solo los que te generan asignación por hijo/a. Para cada uno: apellido y nombre, DNI, curso o grado, e institución a la que asiste"},{"clave":"motivo","etiqueta":"Motivo de la presentación fuera de término","tipo":"texto_largo","obligatorio":true},{"clave":"observaciones","etiqueta":"Observaciones","tipo":"texto_largo","obligatorio":false}]'::jsonb,
   10, 68, 'normal', false, true,
-  '011', 'Área Bonificaciones', 8, array['certificado_inicio_clases']::text[],
+  '011', 'Área Bonificaciones', 8, '{}'::text[],
   false, 'RECON-BONIF', '{}'::text[], false, null
 ),
 (
   'ASIG-FAM-NUM', 'Asignación familiar por familia numerosa',
   'Pago de la asignación por familia numerosa, desde el tercer hijo/a, si tus hijos/as ya están declarados. Si estás declarando al tercero, pedila en la asignación por hijo/a.',
   'Asignaciones familiares', 'users-round',
-  'Ordenanza N.º 546/75 de Asignaciones Familiares y su Decreto Reglamentario N.º 584/SEH/75. Competencia: Decreto N.º 143/G/79, art. 2º (según los modelos de resolución del Área Bonificaciones). [COMPLETAR por Capital Humano: montos vigentes]. En el pago por nacimiento y por hijo/a, el dictamen modelo cita la Ordenanza N.º 546/75, arts. 2º, 6º y 8º, y el Decreto Reglamentario N.º 584/75, arts. 3º, 5º, 7º y 15; el art. 6º de la Ordenanza exige una antigüedad y un plazo para solicitar la asignación. [COMPLETAR por Capital Humano: antigüedad mínima y plazo para solicitar]. Familia numerosa (según el área): corresponde al declarar el tercer hijo/a, siempre que ninguno de los tres sea mayor de 21 años y que los mayores de 15 perciban la asignación por escolaridad. Se pide por cada hijo/a; al declarar el tercero, se pide en el mismo trámite de la asignación por hijo/a.',
+  'Ordenanza N.º 546/75 de Asignaciones Familiares y su Decreto Reglamentario N.º 584/SEH/75. Competencia: Decreto N.º 143/G/79, art. 2º (según los modelos de resolución del Área Bonificaciones). [COMPLETAR por Capital Humano: montos vigentes]. En el pago por nacimiento y por hijo/a, el dictamen modelo cita la Ordenanza N.º 546/75, arts. 2º, 6º y 8º, y el Decreto Reglamentario N.º 584/75, arts. 3º, 5º, 7º y 15; el art. 6º de la Ordenanza exige una antigüedad y un plazo para solicitar la asignación. El Formulario 14 cita además la Ordenanza N.º 646/86, los Decretos N.º 302/90, 550/86 y 557/99, la Ley N.º 24.195 y el Dictamen de Fiscalía Municipal N.º 19963 (el área confirmó que se suman a la normativa). [COMPLETAR por Capital Humano: antigüedad mínima y plazo para solicitar]. Familia numerosa (según el área): corresponde al declarar el tercer hijo/a, siempre que ninguno de los tres sea mayor de 21 años y que los mayores de 15 perciban la asignación por escolaridad. Se pide por cada hijo/a; al declarar el tercero, se pide en el mismo trámite de la asignación por hijo/a.',
   '[{"clave":"acta_nacimiento","nombre":"Acta de nacimiento del hijo/a","descripcion":"Si pedís por varios hijos/as, juntá todas las actas en un solo archivo (PDF)","obligatorio":true},{"clave":"negativa_anses","nombre":"Negativa de ANSES de la madre o del padre","descripcion":"Certifica que el otro progenitor no percibe la asignación","obligatorio":true},{"clave":"certificado_escolaridad","nombre":"Certificado de escolaridad","descripcion":"Cuando el hijo/a está escolarizado (si son varios, en un solo archivo)","obligatorio":false}]'::jsonb,
   '[{"clave":"hijos","etiqueta":"Hijos/as","tipo":"hijos","obligatorio":true,"ayuda":"Los hijos/as por los que pedís la familia numerosa (desde el tercero)."},{"clave":"cantidad_hijos","etiqueta":"Cantidad de hijos/as a tu cargo","tipo":"numero","obligatorio":true},{"clave":"progenitor","etiqueta":"Apellido y nombre del otro progenitor","tipo":"texto","obligatorio":false,"ayuda":"El de la negativa de ANSES"},{"clave":"cuil_progenitor","etiqueta":"CUIL del otro progenitor","tipo":"texto","obligatorio":false},{"clave":"observaciones","etiqueta":"Observaciones","tipo":"texto_largo","obligatorio":false}]'::jsonb,
   10, 68, 'normal', false, true,
@@ -184,7 +184,7 @@ values
   'ASIG-HIJO', 'Asignación familiar por hijo/a',
   'Pago de la asignación familiar por hijo/a, por uno o más hijos/as en el mismo trámite. Al declarar el tercero, también la de familia numerosa.',
   'Asignaciones familiares', 'users',
-  'Ordenanza N.º 546/75 de Asignaciones Familiares y su Decreto Reglamentario N.º 584/SEH/75. Competencia: Decreto N.º 143/G/79, art. 2º (según los modelos de resolución del Área Bonificaciones). [COMPLETAR por Capital Humano: montos vigentes]. En el pago por nacimiento y por hijo/a, el dictamen modelo cita la Ordenanza N.º 546/75, arts. 2º, 6º y 8º, y el Decreto Reglamentario N.º 584/75, arts. 3º, 5º, 7º y 15; el art. 6º de la Ordenanza exige una antigüedad y un plazo para solicitar la asignación. [COMPLETAR por Capital Humano: antigüedad mínima y plazo para solicitar]. Según el área: hasta los 15 años se paga sin certificado de escolaridad; cumplidos los 15, para seguir percibiéndola hay que presentar los certificados de inicio y fin de clases.',
+  'Ordenanza N.º 546/75 de Asignaciones Familiares y su Decreto Reglamentario N.º 584/SEH/75. Competencia: Decreto N.º 143/G/79, art. 2º (según los modelos de resolución del Área Bonificaciones). [COMPLETAR por Capital Humano: montos vigentes]. En el pago por nacimiento y por hijo/a, el dictamen modelo cita la Ordenanza N.º 546/75, arts. 2º, 6º y 8º, y el Decreto Reglamentario N.º 584/75, arts. 3º, 5º, 7º y 15; el art. 6º de la Ordenanza exige una antigüedad y un plazo para solicitar la asignación. El Formulario 14 cita además la Ordenanza N.º 646/86, los Decretos N.º 302/90, 550/86 y 557/99, la Ley N.º 24.195 y el Dictamen de Fiscalía Municipal N.º 19963 (el área confirmó que se suman a la normativa). [COMPLETAR por Capital Humano: antigüedad mínima y plazo para solicitar]. Según el área: hasta los 15 años se paga sin certificado de escolaridad; cumplidos los 15, para seguir percibiéndola hay que presentar los certificados de inicio y fin de clases.',
   '[{"clave":"acta_nacimiento","nombre":"Acta de nacimiento del hijo/a","descripcion":"Si pedís por varios hijos/as, juntá todas las actas en un solo archivo (PDF)","obligatorio":true},{"clave":"negativa_anses","nombre":"Negativa de ANSES de la madre o del padre","descripcion":"Certifica que el otro progenitor no percibe la asignación","obligatorio":true},{"clave":"certificado_escolaridad","nombre":"Certificado de escolaridad","descripcion":"Solo por los hijos/as de 15 años o más (si son varios, en un solo archivo)","obligatorio":false}]'::jsonb,
   '[{"clave":"hijos","etiqueta":"Hijos/as","tipo":"hijos","obligatorio":true,"ayuda":"Cargá todos los hijos/as por los que pedís la asignación: van en el mismo trámite y en la misma resolución."},{"clave":"familia_numerosa","etiqueta":"¿Pedís también la asignación por familia numerosa?","tipo":"seleccion","obligatorio":false,"opciones":["No","Sí"],"ayuda":"Corresponde desde el tercer hijo/a, si ninguno de los tres pasa los 21 años y los mayores de 15 cobran escolaridad."},{"clave":"progenitor","etiqueta":"Apellido y nombre del otro progenitor","tipo":"texto","obligatorio":false,"ayuda":"El de la negativa de ANSES"},{"clave":"cuil_progenitor","etiqueta":"CUIL del otro progenitor","tipo":"texto","obligatorio":false},{"clave":"observaciones","etiqueta":"Observaciones","tipo":"texto_largo","obligatorio":false}]'::jsonb,
   10, 68, 'normal', false, true,
@@ -195,7 +195,7 @@ values
   'ASIG-HIJO-DISC', 'Asignación familiar por hijo/a con discapacidad',
   'Alta o renovación de la asignación familiar por hijo/a con discapacidad.',
   'Asignaciones familiares', 'heart-handshake',
-  'Ordenanza N.º 546/75 de Asignaciones Familiares y su Decreto Reglamentario N.º 584/SEH/75. Competencia: Decreto N.º 143/G/79, art. 2º (según los modelos de resolución del Área Bonificaciones). [COMPLETAR por Capital Humano: montos vigentes]. En el pago por nacimiento y por hijo/a, el dictamen modelo cita la Ordenanza N.º 546/75, arts. 2º, 6º y 8º, y el Decreto Reglamentario N.º 584/75, arts. 3º, 5º, 7º y 15; el art. 6º de la Ordenanza exige una antigüedad y un plazo para solicitar la asignación. [COMPLETAR por Capital Humano: antigüedad mínima y plazo para solicitar]. Según el área: se paga sin límite de edad, aun después de los 21 años, mientras el Certificado Único de Discapacidad esté vigente; si vence, se corta la asignación. Se pide por cada hijo/a. Ley 26.378 (Convención sobre los Derechos de las Personas con Discapacidad).',
+  'Ordenanza N.º 546/75 de Asignaciones Familiares y su Decreto Reglamentario N.º 584/SEH/75. Competencia: Decreto N.º 143/G/79, art. 2º (según los modelos de resolución del Área Bonificaciones). [COMPLETAR por Capital Humano: montos vigentes]. En el pago por nacimiento y por hijo/a, el dictamen modelo cita la Ordenanza N.º 546/75, arts. 2º, 6º y 8º, y el Decreto Reglamentario N.º 584/75, arts. 3º, 5º, 7º y 15; el art. 6º de la Ordenanza exige una antigüedad y un plazo para solicitar la asignación. El Formulario 14 cita además la Ordenanza N.º 646/86, los Decretos N.º 302/90, 550/86 y 557/99, la Ley N.º 24.195 y el Dictamen de Fiscalía Municipal N.º 19963 (el área confirmó que se suman a la normativa). [COMPLETAR por Capital Humano: antigüedad mínima y plazo para solicitar]. Según el área: se paga sin límite de edad, aun después de los 21 años, mientras el Certificado Único de Discapacidad esté vigente; si vence, se corta la asignación. Se pide por cada hijo/a. Ley 26.378 (Convención sobre los Derechos de las Personas con Discapacidad).',
   '[{"clave":"cud","nombre":"Certificado Único de Discapacidad (CUD)","descripcion":"Vigente","obligatorio":true},{"clave":"acta_nacimiento","nombre":"Acta de nacimiento del hijo/a","descripcion":"Solo la primera vez (en el alta)","obligatorio":false},{"clave":"negativa_anses","nombre":"Negativa de ANSES de la madre o del padre","obligatorio":true}]'::jsonb,
   '[{"clave":"tipo_solicitud","etiqueta":"Tipo de solicitud","tipo":"seleccion","obligatorio":true,"opciones":["Alta","Renovación del CUD"]},{"clave":"familiar","etiqueta":"Apellido y nombre del hijo/a","tipo":"texto","obligatorio":true},{"clave":"dni_familiar","etiqueta":"DNI del hijo/a","tipo":"texto","obligatorio":true},{"clave":"fecha_nacimiento","etiqueta":"Fecha de nacimiento del hijo/a","tipo":"fecha","obligatorio":true},{"clave":"vencimiento_cud","etiqueta":"Vencimiento del CUD","tipo":"fecha","obligatorio":true,"ayuda":"Sirve para avisarte antes de que venza"},{"clave":"progenitor","etiqueta":"Apellido y nombre del otro progenitor","tipo":"texto","obligatorio":false,"ayuda":"El de la negativa de ANSES"},{"clave":"cuil_progenitor","etiqueta":"CUIL del otro progenitor","tipo":"texto","obligatorio":false},{"clave":"observaciones","etiqueta":"Observaciones","tipo":"texto_largo","obligatorio":false,"ayuda":"No incluyas diagnósticos: el CUD ya los contiene"}]'::jsonb,
   5, 68, 'alta', true, true,
@@ -206,7 +206,7 @@ values
   'ASIG-MATRIMONIO', 'Asignación familiar por matrimonio (pago único)',
   'Pago único de la asignación familiar por matrimonio del/de la agente. Se pide dentro del año de la celebración.',
   'Asignaciones familiares', 'heart',
-  'Ordenanza N.º 546/75 de Asignaciones Familiares y su Decreto Reglamentario N.º 584/SEH/75. Competencia: Decreto N.º 143/G/79, art. 2º (según los modelos de resolución del Área Bonificaciones). [COMPLETAR por Capital Humano: montos vigentes]. En el pago por nacimiento y por hijo/a, el dictamen modelo cita la Ordenanza N.º 546/75, arts. 2º, 6º y 8º, y el Decreto Reglamentario N.º 584/75, arts. 3º, 5º, 7º y 15; el art. 6º de la Ordenanza exige una antigüedad y un plazo para solicitar la asignación. [COMPLETAR por Capital Humano: antigüedad mínima y plazo para solicitar]. Según el área: se dispone de un (1) año desde la fecha de celebración del matrimonio para solicitarla.',
+  'Ordenanza N.º 546/75 de Asignaciones Familiares y su Decreto Reglamentario N.º 584/SEH/75. Competencia: Decreto N.º 143/G/79, art. 2º (según los modelos de resolución del Área Bonificaciones). [COMPLETAR por Capital Humano: montos vigentes]. En el pago por nacimiento y por hijo/a, el dictamen modelo cita la Ordenanza N.º 546/75, arts. 2º, 6º y 8º, y el Decreto Reglamentario N.º 584/75, arts. 3º, 5º, 7º y 15; el art. 6º de la Ordenanza exige una antigüedad y un plazo para solicitar la asignación. El Formulario 14 cita además la Ordenanza N.º 646/86, los Decretos N.º 302/90, 550/86 y 557/99, la Ley N.º 24.195 y el Dictamen de Fiscalía Municipal N.º 19963 (el área confirmó que se suman a la normativa). [COMPLETAR por Capital Humano: antigüedad mínima y plazo para solicitar]. Según el área: se dispone de un (1) año desde la fecha de celebración del matrimonio para solicitarla.',
   '[{"clave":"acta_matrimonio","nombre":"Acta de matrimonio","obligatorio":true}]'::jsonb,
   '[{"clave":"familiar","etiqueta":"Apellido y nombre del/de la cónyuge","tipo":"texto","obligatorio":true},{"clave":"dni_familiar","etiqueta":"DNI del/de la cónyuge","tipo":"texto","obligatorio":true},{"clave":"fecha_matrimonio","etiqueta":"Fecha de matrimonio","tipo":"fecha","obligatorio":true,"ayuda":"Tenés un año desde la celebración para pedirla"},{"clave":"observaciones","etiqueta":"Observaciones","tipo":"texto_largo","obligatorio":false}]'::jsonb,
   10, 68, 'normal', false, true,
@@ -217,7 +217,7 @@ values
   'ASIG-NACIMIENTO', 'Asignación familiar por nacimiento (pago único)',
   'Pago único por el nacimiento de un hijo/a y, en el mismo trámite, la asignación mensual por hijo/a. En un parto múltiple, todos juntos.',
   'Asignaciones familiares', 'baby',
-  'Ordenanza N.º 546/75 de Asignaciones Familiares y su Decreto Reglamentario N.º 584/SEH/75. Competencia: Decreto N.º 143/G/79, art. 2º (según los modelos de resolución del Área Bonificaciones). [COMPLETAR por Capital Humano: montos vigentes]. En el pago por nacimiento y por hijo/a, el dictamen modelo cita la Ordenanza N.º 546/75, arts. 2º, 6º y 8º, y el Decreto Reglamentario N.º 584/75, arts. 3º, 5º, 7º y 15; el art. 6º de la Ordenanza exige una antigüedad y un plazo para solicitar la asignación. [COMPLETAR por Capital Humano: antigüedad mínima y plazo para solicitar].',
+  'Ordenanza N.º 546/75 de Asignaciones Familiares y su Decreto Reglamentario N.º 584/SEH/75. Competencia: Decreto N.º 143/G/79, art. 2º (según los modelos de resolución del Área Bonificaciones). [COMPLETAR por Capital Humano: montos vigentes]. En el pago por nacimiento y por hijo/a, el dictamen modelo cita la Ordenanza N.º 546/75, arts. 2º, 6º y 8º, y el Decreto Reglamentario N.º 584/75, arts. 3º, 5º, 7º y 15; el art. 6º de la Ordenanza exige una antigüedad y un plazo para solicitar la asignación. El Formulario 14 cita además la Ordenanza N.º 646/86, los Decretos N.º 302/90, 550/86 y 557/99, la Ley N.º 24.195 y el Dictamen de Fiscalía Municipal N.º 19963 (el área confirmó que se suman a la normativa). [COMPLETAR por Capital Humano: antigüedad mínima y plazo para solicitar].',
   '[{"clave":"acta_nacimiento","nombre":"Acta de nacimiento del hijo/a","descripcion":"Si pedís por varios hijos/as, juntá todas las actas en un solo archivo (PDF)","obligatorio":true},{"clave":"negativa_anses","nombre":"Negativa de ANSES de la madre o del padre","descripcion":"Certifica que el otro progenitor no percibe la asignación","obligatorio":true},{"clave":"no_percepcion_empleador","nombre":"Certificado de no percepción de salario familiar del empleador","descripcion":"Solo si la negativa de ANSES muestra al otro progenitor como trabajador registrado","obligatorio":false},{"clave":"certificado_discapacidad","nombre":"Certificado Único de Discapacidad (CUD)","descripcion":"Solo si el hijo/a tiene discapacidad: se tramita junto con la asignación por hijo/a con discapacidad","obligatorio":false}]'::jsonb,
   '[{"clave":"hijos","etiqueta":"Hijos/as","tipo":"hijos","obligatorio":true,"ayuda":"Si nacieron mellizos o más, cargalos a todos: van en el mismo trámite."},{"clave":"asignacion_hijo","etiqueta":"¿Pedís también la asignación mensual por hijo/a?","tipo":"seleccion","obligatorio":true,"opciones":["Sí","No"],"ayuda":"Con un hijo/a recién nacido/a se piden las dos: el pago único por nacimiento y la asignación mensual. Van en el mismo trámite y en la misma resolución."},{"clave":"familia_numerosa","etiqueta":"¿Pedís también la asignación por familia numerosa?","tipo":"seleccion","obligatorio":false,"opciones":["No","Sí"],"ayuda":"Si con este nacimiento llegás a tres hijos/as o más, ninguno de los tres pasa los 21 años y los mayores de 15 cobran escolaridad."},{"clave":"progenitor","etiqueta":"Apellido y nombre del otro progenitor","tipo":"texto","obligatorio":false,"ayuda":"El de la negativa de ANSES"},{"clave":"cuil_progenitor","etiqueta":"CUIL del otro progenitor","tipo":"texto","obligatorio":false},{"clave":"observaciones","etiqueta":"Observaciones","tipo":"texto_largo","obligatorio":false}]'::jsonb,
   10, 68, 'normal', false, true,
@@ -228,7 +228,7 @@ values
   'ASIG-PRENATAL', 'Asignación familiar prenatal (agente embarazada)',
   'Pago de la asignación prenatal durante el embarazo. La pide la agente embarazada.',
   'Asignaciones familiares', 'heart-pulse',
-  'Ordenanza N.º 546/75 de Asignaciones Familiares y su Decreto Reglamentario N.º 584/SEH/75. Competencia: Decreto N.º 143/G/79, art. 2º (según los modelos de resolución del Área Bonificaciones). [COMPLETAR por Capital Humano: montos vigentes]. En el pago por nacimiento y por hijo/a, el dictamen modelo cita la Ordenanza N.º 546/75, arts. 2º, 6º y 8º, y el Decreto Reglamentario N.º 584/75, arts. 3º, 5º, 7º y 15; el art. 6º de la Ordenanza exige una antigüedad y un plazo para solicitar la asignación. [COMPLETAR por Capital Humano: antigüedad mínima y plazo para solicitar]. [COMPLETAR por Capital Humano: semanas mínimas de gestación y período de pago].',
+  'Ordenanza N.º 546/75 de Asignaciones Familiares y su Decreto Reglamentario N.º 584/SEH/75. Competencia: Decreto N.º 143/G/79, art. 2º (según los modelos de resolución del Área Bonificaciones). [COMPLETAR por Capital Humano: montos vigentes]. En el pago por nacimiento y por hijo/a, el dictamen modelo cita la Ordenanza N.º 546/75, arts. 2º, 6º y 8º, y el Decreto Reglamentario N.º 584/75, arts. 3º, 5º, 7º y 15; el art. 6º de la Ordenanza exige una antigüedad y un plazo para solicitar la asignación. El Formulario 14 cita además la Ordenanza N.º 646/86, los Decretos N.º 302/90, 550/86 y 557/99, la Ley N.º 24.195 y el Dictamen de Fiscalía Municipal N.º 19963 (el área confirmó que se suman a la normativa). [COMPLETAR por Capital Humano: antigüedad mínima y plazo para solicitar]. [COMPLETAR por Capital Humano: semanas mínimas de gestación y período de pago].',
   '[{"clave":"certificado_medico_fpp","nombre":"Certificado médico con fecha probable de parto","obligatorio":true},{"clave":"ecografia","nombre":"Ecografía","obligatorio":true}]'::jsonb,
   '[{"clave":"fecha_probable_parto","etiqueta":"Fecha probable de parto","tipo":"fecha","obligatorio":true}]'::jsonb,
   10, 68, 'normal', true, true,
@@ -239,7 +239,7 @@ values
   'ASIG-PRENATAL-VARON', 'Asignación familiar prenatal (cónyuge o conviviente embarazada)',
   'Pago de la asignación prenatal durante el embarazo de tu cónyuge o conviviente.',
   'Asignaciones familiares', 'heart-pulse',
-  'Ordenanza N.º 546/75 de Asignaciones Familiares y su Decreto Reglamentario N.º 584/SEH/75. Competencia: Decreto N.º 143/G/79, art. 2º (según los modelos de resolución del Área Bonificaciones). [COMPLETAR por Capital Humano: montos vigentes]. En el pago por nacimiento y por hijo/a, el dictamen modelo cita la Ordenanza N.º 546/75, arts. 2º, 6º y 8º, y el Decreto Reglamentario N.º 584/75, arts. 3º, 5º, 7º y 15; el art. 6º de la Ordenanza exige una antigüedad y un plazo para solicitar la asignación. [COMPLETAR por Capital Humano: antigüedad mínima y plazo para solicitar]. [COMPLETAR por Capital Humano: semanas mínimas de gestación y período de pago].',
+  'Ordenanza N.º 546/75 de Asignaciones Familiares y su Decreto Reglamentario N.º 584/SEH/75. Competencia: Decreto N.º 143/G/79, art. 2º (según los modelos de resolución del Área Bonificaciones). [COMPLETAR por Capital Humano: montos vigentes]. En el pago por nacimiento y por hijo/a, el dictamen modelo cita la Ordenanza N.º 546/75, arts. 2º, 6º y 8º, y el Decreto Reglamentario N.º 584/75, arts. 3º, 5º, 7º y 15; el art. 6º de la Ordenanza exige una antigüedad y un plazo para solicitar la asignación. El Formulario 14 cita además la Ordenanza N.º 646/86, los Decretos N.º 302/90, 550/86 y 557/99, la Ley N.º 24.195 y el Dictamen de Fiscalía Municipal N.º 19963 (el área confirmó que se suman a la normativa). [COMPLETAR por Capital Humano: antigüedad mínima y plazo para solicitar]. [COMPLETAR por Capital Humano: semanas mínimas de gestación y período de pago].',
   '[{"clave":"certificado_medico_fpp","nombre":"Certificado médico con fecha probable de parto","obligatorio":true},{"clave":"ecografia","nombre":"Ecografía","obligatorio":true},{"clave":"acta_vinculo","nombre":"Acta de matrimonio o de unión convivencial","obligatorio":true},{"clave":"negativa_anses","nombre":"Negativa de ANSES de la madre","descripcion":"Certifica que la madre no percibe la asignación","obligatorio":true}]'::jsonb,
   '[{"clave":"familiar","etiqueta":"Apellido y nombre de tu cónyuge o conviviente","tipo":"texto","obligatorio":true},{"clave":"dni_familiar","etiqueta":"DNI de tu cónyuge o conviviente","tipo":"texto","obligatorio":true},{"clave":"cuil_familiar","etiqueta":"CUIL de tu cónyuge o conviviente","tipo":"texto","obligatorio":false,"ayuda":"El de la negativa de ANSES"},{"clave":"vinculo","etiqueta":"Vínculo","tipo":"seleccion","obligatorio":true,"opciones":["Matrimonio","Unión convivencial"]},{"clave":"fecha_probable_parto","etiqueta":"Fecha probable de parto","tipo":"fecha","obligatorio":true}]'::jsonb,
   10, 68, 'normal', true, true,
@@ -250,7 +250,7 @@ values
   'ASIG-CONYUGE', 'Asignación familiar por cónyuge',
   'Pago de la asignación familiar por cónyuge.',
   'Asignaciones familiares', 'heart',
-  'Ordenanza N.º 546/75 de Asignaciones Familiares y su Decreto Reglamentario N.º 584/SEH/75. Competencia: Decreto N.º 143/G/79, art. 2º (según los modelos de resolución del Área Bonificaciones). [COMPLETAR por Capital Humano: montos vigentes]. En el pago por nacimiento y por hijo/a, el dictamen modelo cita la Ordenanza N.º 546/75, arts. 2º, 6º y 8º, y el Decreto Reglamentario N.º 584/75, arts. 3º, 5º, 7º y 15; el art. 6º de la Ordenanza exige una antigüedad y un plazo para solicitar la asignación. [COMPLETAR por Capital Humano: antigüedad mínima y plazo para solicitar].',
+  'Ordenanza N.º 546/75 de Asignaciones Familiares y su Decreto Reglamentario N.º 584/SEH/75. Competencia: Decreto N.º 143/G/79, art. 2º (según los modelos de resolución del Área Bonificaciones). [COMPLETAR por Capital Humano: montos vigentes]. En el pago por nacimiento y por hijo/a, el dictamen modelo cita la Ordenanza N.º 546/75, arts. 2º, 6º y 8º, y el Decreto Reglamentario N.º 584/75, arts. 3º, 5º, 7º y 15; el art. 6º de la Ordenanza exige una antigüedad y un plazo para solicitar la asignación. El Formulario 14 cita además la Ordenanza N.º 646/86, los Decretos N.º 302/90, 550/86 y 557/99, la Ley N.º 24.195 y el Dictamen de Fiscalía Municipal N.º 19963 (el área confirmó que se suman a la normativa). [COMPLETAR por Capital Humano: antigüedad mínima y plazo para solicitar].',
   '[{"clave":"acta_matrimonio","nombre":"Acta de matrimonio","obligatorio":true},{"clave":"certificado_discapacidad","nombre":"Certificado Único de Discapacidad (CUD) del/de la cónyuge","descripcion":"Solo si tu cónyuge tiene discapacidad","obligatorio":false}]'::jsonb,
   '[{"clave":"familiar","etiqueta":"Apellido y nombre del/de la cónyuge","tipo":"texto","obligatorio":true},{"clave":"dni_familiar","etiqueta":"DNI del/de la cónyuge","tipo":"texto","obligatorio":true},{"clave":"fecha_matrimonio","etiqueta":"Fecha de matrimonio","tipo":"fecha","obligatorio":true},{"clave":"conyuge_discapacidad","etiqueta":"¿Tu cónyuge tiene discapacidad?","tipo":"seleccion","obligatorio":true,"opciones":["No","Sí"]},{"clave":"observaciones","etiqueta":"Observaciones","tipo":"texto_largo","obligatorio":false}]'::jsonb,
   10, 68, 'normal', false, true,
@@ -371,7 +371,7 @@ values
   'RECON-BONIF', 'Recurso de reconsideración (Área Bonificaciones)',
   'Pedido de reconsideración de una resolución de Capital Humano. Se pide desde el trámite resuelto, dentro de los 8 días hábiles de la notificación.',
   'Recursos', 'scale',
-  'Recurso de reconsideración: se interpone dentro de los ocho (8) días hábiles de la notificación de la resolución. Por el plazo extraordinario del art. 25 de la Ordenanza de Procedimiento Administrativo (OPA), se admite para su análisis de fondo incluso en las dos (2) primeras horas del día hábil siguiente. Si se rechaza, procede el recurso jerárquico, que se presenta en papel. [COMPLETAR por Capital Humano: número de la OPA y norma de competencia].',
+  'Recurso de reconsideración: Ordenanza N.º 731/82 de Procedimiento Administrativo (OPA); la competencia general de la Administración Pública Municipal está en su Título III (arts. 7º a 20). Se interpone dentro de los ocho (8) días hábiles de la notificación de la resolución. Por el plazo extraordinario del art. 25 de la OPA, se admite incluso en las dos (2) primeras horas del día hábil siguiente: con la atención de 8 a 13, hasta las 10. Si se rechaza, procede el recurso jerárquico, que se presenta en papel.',
   '[{"clave":"documentacion_nueva","nombre":"Documentación nueva","descripcion":"Solo si tenés algo que no presentaste antes","obligatorio":false}]'::jsonb,
   '[{"clave":"fundamentos","etiqueta":"Fundamentos","tipo":"texto_largo","obligatorio":true}]'::jsonb,
   10, null, 'normal', false, true,
@@ -382,7 +382,7 @@ values
   'RECON-MEDLAB', 'Recurso de reconsideración (Departamento de Medicina Laboral)',
   'Pedido de reconsideración de una resolución de Capital Humano. Se pide desde el trámite resuelto, dentro de los 8 días hábiles de la notificación.',
   'Recursos', 'scale',
-  'Recurso de reconsideración: se interpone dentro de los ocho (8) días hábiles de la notificación de la resolución. Por el plazo extraordinario del art. 25 de la Ordenanza de Procedimiento Administrativo (OPA), se admite para su análisis de fondo incluso en las dos (2) primeras horas del día hábil siguiente. Si se rechaza, procede el recurso jerárquico, que se presenta en papel. [COMPLETAR por Capital Humano: número de la OPA y norma de competencia].',
+  'Recurso de reconsideración: Ordenanza N.º 731/82 de Procedimiento Administrativo (OPA); la competencia general de la Administración Pública Municipal está en su Título III (arts. 7º a 20). Se interpone dentro de los ocho (8) días hábiles de la notificación de la resolución. Por el plazo extraordinario del art. 25 de la OPA, se admite incluso en las dos (2) primeras horas del día hábil siguiente: con la atención de 8 a 13, hasta las 10. Si se rechaza, procede el recurso jerárquico, que se presenta en papel.',
   '[{"clave":"documentacion_nueva","nombre":"Documentación nueva","descripcion":"Solo si tenés algo que no presentaste antes","obligatorio":false}]'::jsonb,
   '[{"clave":"fundamentos","etiqueta":"Fundamentos","tipo":"texto_largo","obligatorio":true}]'::jsonb,
   10, null, 'normal', false, true,
@@ -428,7 +428,7 @@ from (values
    array['Resolución firmada']::text[],
    array['Novedad a Liquidación de Haberes']::text[], false, 'Notificación electrónica al agente, incorporación al legajo digital y archivo'),
   ('BONIF-TIT-TER', 1, 'Control de documentación y verificación del título', 'BONIF', 'analisis', 48, null,
-   array['Controlar la documentación adjunta', 'Verificar la autenticidad del título', 'Verificar en Civitas que no se haya hecho lugar antes a la misma solicitud', 'Verificar en Civitas que el/la agente no esté cobrando ya el adicional por título terciario', 'Verificar en Civitas que el/la agente tenga «Liquida SÍ» en su legajo y no tenga una baja cargada ni en curso']::text[],
+   array['Controlar la documentación adjunta', 'Verificar la autenticidad del título', 'Verificar en Civitas que no se haya hecho lugar antes a la misma solicitud', 'Verificar en Civitas que el/la agente no esté cobrando ya el adicional por título terciario', 'Controlar que la carrera dure al menos 3 años (si dura menos, no corresponde el 30 %)', 'Verificar en Civitas que el/la agente tenga «Liquida SÍ» en su legajo y no tenga una baja cargada ni en curso']::text[],
    array['Formulario', 'Certificado analítico', 'Diploma autenticado']::text[],
    '{}'::text[], true, null),
   ('BONIF-TIT-TER', 2, 'Dictamen', 'DICT', 'dictamen', 48, null,
@@ -448,7 +448,7 @@ from (values
    array['Resolución firmada']::text[],
    array['Novedad a Liquidación de Haberes']::text[], false, 'Notificación electrónica al agente, incorporación al legajo digital y archivo'),
   ('BONIF-TIT-UNI', 1, 'Control de documentación y verificación del título', 'BONIF', 'analisis', 48, null,
-   array['Controlar la documentación adjunta', 'Verificar el título online en el Registro Público de Graduados Universitarios (SIU-CIN) o, si es extranjero, en el de convalidaciones', 'Verificar en Civitas que no se haya hecho lugar antes a la misma solicitud', 'Verificar en Civitas que el/la agente no esté cobrando ya el adicional por título universitario', 'Verificar en Civitas que el/la agente tenga «Liquida SÍ» en su legajo y no tenga una baja cargada ni en curso']::text[],
+   array['Controlar la documentación adjunta', 'Verificar el título online en el Registro Público de Graduados Universitarios (SIU-CIN) o, si es extranjero, en el de convalidaciones; si es anterior a 2012 (el registro empieza ese año), pedir la verificación a la institución por correo electrónico o en forma presencial', 'Verificar en Civitas que no se haya hecho lugar antes a la misma solicitud', 'Verificar en Civitas que el/la agente no esté cobrando ya el adicional por título universitario', 'Controlar la duración de la carrera y si el título es de grado o de pregrado: definen el porcentaje', 'Verificar en Civitas que el/la agente tenga «Liquida SÍ» en su legajo y no tenga una baja cargada ni en curso']::text[],
    array['Formulario', 'Diploma autenticado']::text[],
    '{}'::text[], true, null),
   ('BONIF-TIT-UNI', 2, 'Dictamen', 'DICT', 'dictamen', 48, null,
@@ -467,21 +467,21 @@ from (values
    array['Informar la novedad a Liquidación de Haberes', 'Registrar la novedad en Civitas']::text[],
    array['Resolución firmada']::text[],
    array['Novedad a Liquidación de Haberes']::text[], false, 'Notificación electrónica al agente, incorporación al legajo digital y archivo'),
-  ('BAJA-ESTUDIOS', 1, 'Control de documentación', 'BONIF', 'analisis', 48, null,
-   array['Controlar la documentación adjunta', 'Verificar en Civitas que el hijo/a esté registrado/a y que el/la agente perciba la asignación por hijo/a por él/ella (requisito excluyente)', 'Verificar en Civitas que la asignación esté vigente y desde cuándo se liquida', 'Verificar en Civitas que el/la agente tenga «Liquida SÍ» en su legajo y no tenga una baja cargada ni en curso']::text[],
-   array['Formulario', 'Certificado de estudios con fecha hasta', 'Declaración jurada de interrupción de estudios']::text[],
+  ('BAJA-ESTUDIOS', 1, 'Control de la declaración jurada', 'BONIF', 'analisis', 48, null,
+   array['Controlar la declaración jurada y la fecha de interrupción', 'Verificar en Civitas que el hijo/a esté registrado/a y que el/la agente perciba la asignación por hijo/a por él/ella (requisito excluyente)', 'Verificar en Civitas que la asignación esté vigente y desde cuándo se liquida', 'Verificar en Civitas qué percibe por ese hijo/a (asignación por hijo/a, con discapacidad, escolaridad) y si cobra familia numerosa: la baja corta todo lo de ese hijo/a, y la familia numerosa se analiza según los hijos/as que quedan a cargo', 'Verificar en Civitas que el/la agente tenga «Liquida SÍ» en su legajo y no tenga una baja cargada ni en curso']::text[],
+   array['Formulario']::text[],
    '{}'::text[], true, null),
   ('BAJA-ESTUDIOS', 2, 'Dictamen', 'DICT', 'dictamen', 48, null,
-   array['Controlar la documentación', 'Consultar en Civitas la situación de revista y la foja de servicios del/de la agente (ya no se adjuntan al expediente)', 'Dictaminar sobre la baja, la fecha de cese y si alcanza también a la escolaridad']::text[],
-   array['Formulario', 'Certificado de estudios con fecha hasta', 'Declaración jurada de interrupción de estudios']::text[],
+   array['Controlar la documentación', 'Consultar en Civitas la situación de revista y la foja de servicios del/de la agente (ya no se adjuntan al expediente)', 'Dictaminar sobre la baja y la fecha de cese (comprende la escolaridad y lo demás que perciba por ese hijo/a)']::text[],
+   array['Formulario']::text[],
    array['Dictamen']::text[], true, null),
   ('BAJA-ESTUDIOS', 3, 'Proyecto de resolución', 'BONIF', 'resolucion', 24, null,
    array['Revisar el dictamen', 'Preparar el proyecto de resolución en el sentido del dictamen']::text[],
-   array['Dictamen', 'Formulario', 'Certificado de estudios con fecha hasta', 'Declaración jurada de interrupción de estudios']::text[],
+   array['Dictamen', 'Formulario']::text[],
    array['Resolución']::text[], true, null),
   ('BAJA-ESTUDIOS', 4, 'Control y firma de la resolución', 'DIR', 'firma', 24, null,
    array['Controlar el proyecto y la documentación', 'Firmar la resolución (el número y la fecha se asignan al firmar)']::text[],
-   array['Resolución', 'Dictamen', 'Formulario', 'Certificado de estudios con fecha hasta', 'Declaración jurada de interrupción de estudios']::text[],
+   array['Resolución', 'Dictamen', 'Formulario']::text[],
    array['Resolución firmada']::text[], false, null),
   ('BAJA-ESTUDIOS', 5, 'Novedad a Liquidación y cierre', 'BONIF', 'liquidacion', 24, null,
    array['Informar la novedad a Liquidación de Haberes', 'Registrar la novedad en Civitas']::text[],
@@ -508,7 +508,7 @@ from (values
    array['Resolución firmada']::text[],
    array['Novedad a Liquidación de Haberes']::text[], false, 'Notificación electrónica al agente, incorporación al legajo digital y archivo'),
   ('BAJA-FALLECIMIENTO', 1, 'Control de documentación', 'BONIF', 'analisis', 48, null,
-   array['Controlar la documentación adjunta', 'Verificar en Civitas que el familiar esté declarado/a en el grupo familiar', 'Verificar en Civitas que la asignación esté vigente y desde cuándo se liquida', 'Verificar en Civitas que el/la agente tenga «Liquida SÍ» en su legajo y no tenga una baja cargada ni en curso']::text[],
+   array['Controlar la documentación adjunta', 'Verificar en Civitas que el familiar esté declarado/a en el grupo familiar', 'Verificar en Civitas que la asignación esté vigente y desde cuándo se liquida', 'Si es un hijo/a: verificar en Civitas qué percibe por ese hijo/a (asignación por hijo/a, con discapacidad, escolaridad) y si cobra familia numerosa: la baja corta todo lo de ese hijo/a, y la familia numerosa se analiza según los hijos/as que quedan a cargo', 'Verificar en Civitas que el/la agente tenga «Liquida SÍ» en su legajo y no tenga una baja cargada ni en curso']::text[],
    array['Formulario', 'Acta de defunción']::text[],
    '{}'::text[], true, null),
   ('BAJA-FALLECIMIENTO', 2, 'Dictamen', 'DICT', 'dictamen', 48, null,
@@ -528,7 +528,7 @@ from (values
    array['Resolución firmada']::text[],
    array['Novedad a Liquidación de Haberes']::text[], false, 'Notificación electrónica al agente, incorporación al legajo digital y archivo'),
   ('BAJA-PARTICULAR', 1, 'Control de la solicitud', 'BONIF', 'analisis', 48, null,
-   array['Controlar la solicitud y el motivo', 'Verificar en Civitas que el hijo/a esté registrado/a y que el/la agente perciba la asignación por hijo/a por él/ella (requisito excluyente)', 'Verificar en Civitas que la asignación esté vigente y desde cuándo se liquida', 'Verificar en Civitas que el/la agente tenga «Liquida SÍ» en su legajo y no tenga una baja cargada ni en curso']::text[],
+   array['Controlar la solicitud y el motivo', 'Verificar en Civitas que el/la agente perciba lo que pide dar de baja y, si es por un familiar, que esté declarado/a en el grupo familiar', 'Verificar en Civitas que la asignación esté vigente y desde cuándo se liquida', 'Si es la asignación por hijo/a: verificar en Civitas qué percibe por ese hijo/a (asignación por hijo/a, con discapacidad, escolaridad) y si cobra familia numerosa: la baja corta todo lo de ese hijo/a, y la familia numerosa se analiza según los hijos/as que quedan a cargo', 'Verificar en Civitas que el/la agente tenga «Liquida SÍ» en su legajo y no tenga una baja cargada ni en curso']::text[],
    array['Formulario']::text[],
    '{}'::text[], true, null),
   ('BAJA-PARTICULAR', 2, 'Dictamen', 'DICT', 'dictamen', 48, null,
@@ -548,11 +548,11 @@ from (values
    array['Resolución firmada']::text[],
    array['Novedad a Liquidación de Haberes']::text[], false, 'Notificación electrónica al agente, incorporación al legajo digital y archivo'),
   ('ESC-FIN', 1, 'Control y carga en el sistema de escolaridad', 'BONIF', 'notificacion', 48, null,
-   array['Controlar la documentación adjunta', 'Controlar que el certificado corresponda al ciclo lectivo, esté en término y tenga sello y firma del establecimiento', 'Verificar en Civitas que el hijo/a esté registrado/a y que el/la agente perciba la asignación por hijo/a por él/ella (requisito excluyente)', 'Verificar en Civitas que no se haya hecho lugar antes a la misma solicitud', 'Verificar en Civitas que el/la agente tenga «Liquida SÍ» en su legajo y no tenga una baja cargada ni en curso', 'Cargar el certificado en el sistema de escolaridad', 'Registrar la escolaridad en la foja de servicios']::text[],
+   array['Controlar la documentación adjunta', 'Controlar que el certificado corresponda al ciclo lectivo, esté en término (inicio: hasta el 30 de abril; fin: hasta el 31 de diciembre) y tenga sello y firma del establecimiento', 'Verificar en Civitas que el hijo/a esté registrado/a y que el/la agente perciba la asignación por hijo/a por él/ella (requisito excluyente)', 'Verificar en Civitas que no se haya hecho lugar antes a la misma solicitud', 'Verificar en Civitas que el/la agente tenga «Liquida SÍ» en su legajo y no tenga una baja cargada ni en curso', 'Cargar el certificado en el sistema de escolaridad', 'Registrar la escolaridad en la foja de servicios']::text[],
    array['Formulario', 'Certificado escolar de fin de clases']::text[],
    '{}'::text[], true, 'Notificación electrónica al agente, incorporación al legajo digital y archivo'),
   ('ESC-FIN-EXT', 1, 'Control de documentación', 'BONIF', 'analisis', 48, null,
-   array['Controlar la documentación adjunta', 'Controlar que el certificado corresponda al ciclo lectivo y tenga sello y firma del establecimiento', 'Verificar en Civitas que el hijo/a esté registrado/a y que el/la agente perciba la asignación por hijo/a por él/ella (requisito excluyente)', 'Verificar en Civitas que el/la agente tenga «Liquida SÍ» en su legajo y no tenga una baja cargada ni en curso']::text[],
+   array['Controlar la documentación adjunta', 'Controlar que el certificado corresponda al ciclo lectivo y tenga sello y firma del establecimiento', 'Verificar en Civitas que el hijo/a esté registrado/a y que el/la agente perciba la asignación por hijo/a por él/ella (requisito excluyente)', 'Controlar que se presente dentro de los 2 años del vencimiento (inicio: 30 de abril; fin: 31 de diciembre del ciclo lectivo)', 'Controlar que cada hijo/a tenga entre 3 y 21 años y curse nivel inicial, primario, secundario o superior', 'Verificar en Civitas que el/la agente tenga «Liquida SÍ» en su legajo y no tenga una baja cargada ni en curso']::text[],
    array['Formulario', 'Certificado escolar de fin de clases']::text[],
    '{}'::text[], true, null),
   ('ESC-FIN-EXT', 2, 'Dictamen', 'DICT', 'dictamen', 48, null,
@@ -572,11 +572,11 @@ from (values
    array['Resolución firmada']::text[],
    '{}'::text[], false, 'Notificación electrónica al agente, incorporación al legajo digital y archivo'),
   ('ESC-INICIO', 1, 'Control y carga en el sistema de escolaridad', 'BONIF', 'notificacion', 48, null,
-   array['Controlar la documentación adjunta', 'Controlar que el certificado corresponda al ciclo lectivo, esté en término y tenga sello y firma del establecimiento', 'Verificar en Civitas que el hijo/a esté registrado/a y que el/la agente perciba la asignación por hijo/a por él/ella (requisito excluyente)', 'Verificar en Civitas que no se haya hecho lugar antes a la misma solicitud', 'Verificar en Civitas que el/la agente tenga «Liquida SÍ» en su legajo y no tenga una baja cargada ni en curso', 'Cargar el certificado en el sistema de escolaridad', 'Registrar la escolaridad en la foja de servicios']::text[],
+   array['Controlar la documentación adjunta', 'Controlar que el certificado corresponda al ciclo lectivo, esté en término (inicio: hasta el 30 de abril; fin: hasta el 31 de diciembre) y tenga sello y firma del establecimiento', 'Verificar en Civitas que el hijo/a esté registrado/a y que el/la agente perciba la asignación por hijo/a por él/ella (requisito excluyente)', 'Verificar en Civitas que no se haya hecho lugar antes a la misma solicitud', 'Verificar en Civitas que el/la agente tenga «Liquida SÍ» en su legajo y no tenga una baja cargada ni en curso', 'Cargar el certificado en el sistema de escolaridad', 'Registrar la escolaridad en la foja de servicios']::text[],
    array['Formulario', 'Certificado escolar de inicio de clases']::text[],
    '{}'::text[], true, 'Notificación electrónica al agente, incorporación al legajo digital y archivo'),
   ('ESC-INICIO-EXT', 1, 'Control de documentación', 'BONIF', 'analisis', 48, null,
-   array['Controlar la documentación adjunta', 'Controlar que el certificado corresponda al ciclo lectivo y tenga sello y firma del establecimiento', 'Verificar en Civitas que el hijo/a esté registrado/a y que el/la agente perciba la asignación por hijo/a por él/ella (requisito excluyente)', 'Verificar en Civitas que el/la agente tenga «Liquida SÍ» en su legajo y no tenga una baja cargada ni en curso']::text[],
+   array['Controlar la documentación adjunta', 'Controlar que el certificado corresponda al ciclo lectivo y tenga sello y firma del establecimiento', 'Verificar en Civitas que el hijo/a esté registrado/a y que el/la agente perciba la asignación por hijo/a por él/ella (requisito excluyente)', 'Controlar que se presente dentro de los 2 años del vencimiento (inicio: 30 de abril; fin: 31 de diciembre del ciclo lectivo)', 'Controlar que cada hijo/a tenga entre 3 y 21 años y curse nivel inicial, primario, secundario o superior', 'Verificar en Civitas que el/la agente tenga «Liquida SÍ» en su legajo y no tenga una baja cargada ni en curso']::text[],
    array['Formulario', 'Certificado escolar de inicio de clases']::text[],
    '{}'::text[], true, null),
   ('ESC-INICIO-EXT', 2, 'Dictamen', 'DICT', 'dictamen', 48, null,
@@ -892,7 +892,7 @@ from (values
    array['Resolución firmada']::text[],
    '{}'::text[], false, 'Notificación electrónica al agente, incorporación al legajo digital y archivo'),
   ('RECON-BONIF', 1, 'Dictamen sobre el recurso', 'DICT', 'dictamen', 48, null,
-   array['Controlar que el recurso esté en término: 8 días hábiles desde la notificación (art. 25 de la OPA: hasta las 2 primeras horas del día hábil siguiente)', 'Revisar el dictamen y la resolución recurridos (expediente de origen) y la documentación nueva', 'Analizar el fondo y dictaminar si se hace lugar o no, con el motivo']::text[],
+   array['Controlar que el recurso esté en término: 8 días hábiles desde la notificación (art. 25 de la OPA, Ordenanza N.º 731/82: hasta las 2 primeras horas del día hábil siguiente, es decir, hasta las 10)', 'Revisar el dictamen y la resolución recurridos (expediente de origen) y la documentación nueva', 'Analizar el fondo y dictaminar si se hace lugar o no, con el motivo']::text[],
    array['Formulario']::text[],
    array['Dictamen']::text[], true, null),
   ('RECON-BONIF', 2, 'Proyecto de resolución del recurso', 'BONIF', 'resolucion', 24, null,
@@ -908,7 +908,7 @@ from (values
    array['Resolución firmada']::text[],
    array['Novedad a Liquidación de Haberes']::text[], false, 'Notificación electrónica al agente, incorporación al legajo digital y archivo'),
   ('RECON-MEDLAB', 1, 'Dictamen sobre el recurso', 'DICT', 'dictamen', 48, null,
-   array['Controlar que el recurso esté en término: 8 días hábiles desde la notificación (art. 25 de la OPA: hasta las 2 primeras horas del día hábil siguiente)', 'Revisar el dictamen y la resolución recurridos (expediente de origen) y la documentación nueva', 'Analizar el fondo y dictaminar si se hace lugar o no, con el motivo']::text[],
+   array['Controlar que el recurso esté en término: 8 días hábiles desde la notificación (art. 25 de la OPA, Ordenanza N.º 731/82: hasta las 2 primeras horas del día hábil siguiente, es decir, hasta las 10)', 'Revisar el dictamen y la resolución recurridos (expediente de origen) y la documentación nueva', 'Analizar el fondo y dictaminar si se hace lugar o no, con el motivo']::text[],
    array['Formulario']::text[],
    array['Dictamen']::text[], true, null),
   ('RECON-MEDLAB', 2, 'Proyecto de resolución del recurso', 'MEDLAB', 'resolucion', 24, null,
@@ -1027,10 +1027,10 @@ Las normas legales vigentes que regulan la materia de títulos y su pago, que re
 
 El/la peticionante ha cumplido con los requisitos legales necesarios para acreditar título terciario de {{duracion}} años de duración.
 
-Por lo expuesto, sugiero DISPONER EL PAGO DEL {{porcentaje}} en concepto de adicional por título terciario de {{titulo_obtenido}}, al/a la agente {{agente}}, AF {{legajo}}, dependiente de {{dependencia}}, a partir de {{mes_anio_efecto}}.
+Por lo expuesto, sugiero DISPONER EL PAGO DEL 30 % en concepto de adicional por título terciario de {{titulo_obtenido}}, al/a la agente {{agente}}, AF {{legajo}}, dependiente de {{dependencia}}, a partir de {{mes_anio_efecto}}.
 
 Tal es mi dictamen.',
-  'El dictamen no lleva número. {{fecha}} es la fecha de hoy. Las referencias "A fs." tomalas de la numeración de fojas del expediente; la planta, el vínculo y la fecha de alta salen de la consulta de Civitas (si no están en el expediente, [COMPLETAR]). Si la documentación no alcanza para hacer lugar, no lo aconsejes: señalá qué falta. Concordá el género (el/la agente) con los datos del agente. El adicional rige a partir del mes de la solicitud (fecha del expediente). Si se acompaña un título de posgrado, no se paga: indicá que deberá registrarse en los antecedentes laborales del/de la agente y agregarse la copia al legajo. El porcentaje del título terciario no está definido: dejá [COMPLETAR: porcentaje] si no surge de la normativa cargada.'
+  'El dictamen no lleva número. {{fecha}} es la fecha de hoy. Las referencias "A fs." tomalas de la numeración de fojas del expediente; la planta, el vínculo y la fecha de alta salen de la consulta de Civitas (si no están en el expediente, [COMPLETAR]). Si la documentación no alcanza para hacer lugar, no lo aconsejes: señalá qué falta. Concordá el género (el/la agente) con los datos del agente. El adicional rige a partir del mes de la solicitud (fecha del expediente). Si se acompaña un título de posgrado, no se paga: indicá que deberá registrarse en los antecedentes laborales del/de la agente y agregarse la copia al legajo. El porcentaje es 30 % de la categoría de revista. Corresponde si la carrera dura al menos 3 años: si dura menos, no aconsejes hacer lugar y marcá [REVISAR: duración mínima de 3 años].'
 ),
 (
   'BONIF-TIT-TER', 'resolucion', 'Resolución de adicional por título terciario',
@@ -1053,12 +1053,12 @@ Por lo expuesto, y en virtud de lo establecido por los Decretos N.º 82/77, 23/8
 **LA DIRECTORA DE CAPITAL HUMANO**
 **R E S U E L V E:**
 
-**Artículo 1º:** Hacer lugar al pedido de pago del adicional por título y otorgar al/a la agente {{agente}}, afiliado/a N.º {{legajo}}, el pago del adicional por Título Terciario de {{titulo_obtenido}}, con duración de {{duracion}} años, con porcentaje del {{porcentaje}} de la categoría de revista, a partir de {{mes_anio_efecto}}, por los motivos expresados en los considerandos que anteceden.
+**Artículo 1º:** Hacer lugar al pedido de pago del adicional por título y otorgar al/a la agente {{agente}}, afiliado/a N.º {{legajo}}, el pago del adicional por Título Terciario de {{titulo_obtenido}}, con duración de {{duracion}} años, con porcentaje del 30 % de la categoría de revista{{minimo_categoria}}, a partir de {{mes_anio_efecto}}, por los motivos expresados en los considerandos que anteceden.
 
 **Artículo 2º:** Registrar la presente Resolución en el Registro de Resoluciones de la Dirección de Capital Humano.
 
 **Artículo 3º:** Notificar al/a la agente por medio del sistema de expedientes electrónicos, con constancia de fecha en el expediente. Notificado/a, archívese.',
-  'Las referencias "a fs." tomalas de la numeración de fojas del expediente. Si el sentido indicado es NO hacer lugar, el Artículo 1º dice "No hacer lugar al pedido..." con los fundamentos del dictamen, y se omite el porcentaje o la fecha de efecto. Concordá el género (el/la agente) con los datos del agente. El adicional rige a partir del mes de la solicitud salvo que el dictamen diga otra cosa. El porcentaje del título terciario no está definido: dejá [COMPLETAR: porcentaje] si no surge de la normativa cargada.'
+  'Las referencias "a fs." tomalas de la numeración de fojas del expediente. Si el sentido indicado es NO hacer lugar, el Artículo 1º dice "No hacer lugar al pedido..." con los fundamentos del dictamen, y se omite el porcentaje o la fecha de efecto. Concordá el género (el/la agente) con los datos del agente. El adicional rige a partir del mes de la solicitud salvo que el dictamen diga otra cosa. El porcentaje es 30 % de la categoría de revista. Corresponde si la carrera dura al menos 3 años: si dura menos, no aconsejes hacer lugar y marcá [REVISAR: duración mínima de 3 años]. {{minimo_categoria}} es «, con un mínimo equivalente al [porcentaje] de la categoría 13» si la categoría de revista del/de la agente es menor que la 13 (Ordenanza N.º 3537/04, art. 1º); si es la 13 o mayor, queda vacío; si la categoría no surge del expediente, [REVISAR: mínimo sobre la categoría 13].'
 ),
 (
   'BONIF-TIT-UNI', 'dictamen', 'Dictamen sobre adicional por título universitario',
@@ -1091,7 +1091,7 @@ El/la peticionante ha cumplido con los requisitos legales necesarios para acredi
 Por lo expuesto, sugiero DISPONER EL PAGO DEL {{porcentaje}} en concepto de adicional por título universitario de {{titulo_obtenido}}, al/a la agente {{agente}}, AF {{legajo}}, dependiente de {{dependencia}}, a partir de {{mes_anio_efecto}}.
 
 Tal es mi dictamen.',
-  'El dictamen no lleva número. {{fecha}} es la fecha de hoy. Las referencias "A fs." tomalas de la numeración de fojas del expediente; la planta, el vínculo y la fecha de alta salen de la consulta de Civitas (si no están en el expediente, [COMPLETAR]). Si la documentación no alcanza para hacer lugar, no lo aconsejes: señalá qué falta. Concordá el género (el/la agente) con los datos del agente. El adicional rige a partir del mes de la solicitud (fecha del expediente). Si se acompaña un título de posgrado, no se paga: indicá que deberá registrarse en los antecedentes laborales del/de la agente y agregarse la copia al legajo. El porcentaje es 50 % de la categoría de revista para títulos de grado de 5 años de duración; para otra duración, dejá [COMPLETAR: porcentaje].'
+  'El dictamen no lleva número. {{fecha}} es la fecha de hoy. Las referencias "A fs." tomalas de la numeración de fojas del expediente; la planta, el vínculo y la fecha de alta salen de la consulta de Civitas (si no están en el expediente, [COMPLETAR]). Si la documentación no alcanza para hacer lugar, no lo aconsejes: señalá qué falta. Concordá el género (el/la agente) con los datos del agente. El adicional rige a partir del mes de la solicitud (fecha del expediente). Si se acompaña un título de posgrado, no se paga: indicá que deberá registrarse en los antecedentes laborales del/de la agente y agregarse la copia al legajo. {{porcentaje}} sale de la Ordenanza N.º 3537/04, art. 1º, con el tipo de título y la duración del formulario: de grado de 4 años o más, «50 %»; de pregrado de 4 años, «40 %»; universitario de 3 años, «30 %». Si no encaja en ninguno (por ejemplo, de menos de 3 años), no aconsejes hacer lugar y marcá [REVISAR: porcentaje según la Ordenanza N.º 3537/04].'
 ),
 (
   'BONIF-TIT-UNI', 'resolucion', 'Resolución de adicional por título universitario',
@@ -1114,12 +1114,12 @@ Por lo expuesto, y en virtud de lo establecido por los Decretos N.º 82/77, 23/8
 **LA DIRECTORA DE CAPITAL HUMANO**
 **R E S U E L V E:**
 
-**Artículo 1º:** Hacer lugar al pedido de pago del adicional por título y otorgar al/a la agente {{agente}}, afiliado/a N.º {{legajo}}, el pago del adicional por Título Universitario de {{titulo_obtenido}}, con duración de {{duracion}} años, con porcentaje del {{porcentaje}} de la categoría de revista, a partir de {{mes_anio_efecto}}, por los motivos expresados en los considerandos que anteceden.
+**Artículo 1º:** Hacer lugar al pedido de pago del adicional por título y otorgar al/a la agente {{agente}}, afiliado/a N.º {{legajo}}, el pago del adicional por Título Universitario de {{titulo_obtenido}}, con duración de {{duracion}} años, con porcentaje del {{porcentaje}} de la categoría de revista{{minimo_categoria}}, a partir de {{mes_anio_efecto}}, por los motivos expresados en los considerandos que anteceden.
 
 **Artículo 2º:** Registrar la presente Resolución en el Registro de Resoluciones de la Dirección de Capital Humano.
 
 **Artículo 3º:** Notificar al/a la agente por medio del sistema de expedientes electrónicos, con constancia de fecha en el expediente. Notificado/a, archívese.',
-  'Las referencias "a fs." tomalas de la numeración de fojas del expediente. Si el sentido indicado es NO hacer lugar, el Artículo 1º dice "No hacer lugar al pedido..." con los fundamentos del dictamen, y se omite el porcentaje o la fecha de efecto. Concordá el género (el/la agente) con los datos del agente. El adicional rige a partir del mes de la solicitud salvo que el dictamen diga otra cosa. El porcentaje es 50 % de la categoría de revista para títulos de grado de 5 años de duración; para otra duración, dejá [COMPLETAR: porcentaje].'
+  'Las referencias "a fs." tomalas de la numeración de fojas del expediente. Si el sentido indicado es NO hacer lugar, el Artículo 1º dice "No hacer lugar al pedido..." con los fundamentos del dictamen, y se omite el porcentaje o la fecha de efecto. Concordá el género (el/la agente) con los datos del agente. El adicional rige a partir del mes de la solicitud salvo que el dictamen diga otra cosa. {{porcentaje}} sale de la Ordenanza N.º 3537/04, art. 1º, con el tipo de título y la duración del formulario: de grado de 4 años o más, «50 %»; de pregrado de 4 años, «40 %»; universitario de 3 años, «30 %». Si no encaja en ninguno (por ejemplo, de menos de 3 años), no aconsejes hacer lugar y marcá [REVISAR: porcentaje según la Ordenanza N.º 3537/04]. {{minimo_categoria}} es «, con un mínimo equivalente al [porcentaje] de la categoría 13» si la categoría de revista del/de la agente es menor que la 13 (Ordenanza N.º 3537/04, art. 1º); si es la 13 o mayor, queda vacío; si la categoría no surge del expediente, [REVISAR: mínimo sobre la categoría 13].'
 ),
 (
   'BAJA-ESTUDIOS', 'resolucion', 'Resolución de baja de asignación por hijo/a (interrupción de estudios)',
@@ -1128,25 +1128,25 @@ Municipalidad de San Miguel de Tucumán · Dirección de Capital Humano · Área
 San Miguel de Tucumán, {{fecha_resolucion}}
 
 **VISTO:**
-El Expediente N.º {{numero_expediente}}, de fecha {{fecha_expediente}}, por el cual el/la agente {{agente}}, afiliado/a N.º {{legajo}}, dependiente de {{dependencia}}, y con prestación de servicios en {{reparticion}}, solicita el cese del pago de la asignación familiar por hijo/a, por interrupción de estudios; y
+El Expediente N.º {{numero_expediente}}, de fecha {{fecha_expediente}}, por el cual el/la agente {{agente}}, afiliado/a N.º {{legajo}}, dependiente de {{dependencia}}, y con prestación de servicios en {{reparticion}}, solicita el cese del pago de la asignación familiar por {{asignaciones}}; y
 
 **CONSIDERANDO:**
 Que a fs. {{fs}}, obra la solicitud de baja de la asignación familiar del/de la agente;
-Que a fs. {{fs}}, obra certificado de estudios y, en su caso, formulario N.º 9.1 de declaración jurada de interrupción de estudios, en relación a {{familiar}}, DNI {{dni_familiar}};
+Que a fs. {{fs}}, obra la declaración jurada del/de la agente sobre la interrupción de los estudios de {{familiar}}, DNI {{dni_familiar}}, desde el {{fecha_interrupcion}};
 Que se consultaron en el sistema Civitas la foja de servicios y la situación de revista del/de la agente;
-Que a fs. {{fs}}, obra dictamen de Asesoría Legal de la Dirección de Capital Humano, aconsejando hacer lugar al pedido de baja de la asignación por hijo/a, por interrupción de estudios, a partir de {{mes_anio_cese}};
+Que a fs. {{fs}}, obra dictamen de Asesoría Legal de la Dirección de Capital Humano, aconsejando hacer lugar al pedido de baja de la asignación familiar por {{asignaciones}} en relación a {{familiar}}, DNI {{dni_familiar}}, a partir de {{mes_anio_cese}};
 
 Por lo expuesto y en ejercicio de la competencia que le acuerda el Decreto N.º 143/G/79, artículo 2º;
 
 **LA DIRECTORA DE CAPITAL HUMANO**
 **R E S U E L V E:**
 
-**Artículo 1º:** Hacer lugar al pedido y disponer el cese del pago de la asignación familiar por hijo/a, por interrupción de estudios en relación a {{familiar}}, DNI {{dni_familiar}}, a partir de {{mes_anio_cese}}, al/a la agente {{agente}}, afiliado/a N.º {{legajo}}, conforme a lo citado en los considerandos que anteceden.
+**Artículo 1º:** Hacer lugar al pedido y disponer el cese del pago de la asignación familiar por {{asignaciones}} en relación a {{familiar}}, DNI {{dni_familiar}}, y a partir de {{mes_anio_cese}}, al/a la agente {{agente}}, afiliado/a N.º {{legajo}}, dependiente de {{dependencia}}, con prestación de servicios en {{reparticion}}, conforme a lo citado en los considerandos que anteceden.
 
 **Artículo 2º:** Registrar la presente Resolución en el Registro de Resoluciones de la Dirección de Capital Humano.
 
 **Artículo 3º:** Notificar al/a la agente por medio del sistema de expedientes electrónicos, con constancia de fecha en el expediente. Notificado/a, archívese.',
-  'Las referencias "a fs." tomalas de la numeración de fojas del expediente. Si el sentido indicado es NO hacer lugar, el Artículo 1º dice "No hacer lugar al pedido..." con los fundamentos del dictamen, y se omite el porcentaje o la fecha de efecto. Concordá el género (el/la agente) con los datos del agente. Si el dictamen aconseja también la baja de la asignación por escolaridad, incluila en el Artículo 1º; si no lo dice, marcá [REVISAR: ¿corresponde también la baja por escolaridad?].'
+  'Las referencias "a fs." tomalas de la numeración de fojas del expediente. Si el sentido indicado es NO hacer lugar, el Artículo 1º dice "No hacer lugar al pedido..." con los fundamentos del dictamen, y se omite el porcentaje o la fecha de efecto. Concordá el género (el/la agente) con los datos del agente. {{asignaciones}} enumera lo que el/la agente percibe por ese hijo/a, según Civitas o el dictamen: la baja de la asignación por hijo/a corta todas las de ese hijo/a (la escolaridad es accesoria: Ordenanza N.º 546/75, art. 14). Por ejemplo, «hijo/a y escolaridad» o «hijo/a, hijo/a con discapacidad y escolaridad»; si no surge, «hijo/a [REVISAR: demás asignaciones por ese hijo/a]». La familia numerosa (desde el tercer hijo/a, art. 10) se analiza en cada caso según los hijos/as que quedan a cargo: si el/la agente la percibe, marcá [REVISAR: familia numerosa] para que el área lo analice.'
 ),
 (
   'BAJA-DIVORCIO', 'resolucion', 'Resolución de baja de asignación por cónyuge (divorcio)',
@@ -1159,16 +1159,16 @@ El Expediente N.º {{numero_expediente}}, de fecha {{fecha_expediente}}, por el 
 
 **CONSIDERANDO:**
 Que a fs. {{fs}}, obra la solicitud de baja de la asignación familiar del/de la agente;
-Que a fs. {{fs}}, obra acta de matrimonio con la anotación de la sentencia de divorcio, o la sentencia judicial de divorcio, de fecha {{fecha_divorcio}}, en relación a {{familiar}}, DNI {{dni_familiar}};
+Que a fs. {{fs}}, obra Acta de Matrimonio con sentencia de divorcio de fecha {{fecha_divorcio}}, en relación a {{familiar}}, DNI {{dni_familiar}};
 Que se consultaron en el sistema Civitas la foja de servicios y la situación de revista del/de la agente;
-Que a fs. {{fs}}, obra dictamen de Asesoría Legal de la Dirección de Capital Humano, aconsejando hacer lugar al pedido de baja de la asignación por cónyuge, a partir de {{mes_anio_cese}};
+Que a fs. {{fs}}, obra dictamen de Asesoría Legal de la Dirección de Capital Humano, aconsejando hacer lugar al pedido de baja de la asignación familiar por cónyuge, a partir de {{mes_anio_cese}};
 
 Por lo expuesto y en ejercicio de la competencia que le acuerda el Decreto N.º 143/G/79, artículo 2º;
 
 **LA DIRECTORA DE CAPITAL HUMANO**
 **R E S U E L V E:**
 
-**Artículo 1º:** Hacer lugar al pedido y disponer el cese del pago de la asignación familiar por cónyuge en relación a {{familiar}}, DNI {{dni_familiar}}, a partir de {{mes_anio_cese}}, al/a la agente {{agente}}, afiliado/a N.º {{legajo}}, conforme a lo citado en los considerandos que anteceden.
+**Artículo 1º:** Hacer lugar al pedido y disponer el cese del pago de la asignación familiar por cónyuge, y a partir de {{mes_anio_cese}}, al/a la agente {{agente}}, afiliado/a N.º {{legajo}}, dependiente de {{dependencia}}, con prestación de servicios en {{reparticion}}, conforme a lo citado en los considerandos que anteceden.
 
 **Artículo 2º:** Registrar la presente Resolución en el Registro de Resoluciones de la Dirección de Capital Humano.
 
@@ -1182,52 +1182,52 @@ Municipalidad de San Miguel de Tucumán · Dirección de Capital Humano · Área
 San Miguel de Tucumán, {{fecha_resolucion}}
 
 **VISTO:**
-El Expediente N.º {{numero_expediente}}, de fecha {{fecha_expediente}}, por el cual el/la agente {{agente}}, afiliado/a N.º {{legajo}}, dependiente de {{dependencia}}, y con prestación de servicios en {{reparticion}}, solicita el cese del pago de la asignación familiar por {{vinculo}}; y
+El Expediente N.º {{numero_expediente}}, de fecha {{fecha_expediente}}, por el cual el/la agente {{agente}}, afiliado/a N.º {{legajo}}, dependiente de {{dependencia}}, y con prestación de servicios en {{reparticion}}, solicita el cese del pago de la asignación familiar por {{asignaciones}}; y
 
 **CONSIDERANDO:**
 Que a fs. {{fs}}, obra la solicitud de baja de la asignación familiar del/de la agente;
-Que a fs. {{fs}}, obra acta de defunción en relación a {{familiar}}, DNI {{dni_familiar}}, fallecido/a el {{fecha_fallecimiento}};
+Que a fs. {{fs}}, obra copia certificada del acta de defunción correspondiente a {{familiar}}, DNI {{dni_familiar}}, fallecido/a el {{fecha_fallecimiento}};
 Que se consultaron en el sistema Civitas la foja de servicios y la situación de revista del/de la agente;
-Que a fs. {{fs}}, obra dictamen de Asesoría Legal de la Dirección de Capital Humano, aconsejando hacer lugar al pedido de baja de la asignación por {{vinculo}}, a partir de {{mes_anio_cese}};
+Que a fs. {{fs}}, obra dictamen de Asesoría Legal de la Dirección de Capital Humano, aconsejando hacer lugar al pedido de baja de la asignación familiar por {{asignaciones}} en relación a {{familiar}}, DNI {{dni_familiar}}, a partir de {{mes_anio_cese}};
 
 Por lo expuesto y en ejercicio de la competencia que le acuerda el Decreto N.º 143/G/79, artículo 2º;
 
 **LA DIRECTORA DE CAPITAL HUMANO**
 **R E S U E L V E:**
 
-**Artículo 1º:** Hacer lugar al pedido y disponer el cese del pago de la asignación familiar por {{vinculo}} en relación a {{familiar}}, DNI {{dni_familiar}}, a partir de {{mes_anio_cese}}, al/a la agente {{agente}}, afiliado/a N.º {{legajo}}, conforme a lo citado en los considerandos que anteceden.
+**Artículo 1º:** Hacer lugar al pedido y disponer el cese del pago de la asignación familiar por {{asignaciones}} en relación a {{familiar}}, DNI {{dni_familiar}}, y a partir de {{mes_anio_cese}}, al/a la agente {{agente}}, afiliado/a N.º {{legajo}}, dependiente de {{dependencia}}, con prestación de servicios en {{reparticion}}, conforme a lo citado en los considerandos que anteceden.
 
 **Artículo 2º:** Registrar la presente Resolución en el Registro de Resoluciones de la Dirección de Capital Humano.
 
 **Artículo 3º:** Notificar al/a la agente por medio del sistema de expedientes electrónicos, con constancia de fecha en el expediente. Notificado/a, archívese.',
-  'Las referencias "a fs." tomalas de la numeración de fojas del expediente. Si el sentido indicado es NO hacer lugar, el Artículo 1º dice "No hacer lugar al pedido..." con los fundamentos del dictamen, y se omite el porcentaje o la fecha de efecto. Concordá el género (el/la agente) con los datos del agente. El vínculo (cónyuge o hijo/a) sale del formulario. El cese rige desde el mes del fallecimiento: indicá la fecha de fallecimiento en el Artículo 1º. No transcribas la causa de muerte aunque figure en el acta.'
+  'Las referencias "a fs." tomalas de la numeración de fojas del expediente. Si el sentido indicado es NO hacer lugar, el Artículo 1º dice "No hacer lugar al pedido..." con los fundamentos del dictamen, y se omite el porcentaje o la fecha de efecto. Concordá el género (el/la agente) con los datos del agente. El vínculo sale del formulario: si es el/la cónyuge, {{asignaciones}} es «cónyuge»; si es un hijo/a, {{asignaciones}} enumera lo que el/la agente percibe por ese hijo/a, según Civitas o el dictamen: la baja de la asignación por hijo/a corta todas las de ese hijo/a (la escolaridad es accesoria: Ordenanza N.º 546/75, art. 14). Por ejemplo, «hijo/a y escolaridad» o «hijo/a, hijo/a con discapacidad y escolaridad»; si no surge, «hijo/a [REVISAR: demás asignaciones por ese hijo/a]». La familia numerosa (desde el tercer hijo/a, art. 10) se analiza en cada caso según los hijos/as que quedan a cargo: si el/la agente la percibe, marcá [REVISAR: familia numerosa] para que el área lo analice. El cese rige desde el mes del fallecimiento. No transcribas la causa de muerte aunque figure en el acta.'
 ),
 (
-  'BAJA-PARTICULAR', 'resolucion', 'Resolución de baja de asignación por hijo/a por motivos particulares',
+  'BAJA-PARTICULAR', 'resolucion', 'Resolución de baja de asignación o adicional por motivos particulares',
   'RESOLUCIÓN N.º {{numero_resolucion}}
 Municipalidad de San Miguel de Tucumán · Dirección de Capital Humano · Área Bonificaciones
 San Miguel de Tucumán, {{fecha_resolucion}}
 
 **VISTO:**
-El Expediente N.º {{numero_expediente}}, de fecha {{fecha_expediente}}, por el cual el/la agente {{agente}}, afiliado/a N.º {{legajo}}, dependiente de {{dependencia}}, y con prestación de servicios en {{reparticion}}, solicita el cese del pago de la asignación familiar por hijo/a; y
+El Expediente N.º {{numero_expediente}}, de fecha {{fecha_expediente}}, por el cual el/la agente {{agente}}, afiliado/a N.º {{legajo}}, dependiente de {{dependencia}}, y con prestación de servicios en {{reparticion}}, solicita el cese del pago de {{concepto_baja}}; y
 
 **CONSIDERANDO:**
-Que a fs. {{fs}}, obra la solicitud de baja de la asignación familiar del/de la agente;
-Que a fs. {{fs}}, obra la manifestación del/de la agente sobre los motivos particulares de la baja, en relación a {{familiar}}, DNI {{dni_familiar}};
+Que a fs. {{fs}}, obra la solicitud de baja del/de la agente;
+Que a fs. {{fs}}, obra la manifestación del/de la agente sobre los motivos particulares de la baja;
 Que se consultaron en el sistema Civitas la foja de servicios y la situación de revista del/de la agente;
-Que a fs. {{fs}}, obra dictamen de Asesoría Legal de la Dirección de Capital Humano, aconsejando hacer lugar al pedido de baja de la asignación por hijo/a, a partir de {{mes_anio_cese}};
+Que a fs. {{fs}}, obra dictamen de Asesoría Legal de la Dirección de Capital Humano, aconsejando hacer lugar al pedido de baja de {{concepto_baja}}{{en_relacion_a}}, a partir de {{mes_anio_cese}};
 
 Por lo expuesto y en ejercicio de la competencia que le acuerda el Decreto N.º 143/G/79, artículo 2º;
 
 **LA DIRECTORA DE CAPITAL HUMANO**
 **R E S U E L V E:**
 
-**Artículo 1º:** Hacer lugar al pedido y disponer el cese del pago de la asignación familiar por hijo/a en relación a {{familiar}}, DNI {{dni_familiar}}, a partir de {{mes_anio_cese}}, al/a la agente {{agente}}, afiliado/a N.º {{legajo}}, conforme a lo citado en los considerandos que anteceden.
+**Artículo 1º:** Hacer lugar al pedido y disponer el cese del pago de {{concepto_baja}}{{en_relacion_a}}, y a partir de {{mes_anio_cese}}, al/a la agente {{agente}}, afiliado/a N.º {{legajo}}, dependiente de {{dependencia}}, con prestación de servicios en {{reparticion}}, conforme a lo citado en los considerandos que anteceden.
 
 **Artículo 2º:** Registrar la presente Resolución en el Registro de Resoluciones de la Dirección de Capital Humano.
 
 **Artículo 3º:** Notificar al/a la agente por medio del sistema de expedientes electrónicos, con constancia de fecha en el expediente. Notificado/a, archívese.',
-  'Las referencias "a fs." tomalas de la numeración de fojas del expediente. Si el sentido indicado es NO hacer lugar, el Artículo 1º dice "No hacer lugar al pedido..." con los fundamentos del dictamen, y se omite el porcentaje o la fecha de efecto. Concordá el género (el/la agente) con los datos del agente. El motivo sale del formulario. Sin modelo del área: validar.'
+  'Las referencias "a fs." tomalas de la numeración de fojas del expediente. Si el sentido indicado es NO hacer lugar, el Artículo 1º dice "No hacer lugar al pedido..." con los fundamentos del dictamen, y se omite el porcentaje o la fecha de efecto. Concordá el género (el/la agente) con los datos del agente. {{concepto_baja}} sale de lo que eligió en el formulario: «la asignación familiar por [asignaciones]» si es la asignación por hijo/a ([asignaciones] enumera lo que el/la agente percibe por ese hijo/a, según Civitas o el dictamen: la baja de la asignación por hijo/a corta todas las de ese hijo/a (la escolaridad es accesoria: Ordenanza N.º 546/75, art. 14). Por ejemplo, «hijo/a y escolaridad» o «hijo/a, hijo/a con discapacidad y escolaridad»; si no surge, «hijo/a [REVISAR: demás asignaciones por ese hijo/a]». La familia numerosa (desde el tercer hijo/a, art. 10) se analiza en cada caso según los hijos/as que quedan a cargo: si el/la agente la percibe, marcá [REVISAR: familia numerosa] para que el área lo analice.); «la asignación familiar por escolaridad» si es solo la escolaridad (la asignación por hijo/a sigue); «la asignación familiar por cónyuge»; «el adicional por título [nivel]», o lo que diga el campo «Cuál». {{en_relacion_a}} es « en relación a [familiar], DNI [dni]» si es por un familiar; si no, queda vacío. El motivo sale del formulario.'
 ),
 (
   'ESC-FIN-EXT', 'resolucion', 'Resolución de certificado de fin de clases fuera de término',
@@ -1254,7 +1254,7 @@ Por ello y en uso de las facultades conferidas en el Anexo III del Decreto N.º 
 **Artículo 2º:** Registrar la presente Resolución en el Registro de Resoluciones de la Dirección de Capital Humano.
 
 **Artículo 3º:** Notificar al/a la agente por medio del sistema de expedientes electrónicos, con constancia de fecha en el expediente. Notificado/a, archívese.',
-  'Las referencias "a fs." tomalas de la numeración de fojas del expediente. Si el sentido indicado es NO hacer lugar, el Artículo 1º dice "No hacer lugar al pedido..." con los fundamentos del dictamen, y se omite el porcentaje o la fecha de efecto. Concordá el género (el/la agente) con los datos del agente. En {{hijos}} poné, para cada hijo/a, "[apellido y nombre], DNI [dni], nacido/a el [fecha], con asistencia a [grado o año] [nivel]", unidos con "y". {{nivel_escolaridad}} es "primaria" o "media" según el nivel (si hay de los dos, "primaria y media"). Si el dictamen indica desde qué mes se liquida, agregá "a partir de [mes y año]" al final del Artículo 1º; si no, marcá [REVISAR: desde qué mes se liquida].'
+  'Las referencias "a fs." tomalas de la numeración de fojas del expediente. Si el sentido indicado es NO hacer lugar, el Artículo 1º dice "No hacer lugar al pedido..." con los fundamentos del dictamen, y se omite el porcentaje o la fecha de efecto. Concordá el género (el/la agente) con los datos del agente. En {{hijos}} poné, para cada hijo/a, "[apellido y nombre], DNI [dni], nacido/a el [fecha], con asistencia a [grado o año] [nivel]", unidos con "y". {{nivel_escolaridad}} es el nivel: "inicial", "primaria", "media" o "superior" (si hay varios, unidos con comas y "y"). Desde qué mes se liquida el fin de clases fuera de término está pendiente de Liquidación de Haberes: si el dictamen no lo indica, marcá [REVISAR: desde qué mes se liquida].'
 ),
 (
   'ESC-INICIO-EXT', 'resolucion', 'Resolución de certificado de inicio de clases fuera de término',
@@ -1281,7 +1281,7 @@ Por ello y en uso de las facultades conferidas en el Anexo III del Decreto N.º 
 **Artículo 2º:** Registrar la presente Resolución en el Registro de Resoluciones de la Dirección de Capital Humano.
 
 **Artículo 3º:** Notificar al/a la agente por medio del sistema de expedientes electrónicos, con constancia de fecha en el expediente. Notificado/a, archívese.',
-  'Las referencias "a fs." tomalas de la numeración de fojas del expediente. Si el sentido indicado es NO hacer lugar, el Artículo 1º dice "No hacer lugar al pedido..." con los fundamentos del dictamen, y se omite el porcentaje o la fecha de efecto. Concordá el género (el/la agente) con los datos del agente. En {{hijos}} poné, para cada hijo/a, "[apellido y nombre], DNI [dni], nacido/a el [fecha], con asistencia a [grado o año] [nivel]", unidos con "y". {{nivel_escolaridad}} es "primaria" o "media" según el nivel (si hay de los dos, "primaria y media"). Si el dictamen indica desde qué mes se liquida, agregá "a partir de [mes y año]" al final del Artículo 1º; si no, marcá [REVISAR: desde qué mes se liquida].'
+  'Las referencias "a fs." tomalas de la numeración de fojas del expediente. Si el sentido indicado es NO hacer lugar, el Artículo 1º dice "No hacer lugar al pedido..." con los fundamentos del dictamen, y se omite el porcentaje o la fecha de efecto. Concordá el género (el/la agente) con los datos del agente. En {{hijos}} poné, para cada hijo/a, "[apellido y nombre], DNI [dni], nacido/a el [fecha], con asistencia a [grado o año] [nivel]", unidos con "y". {{nivel_escolaridad}} es el nivel: "inicial", "primaria", "media" o "superior" (si hay varios, unidos con comas y "y"). Al final del Artículo 1º agregá "a partir de [mes y año]": marzo del ciclo lectivo si el hijo/a ya estaba declarado/a con la asignación por hijo/a vigente, o el mes en que se declaró si fue después (según el dictamen o Civitas; si no surge, [REVISAR: desde qué mes se liquida]).'
 ),
 (
   'ASIG-FAM-NUM', 'dictamen', 'Dictamen sobre asignación por familia numerosa',
@@ -1318,7 +1318,16 @@ Por ello, y conforme a lo considerado, se aconseja HACER LUGAR al/a la agente {{
 
 Tal es mi dictamen.',
   'El dictamen no lleva número. {{fecha}} es la fecha de hoy. Las referencias "A fs." tomalas de la numeración de fojas del expediente; la planta, el vínculo y la fecha de alta salen de la consulta de Civitas (si no están en el expediente, [COMPLETAR]). Si la documentación no alcanza para hacer lugar, no lo aconsejes: señalá qué falta. Concordá el género (el/la agente) con los datos del agente. Los hijos/as salen del campo "Hijos/as" del formulario. {{hijos}}: cada uno como "[apellido y nombre], DNI [dni], nacido/a el [fecha]", separados por punto y coma y con "y" antes del último. Si son varios, pasá a plural las frases que los nombran ("las actas de nacimiento ... correspondientes a", "sus hijos/as"). {{en_relacion_a}}: ", respecto de su hijo/a {{hijos}}" (con varios, ", respecto de sus hijos/as {{hijos}}"). Los artículos de la Ordenanza N.º 546/75 y del Decreto N.º 584/75 del modelo corresponden al pago por nacimiento y por hijo/a: para esta asignación escribí [COMPLETAR: artículos aplicables de la Ordenanza N.º 546/75 y del Decreto N.º 584/75]. Sin modelo propio de dictamen.'
-),
+)
+) as p(codigo, tipo, nombre, cuerpo, instrucciones)
+join public.tipos_tramite t on t.codigo = p.codigo;
+
+-- (corte)
+
+-- Modelos, 2 de 4
+insert into public.plantillas (tipo_tramite_id, tipo_documento, nombre, cuerpo, instrucciones_ia)
+select t.id, p.tipo::public.tipo_actuacion, p.nombre, p.cuerpo, p.instrucciones
+from (values
 (
   'ASIG-FAM-NUM', 'resolucion', 'Resolución de asignación por familia numerosa',
   'RESOLUCIÓN N.º {{numero_resolucion}}
@@ -1345,16 +1354,7 @@ Por lo expuesto y en ejercicio de la competencia que le acuerda el Decreto N.º 
 
 **Artículo 3º:** Notificar al/a la agente por medio del sistema de expedientes electrónicos, con constancia de fecha en el expediente. Notificado/a, archívese.',
   'Las referencias "a fs." tomalas de la numeración de fojas del expediente. Si el sentido indicado es NO hacer lugar, el Artículo 1º dice "No hacer lugar al pedido..." con los fundamentos del dictamen, y se omite el porcentaje o la fecha de efecto. Concordá el género (el/la agente) con los datos del agente. El pago rige desde el mes de la solicitud (fecha del expediente) salvo que el dictamen diga otra cosa. Los hijos/as salen del campo "Hijos/as" del formulario. {{hijos}}: cada uno como "[apellido y nombre], DNI [dni], nacido/a el [fecha]", separados por punto y coma y con "y" antes del último. Si son varios, pasá a plural las frases que los nombran ("las actas de nacimiento ... correspondientes a", "sus hijos/as"). {{en_relacion_a}}: ", en relación a {{hijos}}". Modelo real del área.'
-)
-) as p(codigo, tipo, nombre, cuerpo, instrucciones)
-join public.tipos_tramite t on t.codigo = p.codigo;
-
--- (corte)
-
--- Modelos, 2 de 4
-insert into public.plantillas (tipo_tramite_id, tipo_documento, nombre, cuerpo, instrucciones_ia)
-select t.id, p.tipo::public.tipo_actuacion, p.nombre, p.cuerpo, p.instrucciones
-from (values
+),
 (
   'ASIG-HIJO', 'dictamen', 'Dictamen sobre asignación por hijo/a',
   'Municipalidad de San Miguel de Tucumán · Dirección de Capital Humano · Asesoría Legal
@@ -1688,7 +1688,16 @@ Por lo expuesto y en ejercicio de la competencia que le acuerda el Decreto N.º 
 
 **Artículo 3º:** Notificar al/a la agente por medio del sistema de expedientes electrónicos, con constancia de fecha en el expediente. Notificado/a, archívese.',
   'Las referencias "a fs." tomalas de la numeración de fojas del expediente. Si el sentido indicado es NO hacer lugar, el Artículo 1º dice "No hacer lugar al pedido..." con los fundamentos del dictamen, y se omite el porcentaje o la fecha de efecto. Concordá el género (el/la agente) con los datos del agente. El pago rige desde el mes de la solicitud (fecha del expediente) salvo que el dictamen diga otra cosa. Expediente RESERVADO: no transcribas datos de salud; referí a "la documentación médica obrante". {{en_relacion_a}} queda vacío.'
-),
+)
+) as p(codigo, tipo, nombre, cuerpo, instrucciones)
+join public.tipos_tramite t on t.codigo = p.codigo;
+
+-- (corte)
+
+-- Modelos, 3 de 4
+insert into public.plantillas (tipo_tramite_id, tipo_documento, nombre, cuerpo, instrucciones_ia)
+select t.id, p.tipo::public.tipo_actuacion, p.nombre, p.cuerpo, p.instrucciones
+from (values
 (
   'ASIG-PRENATAL-VARON', 'dictamen', 'Dictamen sobre asignación prenatal (cónyuge o conviviente)',
   'Municipalidad de San Miguel de Tucumán · Dirección de Capital Humano · Asesoría Legal
@@ -1726,16 +1735,7 @@ Por ello, y conforme a lo considerado, se aconseja HACER LUGAR al/a la agente {{
 
 Tal es mi dictamen.',
   'El dictamen no lleva número. {{fecha}} es la fecha de hoy. Las referencias "A fs." tomalas de la numeración de fojas del expediente; la planta, el vínculo y la fecha de alta salen de la consulta de Civitas (si no están en el expediente, [COMPLETAR]). Si la documentación no alcanza para hacer lugar, no lo aconsejes: señalá qué falta. Concordá el género (el/la agente) con los datos del agente. Expediente RESERVADO: no transcribas datos de salud; referí a "la documentación médica obrante". {{vinculo_acta}} es "matrimonio" o "unión convivencial" según el formulario. {{en_relacion_a}}: ", respecto del embarazo de su cónyuge o conviviente [apellido y nombre], DNI [dni]". Los artículos de la Ordenanza N.º 546/75 y del Decreto N.º 584/75 del modelo corresponden al pago por nacimiento y por hijo/a: para esta asignación escribí [COMPLETAR: artículos aplicables de la Ordenanza N.º 546/75 y del Decreto N.º 584/75].'
-)
-) as p(codigo, tipo, nombre, cuerpo, instrucciones)
-join public.tipos_tramite t on t.codigo = p.codigo;
-
--- (corte)
-
--- Modelos, 3 de 4
-insert into public.plantillas (tipo_tramite_id, tipo_documento, nombre, cuerpo, instrucciones_ia)
-select t.id, p.tipo::public.tipo_actuacion, p.nombre, p.cuerpo, p.instrucciones
-from (values
+),
 (
   'ASIG-PRENATAL-VARON', 'resolucion', 'Resolución de asignación prenatal (cónyuge o conviviente)',
   'RESOLUCIÓN N.º {{numero_resolucion}}
@@ -2092,7 +2092,16 @@ Por ello, y de conformidad con las facultades conferidas por el artículo 64 del
 
 **Artículo 3º:** Notificar al/a la agente por medio del sistema de expedientes electrónicos, con constancia de fecha en el expediente. Notificado/a, archívese.',
   'Las referencias "a fs." tomalas de la numeración de fojas del expediente. Si el sentido indicado es NO hacer lugar, el Artículo 1º dice "No hacer lugar al pedido..." con los fundamentos del dictamen, y se omite el porcentaje o la fecha de efecto. Concordá el género (el/la agente) con los datos del agente. Expediente RESERVADO: no transcribas diagnósticos ni datos de salud; referí a "la documentación médica obrante". Las fechas desde y hasta y la cantidad de días salen de la licencia médica (Formulario 16) que emitió el médico auditor; si no están, [COMPLETAR]. La categoría y el agrupamiento salen de la situación de revista de Civitas; si no están en el expediente, [COMPLETAR]. Si no hubo licencia preparto (parto anticipado), eliminá el considerando de la resolución de preparto. Si en el formulario pide también la hora de lactancia ("Sí"): {{y_lactancia}} es ", y permiso de lactancia de una (1) hora diaria"; {{considerando_lactancia}} es "Que la agente hizo uso de la opción legal de gozar del permiso de lactancia previsto en el Decreto N.º 337/77, art. 39 (véase su manifestación a fs. {{fs}});"; {{articulo_lactancia}} es "**Artículo 2º:** CONCEDER a la agente permiso de lactancia de una (1) hora diaria a partir de la finalización de la licencia postparto y hasta que su hijo/a {{familiar}} cumpla un año, por los considerandos que anteceden.", y los artículos siguientes pasan a ser 3º y 4º. Si no la pide ("No"), {{y_lactancia}} queda vacío y se borran las líneas de {{considerando_lactancia}} y de {{articulo_lactancia}}. Modelo real del área.'
-),
+)
+) as p(codigo, tipo, nombre, cuerpo, instrucciones)
+join public.tipos_tramite t on t.codigo = p.codigo;
+
+-- (corte)
+
+-- Modelos, 4 de 4
+insert into public.plantillas (tipo_tramite_id, tipo_documento, nombre, cuerpo, instrucciones_ia)
+select t.id, p.tipo::public.tipo_actuacion, p.nombre, p.cuerpo, p.instrucciones
+from (values
 (
   'MAT-LACTANCIA', 'resolucion', 'Resolución de permiso de lactancia',
   'RESOLUCIÓN N.º {{numero_resolucion}}
@@ -2136,31 +2145,25 @@ S/D
 
 **DICTAMEN**
 
-Vienen las presentes actuaciones a este servicio jurídico, por medio de las cuales el/la agente {{agente}}, AF {{legajo}}, dependiente de {{dependencia}}, interpone recurso de reconsideración contra la Resolución N.º {{resolucion_recurrida}}, dictada en el Expediente N.º {{expediente_origen}} ({{tramite_origen}}).
+Vienen los presentes autos, por los cuales el/la agente {{agente}}, afiliado/a N.º {{legajo}}, dependiente de {{dependencia}}, interpone Recurso de Reconsideración en fecha {{fecha_expediente}} en contra de la Resolución N.º {{resolucion_recurrida}}, dictada en el Expediente N.º {{expediente_origen}} ({{tramite_origen}}).
 
-Admisibilidad formal.-
-El recurso fue interpuesto el {{fecha_expediente}}, dentro del plazo de ocho (8) días hábiles desde la notificación de la resolución recurrida.
+I. Documentación obrante en el expediente y normativa aplicable.-
+{{documentacion}}
 
-Fundamentos del recurso.-
+La normativa aplicable en el caso traído a estudio es: Ordenanza N.º 731/82{{normativa_aplicable}} y demás normativa concordante.
+
+II. Análisis.-
+Entrando a analizar la cuestión planteada, resulta que el/la agente interpone Recurso de Reconsideración (fs. {{fs}}) en contra del art. 1º de la Resolución N.º {{resolucion_recurrida}}, mediante el cual se dispone "{{dispositivo_recurrido}}". Dicha interposición se realiza {{en_termino}}, por lo que corresponde el tratamiento de la cuestión de fondo.
+
 {{fundamentos}}
 
-Análisis.-
 {{analisis}}
 
-Por ello, y conforme a lo considerado, se aconseja {{conclusion}} el recurso de reconsideración interpuesto{{en_consecuencia}}.
+Por todo lo anteriormente expuesto y de conformidad a lo considerado, aconsejo {{conclusion}} al pedido de Reconsideración interpuesto por el/la agente {{agente}}, afiliado/a N.º {{legajo}}, dependiente de {{dependencia}}{{en_consecuencia}}.
 
 Tal es mi dictamen.',
-  'El dictamen no lleva número. {{fecha}} es la fecha de hoy. Las referencias "A fs." tomalas de la numeración de fojas del expediente; la planta, el vínculo y la fecha de alta salen de la consulta de Civitas (si no están en el expediente, [COMPLETAR]). Si la documentación no alcanza para hacer lugar, no lo aconsejes: señalá qué falta. Concordá el género (el/la agente) con los datos del agente. Lo recurrido (los datos, el dictamen y la resolución del expediente de origen) está en <expediente_recurrido>; la resolución recurrida, el expediente de origen y el trámite salen de los datos del recurso. Resumí los fundamentos del/de la agente sin agregar nada; si sumó documentación nueva, decí qué aporta. {{conclusion}} es "HACER LUGAR" o "NO HACER LUGAR"; {{hacer_lugar}}, "Hacer lugar" o "No hacer lugar". Si se hace lugar, {{en_consecuencia}} es ", y en consecuencia [lo que se otorga o se corrige, con la fecha de efecto]"; si no, queda vacío. Si no se hace lugar, agregá antes del registro un artículo que haga saber al/a la agente que puede interponer el recurso jerárquico: [COMPLETAR: plazo y ante quién]. No inventes normas: lo que no esté en el expediente va como [COMPLETAR]. Sin modelo del área: validar.'
-)
-) as p(codigo, tipo, nombre, cuerpo, instrucciones)
-join public.tipos_tramite t on t.codigo = p.codigo;
-
--- (corte)
-
--- Modelos, 4 de 4
-insert into public.plantillas (tipo_tramite_id, tipo_documento, nombre, cuerpo, instrucciones_ia)
-select t.id, p.tipo::public.tipo_actuacion, p.nombre, p.cuerpo, p.instrucciones
-from (values
+  'El dictamen no lleva número. {{fecha}} es la fecha de hoy. Las referencias "A fs." tomalas de la numeración de fojas del expediente; la planta, el vínculo y la fecha de alta salen de la consulta de Civitas (si no están en el expediente, [COMPLETAR]). Si la documentación no alcanza para hacer lugar, no lo aconsejes: señalá qué falta. Concordá el género (el/la agente) con los datos del agente. Lo recurrido (los datos, el dictamen y la resolución del expediente de origen) está en <expediente_recurrido>; la resolución recurrida, el expediente de origen y el trámite salen de los datos del recurso. {{documentacion}}: una línea por cada foja que importa, del expediente de origen y del recurso, como "A fs. [n], obra [documento]." (formulario, informes, la resolución recurrida con su fecha, el recurso con su fecha y la documentación nueva). {{normativa_aplicable}}: las normas del trámite recurrido, precedidas de coma (por ejemplo, ", el Decreto N.º 337/77, en especial el artículo 18"); si no surgen, ", [COMPLETAR: normativa del trámite recurrido]". {{dispositivo_recurrido}}: lo que dispone el art. 1º de la resolución recurrida, citado textual y abreviado con "(…)". {{en_termino}} es "en término legal"; si se presentó en las dos primeras horas del día hábil siguiente al último, "dentro del plazo extraordinario del art. 25 de la Ordenanza N.º 731/82". {{fundamentos}}: un párrafo que empieza "En su descargo, el/la recurrente sostiene que" y resume los fundamentos sin agregar nada; si sumó documentación nueva, decí qué aporta. {{analisis}}: uno o más párrafos con los informes del área y la norma aplicada. {{conclusion}} es "HACER LUGAR" o "NO HACER LUGAR"; {{hacer_lugar}}, "Hacer lugar" o "No hacer lugar". Si se hace lugar, {{en_consecuencia}} es " y [lo que se otorga o se corrige, en mayúsculas el verbo, con la fecha y la norma]" (por ejemplo, " y JUSTIFICAR la inasistencia del día [fecha] por razones de enfermedad, conforme lo establecido en el artículo 18 del Decreto N.º 337/77"); si no, queda vacío. Si no se hace lugar, agregá antes del registro un artículo que haga saber al/a la agente que puede interponer el recurso jerárquico: [COMPLETAR: plazo y ante quién]. No inventes normas: lo que no esté en el expediente va como [COMPLETAR]. La resolución no tiene modelo del área: validar.'
+),
 (
   'RECON-BONIF', 'resolucion', 'Resolución del recurso de reconsideración',
   'RESOLUCIÓN N.º {{numero_resolucion}}
@@ -2175,7 +2178,7 @@ Que a fs. {{fs}}, obra el recurso de reconsideración interpuesto por el/la agen
 Que el recurso fue interpuesto dentro del plazo de ocho (8) días hábiles desde la notificación de la resolución recurrida;
 Que a fs. {{fs}}, obra dictamen de Asesoría Legal de la Dirección de Capital Humano, aconsejando {{sentido_dictamen}};
 
-Por lo expuesto y en ejercicio de la competencia que le acuerda [COMPLETAR: norma de competencia];
+Por lo expuesto y en ejercicio de la competencia que le acuerda el Decreto N.º 143/G/79, artículo 2º, y conforme a la Ordenanza N.º 731/82 de Procedimiento Administrativo;
 
 **LA DIRECTORA DE CAPITAL HUMANO**
 **R E S U E L V E:**
@@ -2185,7 +2188,7 @@ Por lo expuesto y en ejercicio de la competencia que le acuerda [COMPLETAR: norm
 **Artículo 2º:** Registrar la presente Resolución en el Registro de Resoluciones de la Dirección de Capital Humano.
 
 **Artículo 3º:** Notificar al/a la agente por medio del sistema de expedientes electrónicos, con constancia de fecha en el expediente. Notificado/a, archívese.',
-  'Las referencias "a fs." tomalas de la numeración de fojas del expediente. Si el sentido indicado es NO hacer lugar, el Artículo 1º dice "No hacer lugar al pedido..." con los fundamentos del dictamen, y se omite el porcentaje o la fecha de efecto. Concordá el género (el/la agente) con los datos del agente. Lo recurrido (los datos, el dictamen y la resolución del expediente de origen) está en <expediente_recurrido>; la resolución recurrida, el expediente de origen y el trámite salen de los datos del recurso. Resumí los fundamentos del/de la agente sin agregar nada; si sumó documentación nueva, decí qué aporta. {{conclusion}} es "HACER LUGAR" o "NO HACER LUGAR"; {{hacer_lugar}}, "Hacer lugar" o "No hacer lugar". Si se hace lugar, {{en_consecuencia}} es ", y en consecuencia [lo que se otorga o se corrige, con la fecha de efecto]"; si no, queda vacío. Si no se hace lugar, agregá antes del registro un artículo que haga saber al/a la agente que puede interponer el recurso jerárquico: [COMPLETAR: plazo y ante quién]. No inventes normas: lo que no esté en el expediente va como [COMPLETAR]. Sin modelo del área: validar.'
+  'Las referencias "a fs." tomalas de la numeración de fojas del expediente. Si el sentido indicado es NO hacer lugar, el Artículo 1º dice "No hacer lugar al pedido..." con los fundamentos del dictamen, y se omite el porcentaje o la fecha de efecto. Concordá el género (el/la agente) con los datos del agente. Lo recurrido (los datos, el dictamen y la resolución del expediente de origen) está en <expediente_recurrido>; la resolución recurrida, el expediente de origen y el trámite salen de los datos del recurso. {{documentacion}}: una línea por cada foja que importa, del expediente de origen y del recurso, como "A fs. [n], obra [documento]." (formulario, informes, la resolución recurrida con su fecha, el recurso con su fecha y la documentación nueva). {{normativa_aplicable}}: las normas del trámite recurrido, precedidas de coma (por ejemplo, ", el Decreto N.º 337/77, en especial el artículo 18"); si no surgen, ", [COMPLETAR: normativa del trámite recurrido]". {{dispositivo_recurrido}}: lo que dispone el art. 1º de la resolución recurrida, citado textual y abreviado con "(…)". {{en_termino}} es "en término legal"; si se presentó en las dos primeras horas del día hábil siguiente al último, "dentro del plazo extraordinario del art. 25 de la Ordenanza N.º 731/82". {{fundamentos}}: un párrafo que empieza "En su descargo, el/la recurrente sostiene que" y resume los fundamentos sin agregar nada; si sumó documentación nueva, decí qué aporta. {{analisis}}: uno o más párrafos con los informes del área y la norma aplicada. {{conclusion}} es "HACER LUGAR" o "NO HACER LUGAR"; {{hacer_lugar}}, "Hacer lugar" o "No hacer lugar". Si se hace lugar, {{en_consecuencia}} es " y [lo que se otorga o se corrige, en mayúsculas el verbo, con la fecha y la norma]" (por ejemplo, " y JUSTIFICAR la inasistencia del día [fecha] por razones de enfermedad, conforme lo establecido en el artículo 18 del Decreto N.º 337/77"); si no, queda vacío. Si no se hace lugar, agregá antes del registro un artículo que haga saber al/a la agente que puede interponer el recurso jerárquico: [COMPLETAR: plazo y ante quién]. No inventes normas: lo que no esté en el expediente va como [COMPLETAR]. La resolución no tiene modelo del área: validar.'
 ),
 (
   'RECON-MEDLAB', 'dictamen', 'Dictamen sobre el recurso de reconsideración',
@@ -2203,21 +2206,24 @@ S/D
 
 **DICTAMEN**
 
-Vienen las presentes actuaciones a este servicio jurídico, por medio de las cuales el/la agente {{agente}}, AF {{legajo}}, dependiente de {{dependencia}}, interpone recurso de reconsideración contra la Resolución N.º {{resolucion_recurrida}}, dictada en el Expediente N.º {{expediente_origen}} ({{tramite_origen}}).
+Vienen los presentes autos, por los cuales el/la agente {{agente}}, afiliado/a N.º {{legajo}}, dependiente de {{dependencia}}, interpone Recurso de Reconsideración en fecha {{fecha_expediente}} en contra de la Resolución N.º {{resolucion_recurrida}}, dictada en el Expediente N.º {{expediente_origen}} ({{tramite_origen}}).
 
-Admisibilidad formal.-
-El recurso fue interpuesto el {{fecha_expediente}}, dentro del plazo de ocho (8) días hábiles desde la notificación de la resolución recurrida.
+I. Documentación obrante en el expediente y normativa aplicable.-
+{{documentacion}}
 
-Fundamentos del recurso.-
+La normativa aplicable en el caso traído a estudio es: Ordenanza N.º 731/82{{normativa_aplicable}} y demás normativa concordante.
+
+II. Análisis.-
+Entrando a analizar la cuestión planteada, resulta que el/la agente interpone Recurso de Reconsideración (fs. {{fs}}) en contra del art. 1º de la Resolución N.º {{resolucion_recurrida}}, mediante el cual se dispone "{{dispositivo_recurrido}}". Dicha interposición se realiza {{en_termino}}, por lo que corresponde el tratamiento de la cuestión de fondo.
+
 {{fundamentos}}
 
-Análisis.-
 {{analisis}}
 
-Por ello, y conforme a lo considerado, se aconseja {{conclusion}} el recurso de reconsideración interpuesto{{en_consecuencia}}.
+Por todo lo anteriormente expuesto y de conformidad a lo considerado, aconsejo {{conclusion}} al pedido de Reconsideración interpuesto por el/la agente {{agente}}, afiliado/a N.º {{legajo}}, dependiente de {{dependencia}}{{en_consecuencia}}.
 
 Tal es mi dictamen.',
-  'El dictamen no lleva número. {{fecha}} es la fecha de hoy. Las referencias "A fs." tomalas de la numeración de fojas del expediente; la planta, el vínculo y la fecha de alta salen de la consulta de Civitas (si no están en el expediente, [COMPLETAR]). Si la documentación no alcanza para hacer lugar, no lo aconsejes: señalá qué falta. Concordá el género (el/la agente) con los datos del agente. Lo recurrido (los datos, el dictamen y la resolución del expediente de origen) está en <expediente_recurrido>; la resolución recurrida, el expediente de origen y el trámite salen de los datos del recurso. Resumí los fundamentos del/de la agente sin agregar nada; si sumó documentación nueva, decí qué aporta. {{conclusion}} es "HACER LUGAR" o "NO HACER LUGAR"; {{hacer_lugar}}, "Hacer lugar" o "No hacer lugar". Si se hace lugar, {{en_consecuencia}} es ", y en consecuencia [lo que se otorga o se corrige, con la fecha de efecto]"; si no, queda vacío. Si no se hace lugar, agregá antes del registro un artículo que haga saber al/a la agente que puede interponer el recurso jerárquico: [COMPLETAR: plazo y ante quién]. No inventes normas: lo que no esté en el expediente va como [COMPLETAR]. Sin modelo del área: validar.'
+  'El dictamen no lleva número. {{fecha}} es la fecha de hoy. Las referencias "A fs." tomalas de la numeración de fojas del expediente; la planta, el vínculo y la fecha de alta salen de la consulta de Civitas (si no están en el expediente, [COMPLETAR]). Si la documentación no alcanza para hacer lugar, no lo aconsejes: señalá qué falta. Concordá el género (el/la agente) con los datos del agente. Lo recurrido (los datos, el dictamen y la resolución del expediente de origen) está en <expediente_recurrido>; la resolución recurrida, el expediente de origen y el trámite salen de los datos del recurso. {{documentacion}}: una línea por cada foja que importa, del expediente de origen y del recurso, como "A fs. [n], obra [documento]." (formulario, informes, la resolución recurrida con su fecha, el recurso con su fecha y la documentación nueva). {{normativa_aplicable}}: las normas del trámite recurrido, precedidas de coma (por ejemplo, ", el Decreto N.º 337/77, en especial el artículo 18"); si no surgen, ", [COMPLETAR: normativa del trámite recurrido]". {{dispositivo_recurrido}}: lo que dispone el art. 1º de la resolución recurrida, citado textual y abreviado con "(…)". {{en_termino}} es "en término legal"; si se presentó en las dos primeras horas del día hábil siguiente al último, "dentro del plazo extraordinario del art. 25 de la Ordenanza N.º 731/82". {{fundamentos}}: un párrafo que empieza "En su descargo, el/la recurrente sostiene que" y resume los fundamentos sin agregar nada; si sumó documentación nueva, decí qué aporta. {{analisis}}: uno o más párrafos con los informes del área y la norma aplicada. {{conclusion}} es "HACER LUGAR" o "NO HACER LUGAR"; {{hacer_lugar}}, "Hacer lugar" o "No hacer lugar". Si se hace lugar, {{en_consecuencia}} es " y [lo que se otorga o se corrige, en mayúsculas el verbo, con la fecha y la norma]" (por ejemplo, " y JUSTIFICAR la inasistencia del día [fecha] por razones de enfermedad, conforme lo establecido en el artículo 18 del Decreto N.º 337/77"); si no, queda vacío. Si no se hace lugar, agregá antes del registro un artículo que haga saber al/a la agente que puede interponer el recurso jerárquico: [COMPLETAR: plazo y ante quién]. No inventes normas: lo que no esté en el expediente va como [COMPLETAR]. La resolución no tiene modelo del área: validar.'
 ),
 (
   'RECON-MEDLAB', 'resolucion', 'Resolución del recurso de reconsideración',
@@ -2233,7 +2239,7 @@ Que a fs. {{fs}}, obra el recurso de reconsideración interpuesto por el/la agen
 Que el recurso fue interpuesto dentro del plazo de ocho (8) días hábiles desde la notificación de la resolución recurrida;
 Que a fs. {{fs}}, obra dictamen de Asesoría Legal de la Dirección de Capital Humano, aconsejando {{sentido_dictamen}};
 
-Por lo expuesto y en ejercicio de la competencia que le acuerda [COMPLETAR: norma de competencia];
+Por lo expuesto y en ejercicio de la competencia que le acuerda el Decreto N.º 337/77, art. 64, y conforme a la Ordenanza N.º 731/82 de Procedimiento Administrativo;
 
 **LA DIRECTORA DE CAPITAL HUMANO**
 **R E S U E L V E:**
@@ -2243,7 +2249,7 @@ Por lo expuesto y en ejercicio de la competencia que le acuerda [COMPLETAR: norm
 **Artículo 2º:** Registrar la presente Resolución en el Registro de Resoluciones de la Dirección de Capital Humano.
 
 **Artículo 3º:** Notificar al/a la agente por medio del sistema de expedientes electrónicos, con constancia de fecha en el expediente. Notificado/a, archívese.',
-  'Las referencias "a fs." tomalas de la numeración de fojas del expediente. Si el sentido indicado es NO hacer lugar, el Artículo 1º dice "No hacer lugar al pedido..." con los fundamentos del dictamen, y se omite el porcentaje o la fecha de efecto. Concordá el género (el/la agente) con los datos del agente. Lo recurrido (los datos, el dictamen y la resolución del expediente de origen) está en <expediente_recurrido>; la resolución recurrida, el expediente de origen y el trámite salen de los datos del recurso. Resumí los fundamentos del/de la agente sin agregar nada; si sumó documentación nueva, decí qué aporta. {{conclusion}} es "HACER LUGAR" o "NO HACER LUGAR"; {{hacer_lugar}}, "Hacer lugar" o "No hacer lugar". Si se hace lugar, {{en_consecuencia}} es ", y en consecuencia [lo que se otorga o se corrige, con la fecha de efecto]"; si no, queda vacío. Si no se hace lugar, agregá antes del registro un artículo que haga saber al/a la agente que puede interponer el recurso jerárquico: [COMPLETAR: plazo y ante quién]. No inventes normas: lo que no esté en el expediente va como [COMPLETAR]. Sin modelo del área: validar.'
+  'Las referencias "a fs." tomalas de la numeración de fojas del expediente. Si el sentido indicado es NO hacer lugar, el Artículo 1º dice "No hacer lugar al pedido..." con los fundamentos del dictamen, y se omite el porcentaje o la fecha de efecto. Concordá el género (el/la agente) con los datos del agente. Lo recurrido (los datos, el dictamen y la resolución del expediente de origen) está en <expediente_recurrido>; la resolución recurrida, el expediente de origen y el trámite salen de los datos del recurso. {{documentacion}}: una línea por cada foja que importa, del expediente de origen y del recurso, como "A fs. [n], obra [documento]." (formulario, informes, la resolución recurrida con su fecha, el recurso con su fecha y la documentación nueva). {{normativa_aplicable}}: las normas del trámite recurrido, precedidas de coma (por ejemplo, ", el Decreto N.º 337/77, en especial el artículo 18"); si no surgen, ", [COMPLETAR: normativa del trámite recurrido]". {{dispositivo_recurrido}}: lo que dispone el art. 1º de la resolución recurrida, citado textual y abreviado con "(…)". {{en_termino}} es "en término legal"; si se presentó en las dos primeras horas del día hábil siguiente al último, "dentro del plazo extraordinario del art. 25 de la Ordenanza N.º 731/82". {{fundamentos}}: un párrafo que empieza "En su descargo, el/la recurrente sostiene que" y resume los fundamentos sin agregar nada; si sumó documentación nueva, decí qué aporta. {{analisis}}: uno o más párrafos con los informes del área y la norma aplicada. {{conclusion}} es "HACER LUGAR" o "NO HACER LUGAR"; {{hacer_lugar}}, "Hacer lugar" o "No hacer lugar". Si se hace lugar, {{en_consecuencia}} es " y [lo que se otorga o se corrige, en mayúsculas el verbo, con la fecha y la norma]" (por ejemplo, " y JUSTIFICAR la inasistencia del día [fecha] por razones de enfermedad, conforme lo establecido en el artículo 18 del Decreto N.º 337/77"); si no, queda vacío. Si no se hace lugar, agregá antes del registro un artículo que haga saber al/a la agente que puede interponer el recurso jerárquico: [COMPLETAR: plazo y ante quién]. No inventes normas: lo que no esté en el expediente va como [COMPLETAR]. La resolución no tiene modelo del área: validar.'
 )
 ) as p(codigo, tipo, nombre, cuerpo, instrucciones)
 join public.tipos_tramite t on t.codigo = p.codigo;

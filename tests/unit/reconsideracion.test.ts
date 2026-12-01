@@ -6,12 +6,12 @@ import { CATALOGO_SEMILLA } from "@/lib/semilla/catalogo"
 
 describe("reconsideración", () => {
   it("lee el plazo que devuelve la base, con o sin recurso", () => {
-    const sin = leerPlazo({ notificacion: "2026-11-13", ultimo_dia: "2026-11-25", limite: "2026-11-26T12:00:00+00:00", vigente: true, recurso: null })
-    assert.deepEqual(sin, { notificacion: "2026-11-13", ultimoDia: "2026-11-25", limite: "2026-11-26T12:00:00+00:00", vigente: true, recurso: null })
+    const sin = leerPlazo({ notificacion: "2026-11-13", ultimo_dia: "2026-11-25", limite: "2026-11-26T13:00:00+00:00", vigente: true, recurso: null })
+    assert.deepEqual(sin, { notificacion: "2026-11-13", ultimoDia: "2026-11-25", limite: "2026-11-26T13:00:00+00:00", vigente: true, recurso: null })
     const con = leerPlazo({
       notificacion: "2026-11-13",
       ultimo_dia: "2026-11-25",
-      limite: "2026-11-26T12:00:00+00:00",
+      limite: "2026-11-26T13:00:00+00:00",
       vigente: false,
       recurso: { id: "r1", numero: "CH-2026-000019", estado: "en_tramite", resultado: null },
     })

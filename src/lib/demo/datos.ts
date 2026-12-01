@@ -1218,7 +1218,8 @@ export const EXPEDIENTES: Record<string, ExpedienteCompleto> = {
       plazo: {
         notificacion: FIRMA_RECHAZO.toISOString().slice(0, 10),
         ultimoDia: ULTIMO_DIA_RECONSIDERACION,
-        limite: `${diaHabil(new Date(`${ULTIMO_DIA_RECONSIDERACION}T12:00:00`), 1)}T12:00:00.000Z`,
+        // Hasta las 10 de Tucumán (13 UTC) del día hábil siguiente (migración 002200).
+        limite: `${diaHabil(new Date(`${ULTIMO_DIA_RECONSIDERACION}T12:00:00`), 1)}T13:00:00.000Z`,
         vigente: true,
         recurso: null,
       },
