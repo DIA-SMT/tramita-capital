@@ -49,9 +49,9 @@ describe("líneas de base del informe DCH 2024", () => {
     assert.equal(tramite("LIC-EXAMEN").linea_base_dias, 35)
   })
 
-  it("los 19 trámites de Bonificaciones tienen línea de base", () => {
+  it("los 20 trámites de Bonificaciones tienen línea de base (con la actualización del CUD)", () => {
     const bonificaciones = CATALOGO_SEMILLA.filter((t) => t.oficina === "Área Bonificaciones" && !t.es_recurso)
-    assert.equal(bonificaciones.length, 19)
+    assert.equal(bonificaciones.length, 20)
   })
 })
 
@@ -120,5 +120,58 @@ describe("respuestas del 30/11 y del 01/12", () => {
   it("asignaciones: suma las normas del Formulario 14", () => {
     assert.match(tramite("ASIG-HIJO").normativa, /Ordenanza N\.º 646\/86/)
     assert.match(tramite("ASIG-HIJO").normativa, /Dictamen de Fiscalía Municipal N\.º 19963/)
+  })
+})
+
+// Tercera parte (preguntas 21 a 34, 02/12/2026).
+describe("respuestas del 02/12", () => {
+  const modelo = (codigo: string, tipo: "dictamen" | "resolucion") => {
+    const p = tramite(codigo).plantillas.find((x) => x.tipo === tipo)
+    assert.ok(p, `${codigo} sin ${tipo}`)
+    return p
+  }
+
+  it("asignaciones: sin importes publicados y familia numerosa en un único concepto sobre el hijo/a menor", () => {
+    assert.doesNotMatch(tramite("ASIG-HIJO").normativa, /montos vigentes/)
+    assert.match(tramite("ASIG-HIJO").normativa, /no se publican/)
+    assert.match(modelo("ASIG-FAM-NUM", "resolucion").instrucciones, /único concepto/)
+    assert.match(tramite("ASIG-FAM-NUM").normativa, /hijo\/a menor declarado\/a/)
+  })
+
+  it("hijo/a con discapacidad: dictamen con los artículos del modelo y un trámite aparte para actualizar el CUD", () => {
+    assert.match(modelo("ASIG-HIJO-DISC", "dictamen").cuerpo, /artículos N\.º 2, 8 y 9/)
+    assert.ok(!tramite("ASIG-HIJO-DISC").formulario.some((c) => c.clave === "tipo_solicitud"))
+    const cud = tramite("ASIG-HIJO-DISC-CUD")
+    assert.deepEqual(cud.documentacion_final, ["cud"])
+    assert.equal(cud.pasos.length, 1)
+    assert.equal(cud.plantillas.length, 0)
+    assert.equal(cud.reservado, true)
+  })
+
+  it("cónyuge y prenatal: negativa de ANSES y certificado del empleador si trabaja; sin mínimo de semanas", () => {
+    const conyuge = tramite("ASIG-CONYUGE")
+    assert.equal(conyuge.requisitos.find((r) => r.clave === "negativa_anses")?.obligatorio, true)
+    assert.equal(conyuge.requisitos.find((r) => r.clave === "certificado_empleador")?.obligatorio, false)
+    assert.ok(conyuge.formulario.some((c) => c.clave === "conyuge_trabaja"))
+    assert.doesNotMatch(tramite("ASIG-PRENATAL").normativa, /semanas mínimas/)
+    assert.match(tramite("ASIG-PRENATAL").requisitos[0].nombre, /FUM/)
+  })
+
+  it("licencias: modelo de enfermedad, prórrogas, Ley 24.557 y el certificado médico fuera del legajo", () => {
+    assert.match(modelo("LIC-ENFERMEDAD", "resolucion").cuerpo, /con percepción del \{\{porcentaje_haberes\}\} de su remuneración/)
+    assert.ok(tramite("LIC-ENFERMEDAD").formulario.some((c) => c.clave === "prorroga"))
+    assert.match(tramite("LIC-ACCIDENTE").normativa, /Ley Nacional N\.º 24\.557/)
+    assert.ok(tramite("LIC-ACCIDENTE").requisitos.some((r) => r.clave === "alta_medica"))
+    for (const codigo of ["MAT-PREPARTO", "MAT-POSTPARTO", "LIC-ENFERMEDAD"])
+      assert.ok(!tramite(codigo).documentacion_final.includes("certificado_medico"), codigo)
+    assert.ok(tramite("MAT-POSTPARTO").requisitos.some((r) => r.clave === "certificado_nacido_vivo"))
+    assert.match(tramite("MAT-PREPARTO").normativa, /150 de postparto/)
+    assert.match(modelo("MAT-LACTANCIA", "resolucion").cuerpo, /al inicio o al final de la jornada laboral/)
+    assert.ok(tramite("LIC-FAMILIAR-ENFERMO").formulario.find((c) => c.clave === "parentesco")?.opciones?.includes("Otra persona conviviente"))
+  })
+
+  it("cambio de domicilio: arts. 51 a 55 de la Ordenanza N.º 731/82", () => {
+    assert.match(tramite("CAMBIO-DOMICILIO").normativa, /arts\. 51 a 55/)
+    assert.doesNotMatch(tramite("CAMBIO-DOMICILIO").normativa, /COMPLETAR/)
   })
 })

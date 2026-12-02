@@ -438,7 +438,7 @@ ${op.porHijo ? "\n{{articulo_por_hijo}}\n" : ""}${op.familiaNumerosa ? "\n{{arti
 **Artículo 3º:** ${ART_NOTIFICACION}`
 }
 
-function dictamenAsignacion(op: { asignacion: string; documentacion: string[]; analisis: string; pagoUnico?: boolean } & AltasJuntas) {
+function dictamenAsignacion(op: { asignacion: string; documentacion: string[]; analisis: string; pagoUnico?: boolean; articulos?: string; conclusion?: string } & AltasJuntas) {
   const fn = marcadoresAltas(op)
   return `${encabezadoDictamen("PAGO DE ASIGNACIÓN FAMILIAR")}
 
@@ -449,14 +449,14 @@ A fs. {{fs}}, obra la solicitud de pago de asignación familiar;
 ${op.documentacion.map((d) => `A fs. {{fs}}, obra ${d};`).join("\n")}
 Según los antecedentes laborales y la situación de revista del/de la agente consultados en el sistema Civitas, revista en planta {{planta}}, con fecha de alta el {{fecha_alta}}, dependiente de {{dependencia}}.
 
-La normativa vigente que regula el caso planteado es, a saber: la Ordenanza N.º 546/75, artículos N.º 2, 6 y 8, y el Decreto Reglamentario N.º 584/75, artículos N.º 3, 5, 7 y 15, respecto del pago de asignación familiar ${op.asignacion}.
+La normativa vigente que regula el caso planteado es, a saber: ${op.articulos ?? "la Ordenanza N.º 546/75, artículos N.º 2, 6 y 8, y el Decreto Reglamentario N.º 584/75, artículos N.º 3, 5, 7 y 15"}, respecto del pago de asignación familiar ${op.asignacion}.
 
 Análisis.-
 Entrando a analizar los presentes autos bajo la normativa vigente, resulta que ${op.analisis}
 ${op.porHijo ? "\n{{analisis_por_hijo}}\n" : ""}${op.familiaNumerosa ? "\n{{analisis_familia_numerosa}}\n" : ""}
 En consecuencia, de las presentes actuaciones surge que el/la agente acredita los requisitos establecidos por la normativa vigente a fin de poder acceder al pago de la asignación familiar ${op.asignacion}${fn}.
 
-Por ello, y conforme a lo considerado, se aconseja HACER LUGAR al/a la agente {{agente}}, afiliado/a N.º {{legajo}}, dependiente de {{dependencia}}, al ${op.pagoUnico ? "PAGO ÚNICO" : "PAGO"} DE LA ASIGNACIÓN FAMILIAR ${op.asignacion.toUpperCase()}{{en_relacion_a}}${fn}. El mismo deberá efectuarse a partir de {{mes_anio_efecto}}.
+Por ello, y conforme a lo considerado, se aconseja HACER LUGAR al/a la agente {{agente}}, afiliado/a N.º {{legajo}}, dependiente de {{dependencia}}, al ${op.pagoUnico ? "PAGO ÚNICO" : "PAGO"} DE LA ASIGNACIÓN FAMILIAR ${op.asignacion.toUpperCase()}{{en_relacion_a}}${fn}${op.conclusion ?? ""}. El mismo deberá efectuarse a partir de {{mes_anio_efecto}}.
 
 Tal es mi dictamen.`
 }
@@ -464,13 +464,15 @@ Tal es mi dictamen.`
 const INSTRUCCIONES_ALTA = `${INSTRUCCIONES_COMUNES} El pago rige desde el mes de la solicitud (fecha del expediente) salvo que el dictamen diga otra cosa.`
 
 // La familia numerosa pedida dentro de la asignación por hijo/a (campo "familia_numerosa" del formulario). Requisitos
-// según el área: tercer hijo/a o más, ninguno de los tres mayor de 21 años y los mayores de 15 con escolaridad.
+// según el área: tercer hijo/a o más, ninguno de los tres mayor de 21 años y los mayores de 15 con escolaridad. Se
+// liquida mensualmente sobre el hijo/a menor declarado/a, en un único concepto, hasta que el/la mayor de los tres cumpla
+// 21 años o alguno/a se dé de baja (respuesta del área del 02/12/2026).
 const SI_PIDE_FAMILIA_NUMEROSA = 'Si en el formulario pide también la asignación por familia numerosa ("Sí")'
 const INSTRUCCIONES_FAMILIA_NUMEROSA_DICTAMEN = `${SI_PIDE_FAMILIA_NUMEROSA}: {{y_familia_numerosa}} es " y por familia numerosa" (en el párrafo que aconseja, en mayúsculas: " Y POR FAMILIA NUMEROSA"), y {{analisis_familia_numerosa}} es un párrafo que, con la consulta del grupo familiar en Civitas, analiza que se trata del tercer hijo/a o más, que ninguno de los tres pasa los 21 años y que los mayores de 15 perciben la asignación por escolaridad (si no surge del expediente, [REVISAR: grupo familiar en Civitas]). Si no la pide, {{y_familia_numerosa}} queda vacío y se borra el párrafo de {{analisis_familia_numerosa}}.`
 const CONSIDERANDO_FAMILIA_NUMEROSA =
   "Que de la consulta del grupo familiar en el sistema Civitas surge que el/la agente tiene a su cargo tres o más hijos/as, ninguno de los tres mayor de 21 años, y que los mayores de 15 perciben la asignación por escolaridad;"
 const articuloFamiliaNumerosa = (n: string) =>
-  `**Artículo ${n}:** Hacer lugar al pedido y otorgar el pago de la asignación familiar por familia numerosa al/a la agente {{agente}}, afiliado/a N.º {{legajo}}, en relación a {{hijos}}, y a partir de {{mes_anio_efecto}}, en atención a las razones invocadas en los considerandos que anteceden.`
+  `**Artículo ${n}:** Hacer lugar al pedido y otorgar el pago mensual de la asignación familiar por familia numerosa al/a la agente {{agente}}, afiliado/a N.º {{legajo}}, en un único concepto liquidado sobre su hijo/a menor declarado/a, [apellido y nombre], DNI [dni], a partir de {{mes_anio_efecto}} y hasta que el/la mayor de los/as tres hijos/as cumpla 21 años o alguno/a sea dado/a de baja, en atención a las razones invocadas en los considerandos que anteceden.`
 const INSTRUCCIONES_FAMILIA_NUMEROSA_RESOLUCION = `${SI_PIDE_FAMILIA_NUMEROSA}: {{y_familia_numerosa}} es " y por familia numerosa"; {{considerando_familia_numerosa}} es "${CONSIDERANDO_FAMILIA_NUMEROSA}"; {{articulo_familia_numerosa}} es "${articuloFamiliaNumerosa("2º")}", y los artículos siguientes pasan a ser 3º y 4º. Si no la pide, {{y_familia_numerosa}} queda vacío y se borran las líneas de {{considerando_familia_numerosa}} y de {{articulo_familia_numerosa}}.`
 
 // Nacimiento y asignación por hijo/a en el mismo expediente (caso real del relevamiento del 16/11: el Formulario 14
@@ -532,7 +534,7 @@ Por lo expuesto y en ejercicio de la competencia que le acuerda el Decreto N.º 
 // La baja de la asignación por hijo/a corta todo lo de ese hijo/a; la familia numerosa se analiza en cada caso
 // (respuestas del área del 01/12/2026, Ordenanza N.º 546/75, arts. 10 y 14).
 const INSTRUCCIONES_BAJA_HIJO =
-  "{{asignaciones}} enumera lo que el/la agente percibe por ese hijo/a, según Civitas o el dictamen: la baja de la asignación por hijo/a corta todas las de ese hijo/a (la escolaridad es accesoria: Ordenanza N.º 546/75, art. 14). Por ejemplo, «hijo/a y escolaridad» o «hijo/a, hijo/a con discapacidad y escolaridad»; si no surge, «hijo/a [REVISAR: demás asignaciones por ese hijo/a]». La familia numerosa (desde el tercer hijo/a, art. 10) se analiza en cada caso según los hijos/as que quedan a cargo: si el/la agente la percibe, marcá [REVISAR: familia numerosa] para que el área lo analice."
+  "{{asignaciones}} enumera lo que el/la agente percibe por ese hijo/a, según Civitas o el dictamen: la baja de la asignación por hijo/a corta todas las de ese hijo/a (la escolaridad es accesoria: Ordenanza N.º 546/75, art. 14). Por ejemplo, «hijo/a y escolaridad» o «hijo/a, hijo/a con discapacidad y escolaridad»; si no surge, «hijo/a [REVISAR: demás asignaciones por ese hijo/a]». La familia numerosa se liquida mientras haya tres hijos/as a cargo (hasta que el/la mayor cumpla 21 años o alguno/a se dé de baja): si el/la agente la percibe y con esta baja le quedan menos de tres, cesa también (sumala, «... y familia numerosa»); si le quedan tres o más, o no surge, marcá [REVISAR: familia numerosa] para que el área lo analice."
 const CONTROL_BAJA_HIJO =
   "Verificar en Civitas qué percibe por ese hijo/a (asignación por hijo/a, con discapacidad, escolaridad) y si cobra familia numerosa: la baja corta todo lo de ese hijo/a, y la familia numerosa se analiza según los hijos/as que quedan a cargo"
 
@@ -571,7 +573,7 @@ Por ello y en uso de las facultades conferidas en el Anexo III del Decreto N.º 
 const NORMATIVA_TITULO =
   "Ordenanza N.º 3537/04, art. 1º (porcentajes sobre la asignación de la categoría de revista), y Decretos N.º 82/77, 23/81, 204/91, 1320/01 y 143/79 (art. 5º), según el formulario y los modelos del Área Bonificaciones. Pueden pedirlo los agentes de planta permanente y los contratados."
 const NORMATIVA_ASIGNACIONES =
-  "Ordenanza N.º 546/75 de Asignaciones Familiares y su Decreto Reglamentario N.º 584/SEH/75. Competencia: Decreto N.º 143/G/79, art. 2º (según los modelos de resolución del Área Bonificaciones). [COMPLETAR por Capital Humano: montos vigentes]."
+  "Ordenanza N.º 546/75 de Asignaciones Familiares y su Decreto Reglamentario N.º 584/SEH/75. Competencia: Decreto N.º 143/G/79, art. 2º (según los modelos de resolución del Área Bonificaciones). Los importes los determina Liquidación de Haberes y se ven en el recibo de sueldo: no se publican en el formulario."
 const NORMATIVA_ALTAS = `${NORMATIVA_ASIGNACIONES} En el pago por nacimiento y por hijo/a, el dictamen modelo cita la Ordenanza N.º 546/75, arts. 2º, 6º y 8º, y el Decreto Reglamentario N.º 584/75, arts. 3º, 5º, 7º y 15; el art. 6º de la Ordenanza exige una antigüedad y un plazo para solicitar la asignación. El Formulario 14 cita además la Ordenanza N.º 646/86, los Decretos N.º 302/90, 550/86 y 557/99, la Ley N.º 24.195 y el Dictamen de Fiscalía Municipal N.º 19963 (el área confirmó que se suman a la normativa). [COMPLETAR por Capital Humano: antigüedad mínima y plazo para solicitar].`
 const NORMATIVA_ESCOLARIDAD =
   "Competencia: Anexo III del Decreto N.º 2118/SG/04 y su ampliatorio Decreto N.º 2683/SEH/08 (según los modelos de resolución del Área Bonificaciones). Régimen: Ordenanza N.º 546/75 (la escolaridad es accesoria de la asignación por hijo/a, art. 14) y Decreto Reglamentario N.º 584/SEH/75. Plazos: el certificado de inicio de clases se presenta en término hasta el 30 de abril inclusive y el de fin de clases hasta el 31 de diciembre inclusive; fuera de término, hasta dos años después del vencimiento. Cubre los niveles inicial, primario, secundario y superior, de los 3 a los 21 años, y se puede presentar por varios hijos/as en un mismo trámite. Fuera de término, el inicio de clases se liquida desde marzo del ciclo lectivo si el hijo/a ya estaba declarado/a con la asignación por hijo/a vigente, o desde el mes en que se declaró. Estos certificados no van al legajo. [COMPLETAR por Liquidación de Haberes: desde qué mes se liquida el certificado de fin de clases fuera de término y cómo se aplica el límite de edad]."
@@ -786,10 +788,11 @@ const certificadoFueraDeTermino = (op: { codigo: string; relevamiento: string; m
 // 018 y 019 — Prenatal. La pide la agente embarazada (018) o el agente cuya cónyuge o conviviente está embarazada
 // (019, nuevo en el relevamiento del 16/11). Mismo circuito: Bonificaciones → Medicina Laboral (documentación y
 // entrevista) → Asesoría → Bonificaciones → Dirección → Bonificaciones. Al legajo: certificado, ecografía y resolución.
-// A validar con el área: semanas mínimas de gestación y período de pago; en el 019, a quién entrevista Medicina Laboral
-// (el relevamiento dice "a la agente", como en el 018). El 018 "no debe aparecer a los hombres": se ofrece según el sexo
+// Respuesta del área (02/12/2026): no hay mínimo de semanas; se presentan ecografía y certificado con FUM y FPP, y en los
+// dos el médico cita a la persona gestante para el examen físico. A validar con el área: el período de liquidación.
+// El 018 "no debe aparecer a los hombres": se ofrece según el sexo
 // que Civitas tiene cargado (perfiles.sexo, migración 002100); el 019 no, porque la cónyuge o conviviente puede ser mujer.
-const FPP = "Certificado médico con fecha probable de parto"
+const FPP = "Certificado médico con fecha de última menstruación (FUM) y fecha probable de parto (FPP)"
 const prenatal = (varon: boolean): TramiteSemilla => {
   const aportados = [FORMULARIO, FPP, "Ecografía", ...(varon ? ["Acta de matrimonio o de unión convivencial", "Negativa de ANSES de la madre"] : [])]
   const quien = varon ? "la madre, su cónyuge o conviviente {{familiar}}," : "la agente"
@@ -803,7 +806,7 @@ const prenatal = (varon: boolean): TramiteSemilla => {
       : "Pago de la asignación prenatal durante el embarazo. La pide la agente embarazada.",
     categoria: "Asignaciones familiares",
     icono: "heart-pulse",
-    normativa: `${NORMATIVA_ALTAS} [COMPLETAR por Capital Humano: semanas mínimas de gestación y período de pago].`,
+    normativa: `${NORMATIVA_ALTAS} Prenatal: no se exige un mínimo de semanas de gestación; se presentan la ecografía y el certificado médico con FUM y FPP, y Medicina Laboral cita a la persona gestante para el examen físico. [COMPLETAR por Capital Humano: período de liquidación].`,
     plazo_dias: 10,
     linea_base_dias: LINEA_BASE.bonificaciones,
     prioridad_base: "normal",
@@ -817,6 +820,7 @@ const prenatal = (varon: boolean): TramiteSemilla => {
         ? [
             req("acta_vinculo", "Acta de matrimonio o de unión convivencial"),
             req("negativa_anses", "Negativa de ANSES de la madre", "Certifica que la madre no percibe la asignación"),
+            req("certificado_empleador", "Certificado del empleador de la madre", "Solo si trabaja: acredita que no percibe asignaciones familiares", false),
           ]
         : []),
     ],
@@ -849,7 +853,7 @@ const prenatal = (varon: boolean): TramiteSemilla => {
         plazo_horas: 72,
         controles: [
           "Controlar la documentación médica y su veracidad",
-          varon ? "Entrevistar a la persona embarazada, si corresponde" : "Entrevistar a la agente",
+          "Citar a la persona gestante para el examen físico",
           "Constatar el embarazo y la fecha probable de parto",
         ],
         revisa: [FPP, "Ecografía"],
@@ -1166,9 +1170,9 @@ export const TRAMITES_BONIFICACIONES: TramiteSemilla[] = [
 
   // 012 — El área quiere que la familia numerosa se ofrezca dentro de la asignación por hijo/a (013) al declarar el
   // tercer hijo/a, y eliminó "Hijo/a y familia numerosa" (015) por eso: ya se puede pedir ahí (`altas_adicionales`).
-  // Este trámite queda para quien ya tiene declarados sus hijos/as y no la pidió. A validar con el área: si sigue
-  // aparte, el informe repite los requisitos del de hijo/a, y falta el monto. El modelo real de resolución acredita
-  // con la consulta del grupo familiar en Civitas.
+  // Este trámite queda para quien ya tiene declarados sus hijos/as y no la pidió. El importe no se publica (lo fija
+  // Liquidación) y se liquida en un único concepto sobre el hijo/a menor (respuesta del 02/12/2026). El modelo real de
+  // resolución acredita con la consulta del grupo familiar en Civitas.
   {
     codigo: "ASIG-FAM-NUM",
     relevamiento: "012",
@@ -1177,7 +1181,7 @@ export const TRAMITES_BONIFICACIONES: TramiteSemilla[] = [
       "Pago de la asignación por familia numerosa, desde el tercer hijo/a, si tus hijos/as ya están declarados. Si estás declarando al tercero, pedila en la asignación por hijo/a.",
     categoria: "Asignaciones familiares",
     icono: "users-round",
-    normativa: `${NORMATIVA_ALTAS} Familia numerosa (según el área): corresponde al declarar el tercer hijo/a, siempre que ninguno de los tres sea mayor de 21 años y que los mayores de 15 perciban la asignación por escolaridad. Se pide por cada hijo/a; al declarar el tercero, se pide en el mismo trámite de la asignación por hijo/a.`,
+    normativa: `${NORMATIVA_ALTAS} Familia numerosa (según el área): corresponde al declarar el tercer hijo/a, siempre que ninguno de los tres sea mayor de 21 años y que los mayores de 15 perciban la asignación por escolaridad. Al declarar el tercero, se pide en el mismo trámite de la asignación por hijo/a. Se liquida mensualmente sobre el hijo/a menor declarado/a, en un único concepto, hasta que el/la mayor de los tres cumpla 21 años o alguno/a se dé de baja.`,
     plazo_dias: 10,
     linea_base_dias: LINEA_BASE.bonificaciones,
     prioridad_base: "normal",
@@ -1232,7 +1236,7 @@ export const TRAMITES_BONIFICACIONES: TramiteSemilla[] = [
           asignacion: "por familia numerosa",
           acredita: ["la consulta del grupo familiar en el sistema Civitas respecto de los hijos/as del/de la agente"],
         }),
-        instrucciones: `${INSTRUCCIONES_ALTA} ${INSTRUCCIONES_HIJOS} {{en_relacion_a}}: ", en relación a {{hijos}}". Modelo real del área.`,
+        instrucciones: `${INSTRUCCIONES_ALTA} ${INSTRUCCIONES_HIJOS} {{en_relacion_a}}: ", en relación a {{hijos}}, en un único concepto liquidado sobre su hijo/a menor declarado/a, hasta que el/la mayor de los/as tres cumpla 21 años o alguno/a sea dado/a de baja". Modelo real del área.`,
       },
     ],
   },
@@ -1240,8 +1244,8 @@ export const TRAMITES_BONIFICACIONES: TramiteSemilla[] = [
   // cobrando hay que presentar los certificados de inicio y fin de clases. Si se pide por más de un hijo/a, va todo en
   // la misma resolución y el mismo expediente (campo "hijos": la novedad lleva una línea por hijo/a). La familia
   // numerosa se pide acá mismo al declarar el tercero (`altas_adicionales`), como quiere el área al eliminar el 015.
-  // El nacimiento también ofrece esta asignación en su mismo expediente. A validar con el área: si la familia numerosa
-  // se liquida una vez o por cada hijo/a desde el tercero (hoy, una línea en relación a los hijos/as del pedido).
+  // El nacimiento también ofrece esta asignación en su mismo expediente. La familia numerosa se liquida una vez, en un
+  // único concepto sobre el hijo/a menor (respuesta del 02/12/2026): la novedad lleva una sola línea.
   {
     codigo: "ASIG-HIJO",
     relevamiento: "013",
@@ -1317,16 +1321,16 @@ export const TRAMITES_BONIFICACIONES: TramiteSemilla[] = [
       },
     ],
   },
-  // 014 — Reservado (datos de salud) y con prioridad alta. Medicina Laboral controla la documentación en el alta; en la
-  // renovación del CUD no interviene (bifurcación pendiente de modelar: ver instrucciones del paso). El acta de
-  // nacimiento se adjunta solo la primera vez. Se paga sin límite de edad mientras el CUD esté vigente; si vence, se
-  // corta. Al legajo va solo la resolución firmada. A validar con el área: no hay modelo propio de dictamen ni de
-  // resolución; la condición de Civitas del alta bloquearía la renovación.
+  // 014 — Reservado (datos de salud) y con prioridad alta. Medicina Laboral controla la documentación y el CUD (lo
+  // otorga la Junta Evaluadora). Se paga sin limite de edad mientras el CUD esté vigente; si vence, se corta. Al legajo
+  // va solo la resolución firmada. Respuesta del área (02/12/2026): quien ya cobra la actualiza con un trámite aparte
+  // (ASIG-HIJO-DISC-CUD, porque Civitas no deja duplicar el beneficio); el dictamen sigue el modelo de Asesoría Legal.
+  // A validar con el área: el modelo de resolución (no lo mandaron).
   {
     codigo: "ASIG-HIJO-DISC",
     relevamiento: "014",
     nombre: "Asignación familiar por hijo/a con discapacidad",
-    descripcion: "Alta o renovación de la asignación familiar por hijo/a con discapacidad.",
+    descripcion: "Alta de la asignación familiar por hijo/a con discapacidad. Si ya la cobrás y te renovaron el CUD, iniciá «Actualización del Certificado Único de Discapacidad».",
     categoria: "Asignaciones familiares",
     icono: "heart-handshake",
     normativa: `${NORMATIVA_ALTAS} Según el área: se paga sin límite de edad, aun después de los 21 años, mientras el Certificado Único de Discapacidad esté vigente; si vence, se corta la asignación. Se pide por cada hijo/a. Ley 26.378 (Convención sobre los Derechos de las Personas con Discapacidad).`,
@@ -1337,14 +1341,13 @@ export const TRAMITES_BONIFICACIONES: TramiteSemilla[] = [
     pasos_actuales: 9,
     oficina: "Área Bonificaciones",
     requisitos: [
-      req("cud", "Certificado Único de Discapacidad (CUD)", "Vigente"),
-      req("acta_nacimiento", "Acta de nacimiento del hijo/a", "Solo la primera vez (en el alta)", false),
+      req("cud", "Certificado Único de Discapacidad (CUD)", "Vigente, con la consulta de autenticidad"),
+      req("acta_nacimiento", "Acta de nacimiento del hijo/a"),
       req("negativa_anses", "Negativa de ANSES de la madre o del padre"),
     ],
     formulario: [
-      campo("tipo_solicitud", "Tipo de solicitud", "seleccion", { opciones: ["Alta", "Renovación del CUD"] }),
       ...CAMPOS_HIJO,
-      campo("vencimiento_cud", "Vencimiento del CUD", "fecha", { ayuda: "Sirve para avisarte antes de que venza" }),
+      campo("vencimiento_cud", "Vencimiento del CUD", "fecha", { ayuda: "La fecha de actualización que figura en el certificado" }),
       ...CAMPOS_PROGENITOR,
       campo("observaciones", "Observaciones", "texto_largo", { obligatorio: false, ayuda: "No incluyas diagnósticos: el CUD ya los contiene" }),
     ],
@@ -1358,14 +1361,13 @@ export const TRAMITES_BONIFICACIONES: TramiteSemilla[] = [
         controles: ["Controlar el Certificado Único de Discapacidad y su vigencia", "Controlar la veracidad de la documentación adjunta"],
         revisa: [FORMULARIO, "Certificado Único de Discapacidad (CUD)"],
         genera: [],
-        instrucciones: "En la renovación del CUD Medicina Laboral no interviene: pasar directo al Área Bonificaciones.",
       },
       control(
         "Control de documentación y grupo familiar",
         [
-          "Controlar la documentación adjunta (el acta de nacimiento, solo en el alta)",
+          "Controlar la documentación adjunta",
           "Verificar en Civitas la fecha de vencimiento del CUD, en caso de corresponder",
-          "Solo en el alta: verificar en Civitas que el hijo/a no genere ya asignación (código A o N en el ítem Asignación) y que no se haya hecho lugar antes a la misma solicitud",
+          "Verificar en Civitas que el hijo/a no genere ya asignación (código A o N en el ítem Asignación) y que no se haya hecho lugar antes a la misma solicitud: si ya la cobra, corresponde la actualización del CUD",
           "Actualizar el grupo familiar en Civitas",
         ],
         [FORMULARIO, "Acta de nacimiento del hijo/a", "Certificado Único de Discapacidad (CUD)", "Negativa de ANSES de la madre o del padre"],
@@ -1382,13 +1384,16 @@ export const TRAMITES_BONIFICACIONES: TramiteSemilla[] = [
         cuerpo: dictamenAsignacion({
           asignacion: "por hijo/a con discapacidad",
           documentacion: [
-            "copia del acta de nacimiento expedida y certificada por el Registro de Estado Civil y Capacidad de las Personas, correspondiente a {{familiar}}, DNI {{dni_familiar}}",
-            "Certificado Único de Discapacidad correspondiente a {{familiar}}, con vencimiento el {{vencimiento_cud}}, controlado por el Departamento de Medicina Laboral",
-            "impresión de consulta de certificación negativa, correspondiente a {{progenitor}}, C.U.I.L. N.º {{cuil_progenitor}}",
+            "Acta de Nacimiento certificada por el Registro del Estado Civil y Capacidad de las Personas, correspondiente a {{familiar}}, D.N.I. {{dni_familiar}}, nacido/a el {{fecha_nacimiento}}",
+            "impresión de consulta negativa de A.N.S.E.S. correspondiente a {{progenitor}}, C.U.I.L. N.º {{cuil_progenitor}}",
+            "copia de Certificado Único de Discapacidad, expedido por la Agencia Nacional de Discapacidad, correspondiente a {{familiar}}, D.N.I. {{dni_familiar}}, con fecha de actualización {{vencimiento_cud}}, e impresión de consulta de autenticidad",
+            "informe de competencia del Departamento de Medicina Laboral",
           ],
-          analisis: `respecto de la asignación por hijo/a con discapacidad, el/la agente acredita el vínculo familiar con {{familiar}} a través del acta de nacimiento (fs. {{fs}}) y la discapacidad mediante el Certificado Único de Discapacidad vigente (fs. {{fs}}), controlado por el Departamento de Medicina Laboral. La asignación se paga sin límite de edad mientras el certificado esté vigente. ${ANALISIS_NEGATIVA}`,
+          analisis: `el/la agente acredita el vínculo invocado con su hijo/a (fs. {{fs}}), así como su discapacidad (fs. {{fs}}), cuyo certificado se encuentra en vigencia (con actualización en {{vencimiento_cud}}). ${ANALISIS_NEGATIVA}`,
+          articulos: "la Ordenanza N.º 546/75, artículos N.º 2, 8 y 9, y el Decreto Reglamentario N.º 584/75, artículos N.º 7, 8 y 15",
+          conclusion: ", con fecha de actualización del certificado único de discapacidad en {{vencimiento_cud}}",
         }),
-        instrucciones: `${INSTRUCCIONES_DICTAMEN} Expediente RESERVADO: no transcribas diagnósticos; referí a "la documentación médica obrante". Usá "hijo/a con discapacidad", nunca "discapacitado". Si es renovación del CUD, decilo en la apertura: el acta de nacimiento ya obra en el alta y Medicina Laboral no interviene. ${ARTICULOS_A_CONFIRMAR} Sin modelo propio: sigue el de nacimiento y por hijo/a.`,
+        instrucciones: `${INSTRUCCIONES_DICTAMEN} Expediente RESERVADO: no transcribas diagnósticos; referí a "la documentación médica obrante". Usá "hijo/a con discapacidad", nunca "discapacitado". {{en_relacion_a}}: ", con respecto a su hijo/a [apellido y nombre], D.N.I. [dni], nacido/a el [fecha]". {{vencimiento_cud}} va como mes y año (por ejemplo, "12/2030"). Modelo de Asesoría Legal (02/12/2026).`,
       },
       {
         tipo: "resolucion",
@@ -1401,9 +1406,55 @@ export const TRAMITES_BONIFICACIONES: TramiteSemilla[] = [
             NEGATIVA_ANSES,
           ],
         }),
-        instrucciones: `${INSTRUCCIONES_ALTA} Expediente RESERVADO: no transcribas diagnósticos; referí a "la documentación médica obrante". Usá "hijo/a con discapacidad", nunca "discapacitado". {{en_relacion_a}}: ", en relación a [hijo/a], DNI [dni]". Si es renovación, decilo en el VISTO. Sin modelo propio: sigue el de nacimiento y por hijo/a; validar con el área.`,
+        instrucciones: `${INSTRUCCIONES_ALTA} Expediente RESERVADO: no transcribas diagnósticos; referí a "la documentación médica obrante". Usá "hijo/a con discapacidad", nunca "discapacitado". {{en_relacion_a}}: ", en relación a [hijo/a], DNI [dni]". Sin modelo propio de resolución: sigue el de nacimiento y por hijo/a; validar con el área.`,
       },
     ],
+  },
+  // 014 (actualización) — Respuesta del área (02/12/2026): para quien ya cobra la asignación por hijo/a con
+  // discapacidad hace falta un trámite digital aparte, porque Civitas no deja duplicar el beneficio. Se presenta solo
+  // el CUD nuevo, que va al legajo. Un paso en Bonificaciones, sin dictamen ni resolución: cierra sin resolución
+  // (migración 001600). A validar con el área: si interviene Medicina Laboral y si hace falta una resolución.
+  {
+    codigo: "ASIG-HIJO-DISC-CUD",
+    relevamiento: "014",
+    nombre: "Actualización del Certificado Único de Discapacidad",
+    descripcion:
+      "Si ya cobrás la asignación por hijo/a con discapacidad y te renovaron el CUD, presentá el certificado nuevo para que siga el pago.",
+    categoria: "Asignaciones familiares",
+    icono: "heart-handshake",
+    normativa: `${NORMATIVA_ASIGNACIONES} Hijo/a con discapacidad: Ordenanza N.º 546/75, art. 9º. El Certificado Único de Discapacidad lo otorga la Junta Evaluadora; la asignación se paga sin límite de edad mientras esté vigente. Se presenta solo el certificado nuevo y va al legajo.`,
+    plazo_dias: 5,
+    linea_base_dias: LINEA_BASE.bonificaciones,
+    prioridad_base: "alta",
+    reservado: true,
+    pasos_actuales: null,
+    oficina: "Área Bonificaciones",
+    requisitos: [req("cud", "Certificado Único de Discapacidad (CUD) nuevo", "Vigente, con la consulta de autenticidad")],
+    formulario: [
+      campo("familiar", "Apellido y nombre del hijo/a", "texto"),
+      campo("dni_familiar", "DNI del hijo/a", "texto"),
+      campo("vencimiento_cud", "Nueva fecha de actualización del CUD", "fecha", { ayuda: "La que figura en el certificado nuevo" }),
+      campo("observaciones", "Observaciones", "texto_largo", { obligatorio: false, ayuda: "No incluyas diagnósticos: el CUD ya los contiene" }),
+    ],
+    documentacion_final: ["cud"],
+    pasos: [
+      {
+        nombre: "Control del CUD y registro en Civitas",
+        area: "BONIF",
+        accion: "notificacion",
+        plazo_horas: 48,
+        controles: [
+          "Controlar el Certificado Único de Discapacidad nuevo: vigencia, autenticidad y que corresponda al hijo/a",
+          "Verificar en Civitas que el/la agente ya cobre la asignación por hijo/a con discapacidad por ese hijo/a",
+          "Registrar en Civitas la nueva fecha de actualización del CUD",
+          CIVITAS_ACTIVO,
+        ],
+        revisa: [FORMULARIO, "Certificado Único de Discapacidad (CUD) nuevo"],
+        genera: [],
+        destino_final: CIERRE,
+      },
+    ],
+    plantillas: [],
   },
   // 016 — Pago único, dentro del año de la celebración. Al legajo: acta de matrimonio y resolución firmada.
   {
@@ -1459,8 +1510,8 @@ export const TRAMITES_BONIFICACIONES: TramiteSemilla[] = [
     ],
   },
   // 017 — Pago único. Si se presenta CUD, el área lo junta con la asignación por hijo/a con discapacidad (014): acá se le
-  // indica al/a la agente que la inicie. A validar con el área: la condición de Civitas es contradictoria entre el
-  // circuito actual ("el hijo/a debe estar declarado") y el final ("el/la cónyuge debe estar registrado/a").
+  // indica al/a la agente que la inicie. Respuesta del área (02/12/2026): el hijo/a puede estar declarado/a o declararse
+  // en este trámite, y no hace falta que el/la cónyuge esté declarado/a.
   // Como en el caso real del relevamiento (Formulario 14 con "D F"), en el mismo expediente y la misma resolución se
   // pide también la asignación mensual por hijo/a (campo "asignacion_hijo") y, si con este hijo/a llega a tres, la
   // familia numerosa (`altas_adicionales`).
@@ -1519,7 +1570,7 @@ export const TRAMITES_BONIFICACIONES: TramiteSemilla[] = [
           "Controlar la negativa de ANSES del otro progenitor",
           CIVITAS_ALTA,
           `Si pide también la asignación por hijo/a: ${civitasNoPercibe("cada hijo/a").replace(/^Verificar/, "verificar")}`,
-          "Actualizar el grupo familiar en Civitas",
+          "Actualizar el grupo familiar en Civitas (si el hijo/a no estaba declarado/a, se declara en este trámite; no hace falta que el/la cónyuge esté declarado/a)",
           "Si pide familia numerosa, consultar en Civitas el grupo familiar: que sea el tercer hijo/a o más, que ninguno de los tres pase los 21 años y que los mayores de 15 perciban escolaridad",
           "Si con este nacimiento el/la agente llega a tres hijos/as y no pidió la familia numerosa, indicarle que puede pedirla",
           "Si se acompaña CUD, indicar al/a la agente que inicie también la asignación por hijo/a con discapacidad",
@@ -1566,8 +1617,9 @@ export const TRAMITES_BONIFICACIONES: TramiteSemilla[] = [
   },
   prenatal(false),
   prenatal(true),
-  // 020 — Al legajo: acta de matrimonio y resolución firmada. A validar con el área: si se pide negativa de ANSES o
-  // constancia laboral del/de la cónyuge. El Formulario 14 pide indicar si el/la cónyuge tiene discapacidad.
+  // 020 — Al legajo: acta de matrimonio y resolución firmada. Respuesta del área (02/12/2026): siempre la negativa de
+  // ANSES del/de la cónyuge y, si trabaja, el certificado de su empleador de que no percibe asignaciones familiares. El
+  // Formulario 14 pide indicar si el/la cónyuge tiene discapacidad.
   {
     codigo: "ASIG-CONYUGE",
     relevamiento: "020",
@@ -1584,18 +1636,29 @@ export const TRAMITES_BONIFICACIONES: TramiteSemilla[] = [
     oficina: "Área Bonificaciones",
     requisitos: [
       req("acta_matrimonio", "Acta de matrimonio"),
+      req("negativa_anses", "Certificación negativa de ANSES de tu cónyuge"),
+      req("certificado_empleador", "Certificado del empleador de tu cónyuge", "Solo si trabaja: acredita que no percibe asignaciones familiares", false),
       req("certificado_discapacidad", "Certificado Único de Discapacidad (CUD) del/de la cónyuge", "Solo si tu cónyuge tiene discapacidad", false),
     ],
     formulario: [
       ...CAMPOS_CONYUGE,
       campo("fecha_matrimonio", "Fecha de matrimonio", "fecha"),
+      campo("conyuge_trabaja", "¿Tu cónyuge trabaja?", "seleccion", { opciones: ["No", "Sí"], ayuda: "Si trabaja, sumá el certificado de su empleador" }),
       campo("conyuge_discapacidad", "¿Tu cónyuge tiene discapacidad?", "seleccion", { opciones: ["No", "Sí"] }),
       OBSERVACIONES,
     ],
     documentacion_final: ["acta_matrimonio"],
     pasos: circuitoEstandar({
-      control: control("Control de documentación", ["Controlar la documentación adjunta", civitasNoPercibe("el/la cónyuge")], [FORMULARIO, "Acta de matrimonio"]),
-      aportados: [FORMULARIO, "Acta de matrimonio"],
+      control: control(
+        "Control de documentación",
+        [
+          "Controlar la documentación adjunta",
+          civitasNoPercibe("el/la cónyuge"),
+          "Controlar la negativa de ANSES del/de la cónyuge y, si trabaja, el certificado de su empleador",
+        ],
+        [FORMULARIO, "Acta de matrimonio", "Certificación negativa de ANSES de tu cónyuge"],
+      ),
+      aportados: [FORMULARIO, "Acta de matrimonio", "Certificación negativa de ANSES de tu cónyuge"],
       focoDictamen: "Dictaminar sobre la procedencia de la asignación",
     }),
     plantillas: [
@@ -1604,10 +1667,14 @@ export const TRAMITES_BONIFICACIONES: TramiteSemilla[] = [
         nombre: "Dictamen sobre asignación por cónyuge",
         cuerpo: dictamenAsignacion({
           asignacion: "por cónyuge",
-          documentacion: ["copia del acta de matrimonio expedida y certificada por el Registro de Estado Civil y Capacidad de las Personas, con {{familiar}}, DNI {{dni_familiar}}"],
-          analisis: "respecto de la asignación por cónyuge, el/la agente acredita el vínculo con {{familiar}} a través del acta de matrimonio (fs. {{fs}}).",
+          documentacion: [
+            "copia del acta de matrimonio expedida y certificada por el Registro de Estado Civil y Capacidad de las Personas, con {{familiar}}, DNI {{dni_familiar}}",
+            "impresión de consulta de certificación negativa de A.N.S.E.S. correspondiente a {{familiar}}",
+          ],
+          analisis:
+            "respecto de la asignación por cónyuge, el/la agente acredita el vínculo con {{familiar}} a través del acta de matrimonio (fs. {{fs}}). De la certificación negativa de A.N.S.E.S. (fs. {{fs}}) surge que no registra liquidación de asignaciones familiares.",
         }),
-        instrucciones: `${INSTRUCCIONES_DICTAMEN} {{en_relacion_a}}: ", respecto de su cónyuge [apellido y nombre], DNI [dni]". Si el/la cónyuge tiene discapacidad, mencioná el CUD sin transcribir diagnóstico. ${ARTICULOS_A_CONFIRMAR}`,
+        instrucciones: `${INSTRUCCIONES_DICTAMEN} {{en_relacion_a}}: ", respecto de su cónyuge [apellido y nombre], DNI [dni]". Si el/la cónyuge tiene discapacidad, mencioná el CUD sin transcribir diagnóstico. Si el/la cónyuge trabaja ("Sí" en el formulario), sumá el certificado de su empleador de que no percibe asignaciones familiares; si trabaja y no está, no aconsejes hacer lugar: [REVISAR: certificado del empleador]. ${ARTICULOS_A_CONFIRMAR}`,
       },
       {
         tipo: "resolucion",
@@ -1629,21 +1696,27 @@ export const TRAMITES_BONIFICACIONES: TramiteSemilla[] = [
 // y proyecto de resolución; firma la Dirección; Medicina carga en Civitas.
 // Familiar enfermo y familiar con discapacidad pasan además por la Asesoría.
 // La situación de revista ya no se agrega: se consulta en Civitas.
-// A validar con el área en todas: quién firma (los modelos los sella la
-// Coordinación de Salud Ocupacional, y en maternidad también la Directora),
-// qué va al legajo y qué a la ficha médica, las prórrogas (cada una sería un
-// expediente nuevo) y los descuentos (50 % o sin goce: la novedad de haberes
-// hoy exige una resolución que haga lugar). El pedido por teléfono o por
-// persona autorizada (Formulario 15) no está soportado.
+// Respuestas del área (02/12/2026): el médico firma primero la aprobación
+// y la resolución, y después la Dirección (acá el médico firma la licencia
+// médica y visa el proyecto en su paso, y la Dirección firma la resolución);
+// el certificado médico queda en el archivo médico y no va al legajo; la
+// licencia se registra en Civitas en «Ficha Legajo»; cada prórroga es un
+// expediente nuevo del mismo tipo, de hasta 30 días corridos; el 50 % de los
+// haberes y las licencias agotadas se informan a Liquidación de Haberes para
+// los descuentos. El área admite el pedido por teléfono o por una persona
+// autorizada: el sistema todavía no deja iniciar un trámite a nombre de otro.
 // La licencia por examen sigue provisoria: no vino en el relevamiento.
 // ---------------------------------------------------------------------
 const pasoSimple = (nombre: string, area: string, accion: Enum<"accion_paso">, plazo_horas: number): PasoSemilla => ({ nombre, area, accion, plazo_horas })
 
 const FORM16 = "Licencia médica (Formulario 16)"
 const CERTIFICADO = "Certificado médico"
-const PREOCUPACIONAL = "Verificar en Civitas que el/la agente tenga realizado el examen preocupacional"
+const PREOCUPACIONAL =
+  "Verificar en Civitas que el/la agente tenga realizado el examen preocupacional: sin él no se emite la nota médica (Decreto N.º 374/79, art. 1º, inc. b)"
 
 const ENCABEZADO_MEDLAB = encabezadoResolucion("Departamento de Medicina Laboral")
+// El médico firma primero la aprobación y la resolución; después, la Dirección (respuesta del área del 02/12/2026).
+const VISADO_MEDICO = "El médico firma la aprobación (la licencia médica) y visa el proyecto de resolución antes de pasarlo a la Dirección"
 const COMPETENCIA_LICENCIAS = "Por lo expuesto y en ejercicio de la competencia que le acuerda el Decreto N.º 337/77, art. 64;"
 const RECAUDO_AGENTE = "a. Condición de agente municipal (según la situación de revista consultada en el sistema Civitas)."
 const RECAUDO_TERMINO =
@@ -1677,7 +1750,11 @@ const cierreMedicina = (extra: string[] = []): PasoSemilla => ({
   area: "MEDLAB",
   accion: "notificacion",
   plazo_horas: 24,
-  controles: ["Cargar la licencia en Civitas y en la foja de servicios", ...extra],
+  controles: [
+    "Cargar la licencia en Civitas (Ficha Legajo) y en la foja de servicios",
+    ...extra,
+    "Si corresponde el 50 % de los haberes o se agotaron las licencias, informar a Liquidación de Haberes para los descuentos",
+  ],
   revisa: [FIRMADA],
   genera: [],
   permite_subsanacion: false,
@@ -1688,7 +1765,13 @@ const cierreMedicina = (extra: string[] = []): PasoSemilla => ({
 function circuitoMedico(op: { controles: string[]; aportados: string[]; genera?: string[]; extraCierre?: string[] }): PasoSemilla[] {
   const genera = op.genera ?? [FORM16, RESOLUCION]
   return [
-    pasoMedicina("Control médico, licencia y proyecto de resolución", "resolucion", [...op.controles, CIVITAS_ACTIVO, "Preparar el proyecto de resolución"], op.aportados, genera),
+    pasoMedicina(
+      "Control médico, licencia y proyecto de resolución",
+      "resolucion",
+      [...op.controles, CIVITAS_ACTIVO, "Preparar el proyecto de resolución", VISADO_MEDICO],
+      op.aportados,
+      genera,
+    ),
     firma([RESOLUCION, ...genera.filter((g) => g !== RESOLUCION), ...op.aportados.filter((a) => a !== FORMULARIO)]),
     cierreMedicina(op.extraCierre),
   ]
@@ -1718,7 +1801,14 @@ ${COMPETENCIA_LICENCIAS}
 **Artículo 3º:** ${ART_NOTIFICACION}`
 }
 
+// Cada prórroga es un expediente nuevo del mismo tipo, de hasta 30 días corridos (respuesta del área del 02/12/2026).
+const CAMPOS_PRORROGA = [
+  campo("prorroga", "¿Es prórroga de una licencia anterior?", "seleccion", { opciones: ["No", "Sí"], obligatorio: false }),
+  campo("expediente_anterior", "Expediente de la licencia anterior", "texto", { obligatorio: false, ayuda: "Si es prórroga" }),
+]
+const CONTROL_PRORROGA = "Si es prórroga, controlar la licencia anterior: cada expediente cubre hasta 30 días corridos"
 const CAMPOS_NOTA_MEDICA = [
+  ...CAMPOS_PRORROGA,
   campo("fecha_desde", "Desde qué día", "fecha"),
   campo("domicilio_reposo", "Domicilio donde hacés reposo", "texto", { ayuda: "Para la visita domiciliaria de Medicina Laboral" }),
   campo("turno", "Tu turno de trabajo", "seleccion", { opciones: ["Mañana", "Tarde", "Noche", "Rotativo"] }),
@@ -1728,7 +1818,7 @@ const OBSERVACIONES_SALUD = campo("observaciones", "Observaciones", "texto_largo
 
 // Hora de lactancia pedida en el postparto (campo "solicita_lactancia"): va en la misma resolución, con el texto del
 // modelo real del permiso de lactancia (Decreto N.º 337/77, art. 39).
-const INSTRUCCIONES_LACTANCIA_POSTPARTO = `Si en el formulario pide también la hora de lactancia ("Sí"): {{y_lactancia}} es ", y permiso de lactancia de una (1) hora diaria"; {{considerando_lactancia}} es "Que la agente hizo uso de la opción legal de gozar del permiso de lactancia previsto en el Decreto N.º 337/77, art. 39 (véase su manifestación a fs. {{fs}});"; {{articulo_lactancia}} es "**Artículo 2º:** CONCEDER a la agente permiso de lactancia de una (1) hora diaria a partir de la finalización de la licencia postparto y hasta que su hijo/a {{familiar}} cumpla un año, por los considerandos que anteceden.", y los artículos siguientes pasan a ser 3º y 4º. Si no la pide ("No"), {{y_lactancia}} queda vacío y se borran las líneas de {{considerando_lactancia}} y de {{articulo_lactancia}}.`
+const INSTRUCCIONES_LACTANCIA_POSTPARTO = `Si en el formulario pide también la hora de lactancia ("Sí"): {{y_lactancia}} es ", y permiso de lactancia de una (1) hora diaria"; {{considerando_lactancia}} es "Que la agente hizo uso de la opción legal de gozar del permiso de lactancia previsto en el Decreto N.º 337/77, art. 39 (véase su manifestación a fs. {{fs}});"; {{articulo_lactancia}} es "**Artículo 2º:** CONCEDER a la agente permiso de lactancia de una (1) hora diaria, al inicio o al final de la jornada laboral, durante un (1) año a partir de la finalización de la licencia postparto, por los considerandos que anteceden.", y los artículos siguientes pasan a ser 3º y 4º. Si no la pide ("No"), {{y_lactancia}} queda vacío y se borran las líneas de {{considerando_lactancia}} y de {{articulo_lactancia}}.`
 
 export const TRAMITES_LICENCIAS: TramiteSemilla[] = [
   {
@@ -1797,9 +1887,8 @@ Por ello,
 
   // 027 — El circuito digital empieza en el encargado de personal de la repartición (recibe el aviso, controla que sea
   // en término y deriva a Medicina Laboral): ese actor no existe todavía en el sistema, así que queda como control de
-  // Medicina Laboral. A validar con el área: no hay modelo de resolución propio (el que adjunta el área, "Resolución
-  // nota médica", es el de familiar enfermo, y acá se usa esa estructura) y si el preocupacional puede bloquear una
-  // licencia médica.
+  // Medicina Laboral. Modelo de resolución del área (art. 18 del Decreto N.º 337/77, 02/12/2026), con la misma
+  // estructura para los demás encuadres; sin examen preocupacional no se emite la nota médica (Decreto N.º 374/79).
   {
     codigo: "LIC-ENFERMEDAD",
     relevamiento: "027",
@@ -1807,7 +1896,7 @@ Por ello,
     descripcion: "Justificación de inasistencias por enfermedad, con entrevista en Medicina Laboral.",
     categoria: "Licencias médicas",
     icono: "stethoscope",
-    normativa: `${NORMATIVA_LICENCIAS} Enfermedad: arts. 18 a 31 del Decreto N.º 337/EH/77 (art. 18: 30 días por año; art. 19: afecciones de largo tratamiento, 6 meses con goce íntegro y 6 meses al 50 %; art. 30: cada certificación por hasta 30 días, con nueva revisación). El aviso se da hasta 2 horas después del horario de ingreso y la entrevista con el certificado original es hasta las 11 h del día hábil siguiente. [COMPLETAR por Capital Humano: confirmar plazos y encuadre].`,
+    normativa: `${NORMATIVA_LICENCIAS} Enfermedad: arts. 18 a 31 del Decreto N.º 337/EH/77 (art. 18: 30 días por año; art. 19: afecciones de largo tratamiento, 6 meses con goce íntegro y 6 meses al 50 %; art. 30: cada certificación por hasta 30 días, con nueva revisación). El aviso se da hasta 2 horas después del horario de ingreso y la entrevista con el certificado original es hasta las 11 h del día hábil siguiente. Cada prórroga es un expediente nuevo, de hasta 30 días corridos. Sin examen preocupacional no se emite la nota médica (Decreto N.º 374/79, art. 1º, inc. b). [COMPLETAR por Capital Humano: confirmar plazos].`,
     plazo_dias: 2,
     linea_base_dias: LINEA_BASE.notasMedicas,
     prioridad_base: "normal",
@@ -1816,7 +1905,7 @@ Por ello,
     oficina: "Departamento de Medicina Laboral",
     requisitos: [req("certificado_medico", CERTIFICADO, "Llevá el original a la entrevista en Medicina Laboral, hasta las 11 h del día hábil siguiente")],
     formulario: [...CAMPOS_NOTA_MEDICA, OBSERVACIONES_SALUD],
-    // A validar con el área: qué va al legajo y qué queda en la ficha médica.
+    // El certificado médico queda en el archivo médico: no va al legajo (respuesta del área del 02/12/2026).
     documentacion_final: [],
     pasos: circuitoMedico({
       controles: [
@@ -1825,6 +1914,7 @@ Por ello,
         PREOCUPACIONAL,
         "Encuadrar la licencia (arts. 18, 19 o 23) y controlar los días usados en el año",
         "Emitir la licencia médica (Formulario 16) en el sistema de licencias médicas",
+        CONTROL_PRORROGA,
       ],
       aportados: [FORMULARIO, CERTIFICADO],
     }),
@@ -1832,24 +1922,38 @@ Por ello,
       {
         tipo: "resolucion",
         nombre: "Resolución de licencia por enfermedad",
-        cuerpo: resolucionNotaMedica({
-          licencia: "licencia por enfermedad",
-          norma: "el Decreto N.º EH-337/77, arts. 18 y siguientes, la Ordenanza N.º 936/87 y su Decreto Reglamentario N.º 10/88",
-          recaudos: [
-            "Derecho del/de la agente a la licencia por enfermedad, de la que usó {{dias_usados}} días en el año calendario a la fecha del pedido (véase informe del Departamento de Medicina Laboral a fs. {{fs}}).",
-            "Enfermedad constatada por el médico auditor del Departamento de Medicina Laboral (véase licencia médica a fs. {{fs}}).",
-            RECAUDO_TERMINO,
-          ],
-          otorga: "la licencia con goce de sueldo por enfermedad",
-        }),
-        instrucciones: `${INSTRUCCIONES_LICENCIA} Si el encuadre es el art. 19 y ya pasaron los primeros 6 meses, la licencia es con el 50 % de los haberes; si el goce no surge del expediente, [REVISAR: goce de haberes]. Sin modelo propio del área: sigue la estructura del de familiar enfermo; validar.`,
+        cuerpo: `${ENCABEZADO_MEDLAB}
+
+**VISTO:**
+El Expediente N.º {{numero_expediente}}, por el cual el/la agente {{agente}}, afiliado/a N.º {{legajo}}, solicita licencia por enfermedad a partir del {{fecha_desde}}; y
+
+**CONSIDERANDO:**
+Que la petición del/de la agente está regida por el Decreto N.º 337/77, arts. {{articulos_licencia}};
+Que de las constancias de las actuaciones surge que se han cumplido todos los recaudos legales exigidos para la procedencia de la licencia por enfermedad solicitada. A saber:
+a. Condición de agente municipal designado/a en {{planta}} (según la situación de revista consultada en el sistema Civitas).
+b. {{derecho_licencia}}
+c. Enfermedad del/de la agente constatada por la Dirección de Capital Humano (véase informe del Departamento de Medicina Laboral a fs. {{fs}}).
+d. Comunicación temporánea de la enfermedad por parte del/de la agente (véase la fecha y hora de inicio del expediente electrónico).
+
+${COMPETENCIA_LICENCIAS}
+
+**LA DIRECTORA DE CAPITAL HUMANO**
+**R E S U E L V E:**
+
+**Artículo 1º:** Hacer lugar a la licencia por enfermedad conforme al Decreto N.º 337/77, art. {{articulo_encuadre}}, con percepción del {{porcentaje_haberes}} de su remuneración desde el {{fecha_desde}} hasta el {{fecha_hasta}}, a ${AGENTE_RESUELVE}, según los considerandos.
+
+**Artículo 2º:** ${ART_REGISTRO}
+
+**Artículo 3º:** ${ART_NOTIFICACION}`,
+        instrucciones: `${INSTRUCCIONES_LICENCIA} Modelo del área para el art. 18 (afecciones o lesiones comunes): {{articulos_licencia}} es "18, 61 y 66"; {{articulo_encuadre}}, "18"; {{porcentaje_haberes}}, "100 %"; y {{derecho_licencia}}, "Derecho del/de la agente de treinta (30) días del año calendario para gozar de licencia por afecciones o lesiones comunes y/u operaciones quirúrgicas menores con percepción íntegra de haberes, de los cuales usó [días usados] días a la fecha de esta Resolución, con lo cual le restan [días restantes] días (véase informe del Departamento de Medicina Laboral a fs. [fs])." {{planta}} es "Planta Permanente", "Planta Interina" o lo que diga la situación de revista. Con otro encuadre (por ejemplo, el art. 19 de largo tratamiento, con el 50 % pasados los primeros 6 meses), mantené la estructura y adecuá los artículos, el derecho, el período y el porcentaje; si el goce no surge del expediente, [REVISAR: goce de haberes]. Cada expediente cubre hasta 30 días corridos: si es prórroga, citá la licencia anterior en el VISTO.`
       },
     ],
   },
   // 023 — Prioridad alta. El certificado médico se presenta en Medicina Laboral (en persona o por alguien autorizado) y
-  // queda en la ficha médica. Puede terminar en rechazo. A validar con el área: la denuncia a la ART aparece en el
-  // circuito actual y no en el digital; el relevamiento ya no menciona el Formulario 16; el art. 28 cita la Ley 9.688
-  // (hoy rige la Ley 24.557). El modelo que adjunta el área ("Resolución nota médica") es el de familiar enfermo.
+  // queda en la ficha médica. Puede terminar en rechazo. Respuesta del área (02/12/2026): la denuncia ante la ART va solo
+  // en el expediente inicial (los primeros 10 días); en los siguientes, el certificado sellado y auditado por la ART; con
+  // el alta, su documentación. Rige la Ley N.º 24.557 (no la Ley N.º 9.688). El área pidió nuestra propuesta para las
+  // presentaciones posteriores al expediente inicial: hoy cada una es un expediente nuevo que cita al inicial.
   {
     codigo: "LIC-ACCIDENTE",
     relevamiento: "023",
@@ -1857,7 +1961,7 @@ Por ello,
     descripcion: "Licencia por accidente en el trabajo, en el trayecto o por enfermedad profesional.",
     categoria: "Licencias médicas",
     icono: "hard-hat",
-    normativa: `${NORMATIVA_LICENCIAS} Accidente de trabajo o enfermedad profesional: art. 28 del Decreto N.º 337/EH/77 (salario íntegro); in itinere, art. 29 (denuncia policial dentro de las 24 horas); art. 30 (certificaciones por hasta 30 días). [COMPLETAR por Capital Humano: régimen de riesgos del trabajo vigente y reintegro de la ART].`,
+    normativa: `${NORMATIVA_LICENCIAS} Accidente de trabajo o enfermedad profesional: art. 28 del Decreto N.º 337/EH/77 (salario íntegro); in itinere, art. 29 (denuncia policial dentro de las 24 horas); art. 30 (certificaciones por hasta 30 días). Régimen de riesgos del trabajo: Ley Nacional N.º 24.557 (reemplaza a la Ley N.º 9.688). La denuncia ante la ART se presenta solo en el expediente inicial, que cubre los primeros 10 días de licencia; en los siguientes, solo el certificado médico sellado y auditado por la ART; con el alta médica, la documentación del alta.`,
     plazo_dias: 3,
     linea_base_dias: LINEA_BASE.accidente,
     prioridad_base: "alta",
@@ -1865,13 +1969,15 @@ Por ello,
     pasos_actuales: 6,
     oficina: "Departamento de Medicina Laboral",
     requisitos: [
-      req("certificado_medico", CERTIFICADO, "Llevá el original a Medicina Laboral (vos o alguien autorizado); queda en tu ficha médica"),
-      req("denuncia_art", "Denuncia del accidente ante la ART", "Si ya la hiciste", false),
+      req("certificado_medico", CERTIFICADO, "Después del primer trámite, sellado y auditado por la ART. Llevá el original a Medicina Laboral; queda en tu ficha médica"),
+      req("denuncia_art", "Denuncia del accidente ante la ART", "Solo en el primer trámite del accidente (cubre los primeros 10 días)", false),
+      req("alta_medica", "Documentación del alta médica", "Solo cuando te dieron el alta", false),
       req("constancia_policial", "Denuncia policial", "Solo si el accidente fue en el trayecto: dentro de las 24 horas", false),
     ],
     formulario: [
       campo("tipo_accidente", "Dónde ocurrió", "seleccion", { opciones: ["En el lugar de trabajo", "En el trayecto (in itinere)", "En ocasión del trabajo", "Enfermedad profesional"] }),
       campo("fecha_accidente", "Fecha del accidente", "fecha"),
+      campo("expediente_inicial", "Expediente inicial del accidente", "texto", { obligatorio: false, ayuda: "Si ya hiciste el primer trámite por este accidente" }),
       campo("circunstancias", "Cómo ocurrió", "texto_largo", { ayuda: "Lo que pasó, sin datos médicos" }),
       ...CAMPOS_NOTA_MEDICA,
       OBSERVACIONES_SALUD,
@@ -1880,7 +1986,7 @@ Por ello,
     pasos: circuitoMedico({
       controles: [
         "Recibir el certificado original para la ficha médica",
-        "Controlar la denuncia a la ART y, si fue en el trayecto, la denuncia policial",
+        "Controlar la denuncia a la ART (solo en el expediente inicial) o, en los siguientes, que el certificado esté sellado y auditado por la ART; si fue en el trayecto, la denuncia policial",
         "Encuadrar la licencia (arts. 28 y 29) y emitir la licencia médica (Formulario 16)",
       ],
       aportados: [FORMULARIO, CERTIFICADO],
@@ -1891,21 +1997,21 @@ Por ello,
         nombre: "Resolución de licencia por accidente de trabajo",
         cuerpo: resolucionNotaMedica({
           licencia: "licencia por accidente de trabajo",
-          norma: "el Decreto N.º EH-337/77, arts. 28 y 29, la Ordenanza N.º 936/87 y su Decreto Reglamentario N.º 10/88",
+          norma: "el Decreto N.º EH-337/77, arts. 28 y 29, la Ley Nacional N.º 24.557 de Riesgos del Trabajo, la Ordenanza N.º 936/87 y su Decreto Reglamentario N.º 10/88",
           recaudos: [
             "Accidente de trabajo denunciado por el/la agente, ocurrido el {{fecha_accidente}} ({{tipo_accidente}}) (véase la presentación a fs. {{fs}} y la denuncia a fs. {{fs}}).",
             "Incapacidad laboral constatada por el médico auditor del Departamento de Medicina Laboral (véase licencia médica a fs. {{fs}}).",
           ],
           otorga: "la licencia con goce íntegro de sueldo por accidente de trabajo",
         }),
-        instrucciones: `${INSTRUCCIONES_LICENCIA} Si es in itinere y no consta la denuncia policial, señalalo con [REVISAR: denuncia policial dentro de las 24 h (art. 29)]. Sin modelo propio del área: validar.`,
+        instrucciones: `${INSTRUCCIONES_LICENCIA} Si es in itinere y no consta la denuncia policial, señalalo con [REVISAR: denuncia policial dentro de las 24 h (art. 29)]. Si no es el expediente inicial, citá el expediente inicial en el VISTO. Sigue la estructura de las notas médicas: validar.`,
       },
     ],
   },
   // 028 — Circuito del relevamiento del 16/11: Medicina Laboral (control e informe) → Asesoría (dictamen; puede
   // observar) → Medicina Laboral (proyecto de resolución) → Dirección (firma) → Medicina Laboral (toma conocimiento del
-  // número y la fecha, y carga). A validar con el área: la declaración jurada de parentesco (sale del modelo, no del
-  // relevamiento) y los parentescos alcanzados.
+  // número y la fecha, y carga). Respuesta del área (02/12/2026): se pide declaración jurada del vínculo y alcanza a
+  // cualquier persona conviviente; la declaración se hace en el formulario y la presentación va al legajo.
   {
     codigo: "LIC-FAMILIAR-ENFERMO",
     relevamiento: "028",
@@ -1922,16 +2028,19 @@ Por ello,
     oficina: "Departamento de Medicina Laboral",
     requisitos: [
       req("certificado_medico", "Certificado médico del familiar", "Que indique que requiere tu atención personal"),
-      req("ddjj_familiar", "Declaración jurada de parentesco y grupo familiar", "Para la justificación por familiar enfermo"),
     ],
     formulario: [
       ...CAMPOS_FAMILIAR,
-      campo("parentesco", "Parentesco", "seleccion", { opciones: ["Cónyuge o conviviente", "Hijo/a", "Padre o madre", "Otro"] }),
+      campo("parentesco", "Parentesco", "seleccion", { opciones: ["Cónyuge o conviviente", "Hijo/a", "Padre o madre", "Otra persona conviviente"] }),
+      campo("declaracion_jurada", "Declaración jurada del vínculo", "seleccion", {
+        opciones: ["Declaro bajo juramento el vínculo y que convivimos"],
+        ayuda: "Alcanza a cualquier persona que conviva con vos",
+      }),
       campo("fecha_desde", "Desde", "fecha"),
       campo("fecha_hasta", "Hasta", "fecha"),
       OBSERVACIONES_SALUD,
     ],
-    documentacion_final: ["ddjj_familiar"],
+    documentacion_final: ["presentacion"],
     pasos: [
       pasoMedicina(
         "Control médico e informe",
@@ -1943,10 +2052,10 @@ Por ello,
           "Informar los días usados en el año (hasta 10 días hábiles)",
           "Emitir la licencia médica (Formulario 16)",
         ],
-        [FORMULARIO, "Certificado médico del familiar", "Declaración jurada de parentesco y grupo familiar"],
+        [FORMULARIO, "Certificado médico del familiar"],
         [FORM16, INFORME_MEDLAB],
       ),
-      dictamen([FORMULARIO, "Certificado médico del familiar", "Declaración jurada de parentesco y grupo familiar", INFORME_MEDLAB], "Dictaminar sobre la procedencia de la licencia y el cupo de días"),
+      dictamen([FORMULARIO, "Certificado médico del familiar", INFORME_MEDLAB], "Dictaminar sobre la procedencia de la licencia y el cupo de días"),
       pasoMedicina("Proyecto de resolución", "resolucion", ["Revisar el dictamen", "Preparar el proyecto de resolución en el sentido del dictamen"], [DICTAMEN, INFORME_MEDLAB, FORM16], [RESOLUCION]),
       firma([RESOLUCION, DICTAMEN, INFORME_MEDLAB]),
       cierreMedicina(["Tomar conocimiento del número y la fecha de la resolución"]),
@@ -1960,7 +2069,7 @@ Por ello,
           norma: "el Decreto N.º EH-337/77, art. 50, la Ordenanza N.º 936/87 y su Decreto Reglamentario N.º 10/88",
           recaudos: [
             "Derecho del/de la agente a diez días hábiles por año calendario para gozar de licencia por atención de familiar enfermo con percepción íntegra de haberes, de los cuales usó {{dias_usados}} días a la fecha del pedido que se tramita por el presente expediente, por lo que le restan {{dias_restantes}} días (véase informe del Departamento de Medicina Laboral a fs. {{fs}}).",
-            "Enfermedad del familiar del/de la agente que requiere su atención personal (véase declaración jurada que acredita el parentesco y la composición del núcleo familiar a fs. {{fs}}, y el informe del Departamento de Medicina Laboral que acredita la enfermedad y la necesidad de asistencia a fs. {{fs}}).",
+            "Enfermedad del familiar del/de la agente que requiere su atención personal (véase la declaración jurada del vínculo y la convivencia en la presentación a fs. {{fs}}, y el informe del Departamento de Medicina Laboral que acredita la enfermedad y la necesidad de asistencia a fs. {{fs}}).",
             `Dictamen de ${ASESORIA} que aconseja hacer lugar a la licencia (véase fs. {{fs}}).`,
             RECAUDO_TERMINO,
           ],
@@ -2139,10 +2248,11 @@ ${COMPETENCIA_LICENCIAS}
   // campo del postparto ("solicita o no hora de lactancia"): si la pide, la resolución del postparto la concede en un
   // artículo propio (como el nacimiento con la asignación por hijo/a: una resolución, sin migración). El permiso de
   // lactancia aparte queda para quien no la pidió en el postparto. Solo para agentes mujeres ("no debe aparecer a los
-  // hombres"): se ofrecen según el sexo cargado de Civitas (`solo_sexo`, migración 002100). A validar con el área:
-  // duraciones (en el ejemplo, preparto de 30 días reducible y postparto hasta completar 180), parto anticipado o
-  // múltiple, goce según la planta, adopción o paternidad (el área la nombra entre las licencias, pero no está en el
-  // catálogo), y desde cuándo rige la hora de lactancia (acá, desde que termina la licencia postparto).
+  // hombres"): se ofrecen según el sexo cargado de Civitas (`solo_sexo`, migración 002100). Respuesta del área
+  // (02/12/2026): 30 días de preparto y 150 de postparto (180 corridos); parto antes del preparto, solo los 150; durante
+  // el preparto, los días que faltan pasan al postparto; parto múltiple, 10 días más; planta y contratados por igual. La
+  // lactancia es una hora al inicio o al final de la jornada durante un año desde que termina la licencia. No están en el
+  // catálogo: la adopción (30 días de vinculación y 150 de guarda) y la paternidad (a confirmar si la lleva Registro).
   {
     codigo: "MAT-PREPARTO",
     solo_sexo: "F",
@@ -2151,7 +2261,7 @@ ${COMPETENCIA_LICENCIAS}
     descripcion: "Licencia por maternidad antes del parto. Después del parto se pide la licencia postparto.",
     categoria: "Licencias médicas",
     icono: "heart-pulse",
-    normativa: `${NORMATIVA_LICENCIAS} Maternidad: Decreto N.º 337/77, arts. 32 a 38, y su modificatoria, Ordenanza N.º 223/84, art. 1º. Requisitos: antigüedad mínima en el municipio superior a un mes y más de seis meses en cualquier actividad en relación de dependencia en los doce meses anteriores a la iniciación del último empleo. [COMPLETAR por Capital Humano: duración del preparto y del postparto, y días de preparto que se pasan al postparto].`,
+    normativa: `${NORMATIVA_LICENCIAS} Maternidad: Decreto N.º 337/77, arts. 32 a 38, y su modificatoria, Ordenanza N.º 223/84, art. 1º. Requisitos: antigüedad mínima en el municipio superior a un mes y más de seis meses en cualquier actividad en relación de dependencia en los doce meses anteriores a la iniciación del último empleo. Duración (respuesta del área): 30 días de preparto y 150 de postparto, 180 días corridos en total; si el parto es antes del preparto, solo los 150 días de postparto; si es durante el preparto, los días que faltan se suman al postparto; en el parto múltiple, 10 días más de postparto. Rige para el personal de planta y el contratado.`,
     plazo_dias: 3,
     linea_base_dias: LINEA_BASE.notasMedicas,
     prioridad_base: "alta",
@@ -2165,7 +2275,8 @@ ${COMPETENCIA_LICENCIAS}
       campo("dias_reduccion", "Días de preparto que pasás al postparto", "numero", { obligatorio: false, ayuda: "Si optás por reducir el preparto" }),
       OBSERVACIONES_SALUD,
     ],
-    documentacion_final: ["certificado_medico"],
+    // El certificado médico queda en el archivo médico: no va al legajo (respuesta del área del 02/12/2026).
+    documentacion_final: [],
     pasos: circuitoMedico({
       controles: [
         "Constatar el embarazo y la fecha probable de parto",
@@ -2215,34 +2326,34 @@ ${COMPETENCIA_LICENCIAS}
     descripcion: "Licencia por maternidad después del parto, con el acta de nacimiento. En el mismo trámite se pide la hora de lactancia.",
     categoria: "Licencias médicas",
     icono: "baby",
-    normativa: `${NORMATIVA_LICENCIAS} Maternidad: Decreto N.º E-H 337/77, art. 32 y siguientes, y su modificatoria, Ordenanza N.º 223/84. Permiso de lactancia: Decreto N.º 337/77, art. 39. [COMPLETAR por Capital Humano: duración del postparto y tratamiento de los días de preparto no gozados].`,
+    normativa: `${NORMATIVA_LICENCIAS} Maternidad: Decreto N.º E-H 337/77, art. 32 y siguientes, y su modificatoria, Ordenanza N.º 223/84. Permiso de lactancia: Decreto N.º 337/77, art. 39: una hora al inicio o al final de la jornada, durante un año desde que termina la licencia. Duración (respuesta del área): 30 días de preparto y 150 de postparto, 180 días corridos en total; si el parto es antes del preparto, solo los 150 días de postparto; si es durante el preparto, los días que faltan se suman al postparto; en el parto múltiple, 10 días más de postparto. Rige para el personal de planta y el contratado. Se presentan el certificado de nacido vivo y el acta de nacimiento.`,
     plazo_dias: 3,
     linea_base_dias: LINEA_BASE.notasMedicas,
     prioridad_base: "alta",
     reservado: true,
     pasos_actuales: 6,
     oficina: "Departamento de Medicina Laboral",
-    // A validar con el área: el relevamiento pide el certificado médico; el acta de nacimiento sale del circuito actual
-    // (el expediente vuelve con el acta) y la cita el modelo de resolución.
-    requisitos: [req("certificado_medico", CERTIFICADO, "Constancia médica del parto"), req("acta_nacimiento", "Acta de nacimiento del hijo/a")],
+    // Respuesta del área (02/12/2026): certificado de nacido vivo y acta de nacimiento. El certificado queda en el archivo
+    // médico; al legajo va el acta.
+    requisitos: [req("certificado_nacido_vivo", "Certificado de nacido vivo"), req("acta_nacimiento", "Acta de nacimiento del hijo/a")],
     formulario: [
       ...CAMPOS_HIJO,
       campo("fecha_desde", "Desde qué día", "fecha"),
       campo("resolucion_preparto", "Resolución de la licencia preparto", "texto", { obligatorio: false, ayuda: "Si la tuviste: número de resolución o de expediente" }),
       campo("solicita_lactancia", "¿Pedís también la hora de lactancia?", "seleccion", {
         opciones: ["Sí", "No"],
-        ayuda: "Una hora diaria desde que termina la licencia postparto hasta que tu hijo/a cumpla un año. Va en la misma resolución.",
+        ayuda: "Una hora al inicio o al final de tu jornada, durante un año desde que termina la licencia postparto. Va en la misma resolución.",
       }),
       OBSERVACIONES_SALUD,
     ],
-    documentacion_final: ["certificado_medico", "acta_nacimiento"],
+    documentacion_final: ["acta_nacimiento"],
     pasos: circuitoMedico({
       controles: [
-        "Controlar el certificado médico, el acta de nacimiento y la resolución de preparto, si la hubo",
-        "Emitir la licencia médica (Formulario 16)",
+        "Controlar el certificado de nacido vivo, el acta de nacimiento y la resolución de preparto, si la hubo",
+        "Emitir la licencia médica (Formulario 16): 150 días de postparto, más los de preparto que no se gozaron y 10 días más si el parto fue múltiple",
         "Revisar si la agente pidió la hora de lactancia: si la pidió, va en la misma resolución, en un artículo propio",
       ],
-      aportados: [FORMULARIO, CERTIFICADO, "Acta de nacimiento del hijo/a"],
+      aportados: [FORMULARIO, "Certificado de nacido vivo", "Acta de nacimiento del hijo/a"],
       extraCierre: ["Si se concedió la hora de lactancia, registrar en Civitas la reducción horaria por lactancia"],
     }),
     plantillas: [
@@ -2285,10 +2396,10 @@ Por ello, y de conformidad con las facultades conferidas por el artículo 64 del
     relevamiento: "025",
     nombre: "Permiso de lactancia",
     descripcion:
-      "Una hora diaria hasta que tu hijo/a cumpla un año, después de la licencia postparto. Si ya la pediste en la licencia postparto, no hace falta: va en esa resolución.",
+      "Una hora al inicio o al final de tu jornada, durante un año desde que termina la licencia postparto. Si ya la pediste en la licencia postparto, no hace falta: va en esa resolución.",
     categoria: "Licencias médicas",
     icono: "milk",
-    normativa: `${NORMATIVA_LICENCIAS} Permiso de lactancia: Decreto N.º 337/77, art. 39. [COMPLETAR por Capital Humano: si es un turno de una hora o una hora diaria, y si se puede pedir después].`,
+    normativa: `${NORMATIVA_LICENCIAS} Permiso de lactancia: Decreto N.º 337/77, art. 39: una hora al inicio o al final de la jornada laboral, durante un año desde que termina la licencia postparto.`,
     plazo_dias: 3,
     linea_base_dias: LINEA_BASE.notasMedicas,
     prioridad_base: "normal",
@@ -2331,7 +2442,7 @@ Por ello, y en ejercicio de las facultades conferidas por el Decreto N.º E-H 33
 **LA DIRECTORA DE CAPITAL HUMANO**
 **R E S U E L V E:**
 
-**Artículo 1º:** CONCEDER permiso de lactancia de una (1) hora diaria a partir del {{fecha_desde}} hasta que su hijo/a cumpla un año, a la agente ${AGENTE_RESUELVE}, por los considerandos que anteceden.
+**Artículo 1º:** CONCEDER permiso de lactancia de una (1) hora diaria, al inicio o al final de la jornada laboral, a partir del {{fecha_desde}} y durante un (1) año desde la finalización de la licencia postparto, a la agente ${AGENTE_RESUELVE}, por los considerandos que anteceden.
 
 **Artículo 2º:** ${ART_REGISTRO}
 
@@ -2347,9 +2458,9 @@ Por ello, y en ejercicio de las facultades conferidas por el Decreto N.º E-H 33
 // ---------------------------------------------------------------------
 // 021 — Cambio de domicilio: lo controla el Departamento de Higiene y Seguridad, que revisa el recorrido que el agente
 // marca en el mapa (cobertura de accidentes in itinere). No lleva resolución: cierra sin resolución (migración 001600)
-// y el formulario completado va al legajo. Con API de Civitas, el registro sería automático. A validar con el área:
-// la norma aplicable, el plazo para informar el cambio y si Higiene y Seguridad lo devuelve cuando el recorrido no es
-// razonable (acá puede observarlo).
+// y el formulario completado va al legajo. Con API de Civitas, el registro sería automático. Respuesta del área
+// (02/12/2026): Ordenanza N.º 731/82, arts. 51 a 55; no hay plazo para informar el cambio; si el recorrido no es
+// razonable, Higiene y Seguridad lo devuelve al agente (en el sistema, lo observa) o le consulta.
 export const TRAMITES_DATOS: TramiteSemilla[] = [
   {
     codigo: "CAMBIO-DOMICILIO",
@@ -2359,7 +2470,7 @@ export const TRAMITES_DATOS: TramiteSemilla[] = [
     categoria: "Datos personales",
     icono: "map-pin",
     normativa:
-      "Formulario 19 (cambio de domicilio). El recorrido declarado entre el domicilio y el lugar de trabajo es el que se tiene en cuenta ante un accidente en el trayecto (in itinere). [COMPLETAR por Capital Humano: norma aplicable y plazo para informar el cambio].",
+      "Ordenanza N.º 731/82 de Procedimiento Administrativo (Libro XI del Digesto Municipal), Título VIII, Sección II, «Constitución y denuncia de domicilio», arts. 51 a 55. No hay un plazo fijado para informar el cambio, pero el domicilio real tiene que estar al día para recibir notificaciones, las auditorías médicas domiciliarias y demás actuaciones. El recorrido declarado entre el domicilio y el lugar de trabajo es el que se tiene en cuenta ante un accidente en el trayecto (in itinere); si no es razonable, Higiene y Seguridad lo devuelve para que lo corrijas o te consulta.",
     plazo_dias: 5,
     linea_base_dias: LINEA_BASE.cambioDomicilio,
     prioridad_base: "normal",
@@ -2385,7 +2496,7 @@ export const TRAMITES_DATOS: TramiteSemilla[] = [
         accion: "notificacion",
         plazo_horas: 48,
         controles: [
-          "Controlar el recorrido marcado en el mapa: que una el domicilio con el lugar de trabajo por un camino razonable",
+          "Controlar el recorrido marcado en el mapa: que una el domicilio con el lugar de trabajo por un camino razonable (si no lo es, observarlo para que el/la agente lo corrija o le consulte)",
           "Registrar el nuevo domicilio y el recorrido en Civitas",
           CIVITAS_ACTIVO,
         ],
@@ -2396,6 +2507,9 @@ export const TRAMITES_DATOS: TramiteSemilla[] = [
     ],
     plantillas: [],
   },
+  // 022 — Respuesta del área (02/12/2026): Registro ya emite «certificados de ingresos» con un programa propio (legajo,
+  // período, ante quién y observaciones; trae remuneraciones, descuentos y neto, con numeración propia). La consulta
+  // técnica va a la DITEC para ver si se integra. A definir cómo convive con la emisión automática de acá.
   // 022 — Certificado de trabajo (Departamento de Registro). Hoy: Registro controla que el agente esté activo, arma el
   // certificado, la Dirección lo firma y Registro lo entrega. El área pide que, con «Liquida SÍ», se genere solo con la
   // firma de la autoridad de la Dirección, sin nota ni recibo (los datos salen del legajo de Civitas). Migración 001900:
