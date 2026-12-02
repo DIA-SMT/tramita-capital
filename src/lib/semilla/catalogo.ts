@@ -21,8 +21,8 @@
 // 008 y 010 (certificados en término) y 021 (cambio de domicilio, Higiene y
 // Seguridad, con el recorrido en un mapa) cierran sin resolución (migración
 // 001600): su circuito no tiene firma y el área los cierra en el último paso.
-// 022 (certificado de trabajo) lo emite el sistema con la firma autorizada de la
-// Dirección (migración 001900). Sin cargar: 015 (hijo y familia
+// 022 (certificado de trabajo e ingresos) lo genera Registro con su programa y lo
+// adjunta; también cierra sin resolución. Sin cargar: 015 (hijo y familia
 // numerosa) el área lo eliminó porque lo absorbe la asignación por hijo/a; 029
 // (reducción horaria) "no tendrá versión digital por ahora" (depende de
 // Fiscalía). La licencia por examen sigue provisoria: no vino en el relevamiento.
@@ -163,6 +163,7 @@ const INFORME_MEDLAB = "Informe de Medicina Laboral"
 /** Requisito de todos los trámites del relevamiento del 16/11 ("no es posible iniciar el trámite, el agente no se encuentra activo"). */
 const CIVITAS_ACTIVO = "Verificar en Civitas que el/la agente tenga «Liquida SÍ» en su legajo y no tenga una baja cargada ni en curso"
 /** Ya no se adjuntan: el relevamiento pide que la Asesoría vea estos datos de Civitas sin que nadie los agregue. */
+const CERTIFICADO_INGRESOS = "Certificado de ingresos"
 const CIVITAS_DATOS = "Consultar en Civitas la situación de revista y la foja de servicios del/de la agente (ya no se adjuntan al expediente)"
 const CIVITAS_ALTA = "Verificar en Civitas que no se haya hecho lugar antes a la misma solicitud"
 const CIVITAS_BAJA = "Verificar en Civitas que la asignación esté vigente y desde cuándo se liquida"
@@ -2509,7 +2510,9 @@ export const TRAMITES_DATOS: TramiteSemilla[] = [
   },
   // 022 — Respuesta del área (02/12/2026): Registro ya emite «certificados de ingresos» con un programa propio (legajo,
   // período, ante quién y observaciones; trae remuneraciones, descuentos y neto, con numeración propia). La consulta
-  // técnica va a la DITEC para ver si se integra. A definir cómo convive con la emisión automática de acá.
+  // técnica va a la DITEC para ver si se integra. Mientras tanto, el/la agente lo pide acá, Registro lo genera en su
+  // programa y lo adjunta en PDF (clave `certificado_ingresos`, ver src/lib/certificado.ts), y el trámite cierra sin
+  // resolución. A validar con el área: si va al legajo.
   // 022 — Certificado de trabajo (Departamento de Registro). Hoy: Registro controla que el agente esté activo, arma el
   // certificado, la Dirección lo firma y Registro lo entrega. El área pide que, con «Liquida SÍ», se genere solo con la
   // firma de la autoridad de la Dirección, sin nota ni recibo (los datos salen del legajo de Civitas). Migración 001900:
@@ -2520,14 +2523,17 @@ export const TRAMITES_DATOS: TramiteSemilla[] = [
   {
     codigo: "CERT-TRABAJO",
     relevamiento: "022",
-    emision_automatica: true,
-    nombre: "Certificado de trabajo",
-    descripcion: "Certificado de que prestás servicios en la Municipalidad. Si tus datos de Civitas están al día, sale al instante, firmado.",
+    // Sin emisión automática desde el 02/12/2026: lo genera Registro con su programa y lo adjunta (ver el comentario de
+    // arriba). La emisión automática y su modelo quedan en el código, apagados, por si la integración con la DITEC
+    // trae los datos de haberes.
+    nombre: "Certificado de trabajo e ingresos",
+    descripcion:
+      "Constancia de que trabajás en la Municipalidad, con el detalle de tus haberes del mes que elijas. La genera el Departamento de Registro y la descargás desde tu trámite.",
     categoria: "Certificados",
     icono: "briefcase-business",
     normativa:
-      "Certificación de servicios que emite la Dirección de Capital Humano a pedido del/de la agente activo/a («Liquida SÍ» en Civitas y sin baja cargada ni en curso). Se emite con la firma electrónica de la autoridad de la Dirección, autorizada para este certificado (Ley 25.506, art. 5), y se verifica con su código y su QR. [COMPLETAR por Capital Humano: norma aplicable].",
-    plazo_dias: 1,
+      "Certificado de ingresos que emite el Departamento de Registro con el programa «Emisión de Certificados de Ingresos»: datos laborales, remuneraciones y descuentos del período pedido e importe neto, con numeración propia. Pendiente con el área: si va al legajo y cómo se integra el programa (consulta a la DITEC).",
+    plazo_dias: 2,
     linea_base_dias: null,
     prioridad_base: "normal",
     reservado: false,
@@ -2535,25 +2541,29 @@ export const TRAMITES_DATOS: TramiteSemilla[] = [
     oficina: "Departamento de Registro",
     requisitos: [],
     formulario: [
+      campo("periodo", "Período de los haberes", "texto", { ayuda: "Mes y año, por ejemplo 10/2026" }),
       campo("presentar_ante", "¿Ante quién lo vas a presentar?", "texto", {
         obligatorio: false,
-        ayuda: "Por ejemplo, un banco o una institución. Si lo dejás vacío, dice «ante quien corresponda».",
+        ayuda: "Por ejemplo, un banco o una institución",
       }),
+      OBSERVACIONES,
     ],
     documentacion_final: [],
     pasos: [
       {
-        nombre: "Control en Civitas y emisión del certificado",
+        nombre: "Emisión del certificado en el programa de Registro",
         area: "REG",
-        accion: "analisis",
+        accion: "notificacion",
         plazo_horas: 24,
         instrucciones:
-          "Si el perfil del agente confirma «Liquida SÍ» (dato de menos de un mes) y la Dirección autorizó la emisión automática, el certificado sale solo al pedirlo y el expediente no llega acá. Llega cuando falta alguno de los dos: controlá en Civitas y emití el certificado; el dato queda al día para el próximo pedido. Si el agente no está activo, archivá con el motivo (lo hace un responsable del área).",
-        controles: [CIVITAS_ACTIVO],
+          "Generá el certificado en «Emisión de Certificados de Ingresos» con el legajo, el período, ante quién se presenta y las observaciones del pedido, y adjuntá el PDF con «Adjuntar». Al cerrar el trámite, el/la agente lo descarga desde el suyo. Si no figura activo/a en Civitas, lo archiva un responsable del área con el motivo (en «⋯»).",
+        controles: [
+          CIVITAS_ACTIVO,
+          "Generar el certificado en «Emisión de Certificados de Ingresos» con el legajo, el período, ante quién se presenta y las observaciones del pedido",
+        ],
         revisa: [FORMULARIO],
-        genera: ["Certificado de trabajo"],
-        permite_subsanacion: false,
-        destino_final: "El certificado firmado queda en el trámite del agente, con copia oficial y QR de verificación",
+        genera: [CERTIFICADO_INGRESOS],
+        destino_final: "El/la agente descarga el certificado desde su trámite",
       },
     ],
     plantillas: [

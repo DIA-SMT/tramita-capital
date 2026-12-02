@@ -4,7 +4,7 @@ import { describe, it } from "node:test"
 import assert from "node:assert/strict"
 import { readFileSync } from "node:fs"
 import { join } from "node:path"
-import { leerAutorizacion, leerEmision, liquidaVigente, VIGENCIA_DATO_LIQUIDA } from "@/lib/certificado"
+import { CLAVE_CERTIFICADO_INGRESOS, leerAutorizacion, leerEmision, liquidaVigente, VIGENCIA_DATO_LIQUIDA } from "@/lib/certificado"
 import { leerSello } from "@/lib/firma"
 import { estadoDocumento, formaDeGenerar } from "@/lib/relevamiento"
 import { CATALOGO_SEMILLA } from "@/lib/semilla/catalogo"
@@ -84,14 +84,30 @@ describe("firma autorizada", () => {
 
 describe("modelo del catálogo", () => {
   const tramite = CATALOGO_SEMILLA.find((t) => t.codigo === "CERT-TRABAJO")
-  it("es de emisión automática, sin reconsideración y con un solo paso en Registro", () => {
-    assert.ok(tramite?.emision_automatica)
-    assert.equal(tramite.reconsideracion, null)
+  // Desde el 02/12/2026 lo genera Registro con su programa y lo adjunta: la emisión automática queda apagada.
+  it("lo adjunta Registro: sin emisión automática, sin reconsideración y con un solo paso", () => {
+    assert.ok(tramite)
+    assert.ok(!tramite.emision_automatica)
+    assert.equal(tramite.reconsideracion ?? null, null)
     assert.deepEqual(
       tramite.pasos.map((p) => p.area),
       ["REG"],
     )
-    assert.deepEqual(tramite.pasos[0].genera, ["Certificado de trabajo"])
+    assert.deepEqual(tramite.pasos[0].genera, ["Certificado de ingresos"])
+    assert.ok(tramite.formulario.some((c) => c.clave === "periodo" && c.obligatorio))
+  })
+  it("el certificado de ingresos se adjunta con su clave", () => {
+    const forma = formaDeGenerar("Certificado de ingresos")
+    assert.equal(forma.tipo, "adjunto")
+    assert.equal(forma.tipo === "adjunto" && forma.clave, CLAVE_CERTIFICADO_INGRESOS)
+    assert.equal(
+      estadoDocumento("Certificado de ingresos", {
+        documentos: [{ requisito_clave: CLAVE_CERTIFICADO_INGRESOS, nombre_archivo: "certificado.pdf" }],
+        fojas: [],
+        etiquetasRequisitos: {},
+      }),
+      "listo",
+    )
   })
   it("solo usa los marcadores que completa emitir_certificado", () => {
     const sql = readFileSync(join(process.cwd(), "supabase/migrations/20261118001900_certificado_trabajo.sql"), "utf8")

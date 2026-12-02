@@ -12,6 +12,7 @@ import { ListaDocumentos } from "@/components/expediente/lista-documentos"
 import { NovedadHaberes } from "@/components/expediente/novedad-haberes"
 import { VerRecorrido } from "@/components/recorrido"
 import { VinculoRecurso } from "@/components/expediente/reconsideracion"
+import { CLAVE_CERTIFICADO_INGRESOS } from "@/lib/certificado"
 import { ESTADOS_ACTIVOS, estadoVisible, fechaCorta, leerDatos, leerFormulario, leerRequisitos } from "@/lib/dominio"
 import type { ExpedienteCompleto } from "@/lib/expedientes"
 import { cn } from "@/lib/utils"
@@ -21,7 +22,9 @@ import { PedirReconsideracion } from "./pedir-reconsideracion"
 
 function duracion(desde: string, hasta?: string | null) {
   const dias = ((hasta ? new Date(hasta) : new Date()).getTime() - new Date(desde).getTime()) / 86_400_000
-  return dias < 1 ? `${Math.max(1, Math.round(dias * 24))} h` : `${dias.toLocaleString("es-AR", { maximumFractionDigits: 1 })} días`
+  if (dias < 1) return `${Math.max(1, Math.round(dias * 24))} h`
+  const texto = dias.toLocaleString("es-AR", { maximumFractionDigits: 1 })
+  return `${texto} ${texto === "1" ? "día" : "días"}`
 }
 
 export function VistaSeguimiento({
@@ -39,12 +42,15 @@ export function VistaSeguimiento({
   const campos = leerFormulario(tipo.formulario)
   const valores = leerDatos(e.datos)
   const requisitos = leerRequisitos(tipo.requisitos)
-  const etiquetas = Object.fromEntries(requisitos.map((r) => [r.clave, r.nombre]))
+  const etiquetas = { ...Object.fromEntries(requisitos.map((r) => [r.clave, r.nombre])), [CLAVE_CERTIFICADO_INGRESOS]: "Certificado de ingresos" }
   const ultimaObservacion = [...fojas].reverse().find((f) => f.tipo === "observacion")
   const resolucion = [...fojas].reverse().find((f) => f.tipo === "resolucion")
   // Certificado de trabajo (migración 001900): lo emite el sistema y cierra el trámite.
   const certificado = [...fojas].reverse().find((f) => f.tipo === "certificado")
   const numeroCertificado = certificado?.titulo.match(/N\.º\s*(\S+)/)?.[1] ?? null
+  // Certificado de ingresos que genera Registro con su programa y adjunta en PDF (02/12/2026).
+  const certificadoAdjunto = [...documentos].reverse().find((d) => d.requisito_clave === CLAVE_CERTIFICADO_INGRESOS)
+  const pideCertificado = tipo.codigo === "CERT-TRABAJO"
   const activo = ESTADOS_ACTIVOS.includes(e.estado)
   const pasoActual = pasos.find((p) => p.orden === e.paso_actual)
   const siguiente = pasos.find((p) => p.orden > e.paso_actual)
@@ -56,14 +62,23 @@ export function VistaSeguimiento({
         detalle: "Lo emitió el sistema con la firma autorizada de la Dirección de Capital Humano. Descargalo o compartí su código de verificación.",
         tono: "exito",
       }
-    : null
+    : certificadoAdjunto
+      ? {
+          icono: BadgeCheck,
+          titulo: "Tu certificado está listo",
+          detalle: "Lo generó el Departamento de Registro. Descargalo desde acá.",
+          tono: "exito",
+        }
+      : null
   const estado = estadoCertificado ?? {
     iniciado: {
       icono: Inbox,
       titulo: "Recibimos tu trámite",
       detalle: tipo.emision_automatica
         ? "El Departamento de Registro confirma en Civitas que estás activo/a y emite tu certificado. Te avisamos cuando esté."
-        : `${area?.nombre ?? "Capital Humano"} está revisando la documentación.`,
+        : pideCertificado
+          ? "El Departamento de Registro genera tu certificado y lo sube acá. Te avisamos cuando esté."
+          : `${area?.nombre ?? "Capital Humano"} está revisando la documentación.`,
       tono: "primario",
     },
     en_tramite: {
@@ -213,6 +228,15 @@ export function VistaSeguimiento({
             <a href={`#foja-${certificado.foja}`} className="inline-flex items-center gap-2 text-primary hover:underline">
               <BadgeCheck className="size-4" /> Verlo en el expediente (foja {certificado.foja})
             </a>
+          </div>
+        )}
+        {certificadoAdjunto && !certificado && (
+          <div className="relative mt-4 text-sm font-medium">
+            <Button asChild>
+              <a href={demo ? "#" : `/api/documentos/${certificadoAdjunto.id}`}>
+                <Download /> Descargar el certificado
+              </a>
+            </Button>
           </div>
         )}
         {resolucion && (

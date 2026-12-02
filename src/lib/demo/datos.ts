@@ -30,7 +30,8 @@ import { leerProtocolo, leerSello } from "@/lib/firma"
 import type { EstadoNovedad, FilaNovedad, Movimiento, NovedadExpediente } from "@/lib/novedades"
 import { guardarPuntos, resumenRecorrido, type Punto } from "@/lib/recorrido"
 import { guardarHijos, resumenHijos, type Hijo } from "@/lib/hijos"
-import type { DatosCertificado } from "@/lib/certificado"
+import { CLAVE_CERTIFICADO_INGRESOS, type DatosCertificado } from "@/lib/certificado"
+import type { TramiteAutomatico } from "@/app/(interno)/mi-firma/emision-automatica"
 import type { ImportacionVista } from "@/app/(interno)/datos-civitas/vista"
 import type { Sexo } from "@/lib/sexo"
 
@@ -399,26 +400,6 @@ const CUIL_DEMO: Record<string, string> = { "p-ana": "27-30111222-4", "p-jorge":
 const AUTORIZACION_DEMO = { autorizada: true as const, aclaracion: "Laura Campos", cargo: "Directora de Capital Humano", desde: "2026-11-17T12:00:00.000Z" }
 const PRESENTAR_ANTE_DEMO = "Banco Macro"
 
-/** El certificado como lo arma emitir_certificado, con el modelo del catálogo. */
-function textoCertificadoDemo(p: (typeof PERSONAS)[Persona], numero: string, fecha: string, presentarAnte: string) {
-  const c = CIVITAS_DEMO[p.id] ?? SIN_DATO_CIVITAS
-  const modelo = CATALOGO_SEMILLA.find((t) => t.codigo === "CERT-TRABAJO")?.plantillas[0]?.cuerpo ?? ""
-  const valores: Record<string, string> = {
-    numero_certificado: numero,
-    fecha_certificado: fecha,
-    agente: `${p.nombre} ${p.apellido}`,
-    cuil: CUIL_DEMO[p.id] ?? "—",
-    legajo: p.legajo,
-    desde_ingreso: c.fechaIngreso ? `, desde el ${fechaCorta(`${c.fechaIngreso}T12:00:00`)}` : "",
-    situacion_revista: c.situacionRevista ? `, en ${c.situacionRevista}` : "",
-    categoria: ", categoría 18",
-    dependencia: "",
-    reparticion: `, con prestación de servicios en ${p.reparticion}`,
-    presentar_ante: presentarAnte || "quien corresponda",
-  }
-  return modelo.replace(/\{\{(\w+)\}\}/g, (m, k: string) => valores[k] ?? m)
-}
-
 /** Lo que Registro ve al emitir el certificado de un expediente de la demo. */
 export function certificadoDemo(expedienteId: string): DatosCertificado | null {
   const d = EXPEDIENTES[expedienteId]
@@ -467,7 +448,8 @@ export const IMPORTACIONES_CIVITAS_DEMO: ImportacionVista[] = [
 ]
 
 /** Emisión automática en "Mi firma" de la demo: la Dirección ya autorizó el certificado de trabajo. */
-export const EMISION_AUTOMATICA_DEMO = [{ codigo: "CERT-TRABAJO", nombre: "Certificado de trabajo", autorizacion: { ...AUTORIZACION_DEMO, propia: true } }]
+// Ningún trámite usa hoy la emisión automática (el certificado lo genera Registro desde el 02/12/2026).
+export const EMISION_AUTOMATICA_DEMO: TramiteAutomatico[] = []
 
 // Relevamiento del 16/11: Bonificaciones ya no agrega foja, revista ni informe; lo verificado queda en la providencia del pase.
 const PASE_TITULO = (institucion: string) =>
@@ -1053,71 +1035,71 @@ export const EXPEDIENTES: Record<string, ExpedienteCompleto> = {
       { nombre: "negativa-anses.pdf", requisito: "negativa_anses", kb: 133, hace: 110 },
     ],
   }),
-  // Certificado de trabajo (migración 001900): Ana tiene «Liquida SÍ» al día y la Dirección autorizó la firma, así que
-  // salió al pedirlo, firmado, y el trámite quedó cerrado.
+  // Certificado de trabajo e ingresos (02/12/2026): Registro lo generó en su programa, adjuntó el PDF y cerró el trámite;
+  // Ana lo descarga desde el suyo.
   "demo-certificado": armar({
     id: "demo-certificado",
     numero: "CH-2026-000021",
     codigo: "CERT-TRABAJO",
-    asunto: "Certificado de trabajo",
+    asunto: "Certificado de trabajo e ingresos",
     iniciador: "ana",
-    datos: { presentar_ante: PRESENTAR_ANTE_DEMO },
+    datos: { periodo: "10/2026", presentar_ante: PRESENTAR_ANTE_DEMO },
     estado: "archivado",
     resultado: "aprobado",
     prioridad: "normal",
     paso: 1,
-    creadoHace: 1,
-    venceEn: 23,
+    creadoHace: 26,
+    venceEn: 22,
     fojas: [
       [
         "presentacion",
-        "Presentación: Certificado de trabajo",
-        presentacion([["¿Ante quién lo vas a presentar?", PRESENTAR_ANTE_DEMO]], "Certificado de trabajo"),
+        "Presentación: Certificado de trabajo e ingresos",
+        presentacion(
+          [
+            ["Período de los haberes", "10/2026"],
+            ["¿Ante quién lo vas a presentar?", PRESENTAR_ANTE_DEMO],
+          ],
+          "Certificado de trabajo e ingresos",
+        ),
         "ana",
-        1,
+        26,
         null,
       ],
       [
-        "certificado",
-        "Certificado de trabajo N.º 1/CT/2026",
-        textoCertificadoDemo(PERSONAS.ana, "1/CT/2026", fechaCorta(hace(1)), PRESENTAR_ANTE_DEMO),
-        "laura",
-        1,
+        "nota",
+        "Cumplimiento y archivo",
+        "Se generó el certificado de ingresos del período 10/2026 en «Emisión de Certificados de Ingresos» y se adjuntó al expediente. Cumplido, se archiva.",
+        "rosa",
+        2,
         "REG",
-        false,
-        {
-          firma: {
-            tipo: "automatica",
-            autorizacion_id: "demo",
-            autorizada_at: AUTORIZACION_DEMO.desde,
-            registro_id: "demo",
-            aclaracion: AUTORIZACION_DEMO.aclaracion,
-            cargo: AUTORIZACION_DEMO.cargo,
-            visible: FIRMA_EJEMPLO,
-            tinta: "#1e3a8a",
-          },
-          protocolo: { numero: "1/CT/2026", fecha: fechaCorta(hace(1)) },
-          certificado: { emision: "automatica", verificado_por: null, liquida_al: CIVITAS_DEMO["p-ana"].liquidaAl },
-        },
       ],
     ],
-    documentos: [],
+    documentos: [{ nombre: "certificado-ingresos-10-2026.pdf", requisito: CLAVE_CERTIFICADO_INGRESOS, kb: 164, hace: 2 }],
   }),
-  // Certificado de trabajo sin el dato de Civitas: espera en Registro, que controla y lo emite con un clic.
+  // El mismo pedido recién llegado a Registro, que tiene que generarlo y adjuntarlo.
   "demo-certificado-registro": armar({
     id: "demo-certificado-registro",
     numero: "CH-2026-000022",
     codigo: "CERT-TRABAJO",
-    asunto: "Certificado de trabajo",
+    asunto: "Certificado de trabajo e ingresos",
     iniciador: "jorge",
-    datos: {},
+    datos: { periodo: "11/2026" },
     estado: "iniciado",
     prioridad: "normal",
     paso: 1,
     asignado: "rosa",
     creadoHace: 3,
-    venceEn: 21,
-    fojas: [["presentacion", "Presentación: Certificado de trabajo", presentacion([["¿Ante quién lo vas a presentar?", "—"]], "Certificado de trabajo"), "jorge", 3, null]],
+    venceEn: 45,
+    fojas: [
+      [
+        "presentacion",
+        "Presentación: Certificado de trabajo e ingresos",
+        presentacion([["Período de los haberes", "11/2026"]], "Certificado de trabajo e ingresos"),
+        "jorge",
+        3,
+        null,
+      ],
+    ],
     documentos: [],
   }),
   // Cambio de domicilio: un solo paso en Higiene y Seguridad, con el recorrido en el mapa; cierra sin resolución.

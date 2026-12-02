@@ -1,6 +1,10 @@
-// Certificado de trabajo automático (migración 001900): lo emite el sistema con la firma que la Dirección
-// autorizó en "Mi firma". Sale al pedirlo si el perfil confirma «Liquida SÍ» con un dato reciente; si no,
-// lo emite el Departamento de Registro después de controlar en Civitas.
+// Certificado de trabajo e ingresos. Desde el 02/12/2026 lo genera el Departamento de Registro con su programa
+// «Emisión de Certificados de Ingresos» y lo adjunta en PDF con la clave CLAVE_CERTIFICADO_INGRESOS; el/la agente lo
+// descarga desde su trámite. La emisión automática de la migración 001900 (firma que la Dirección autoriza en
+// "Mi firma", con «Liquida SÍ» al día) sigue en el código pero ningún trámite la usa.
+
+/** Clave del certificado que adjunta Registro (sale de formaDeGenerar en src/lib/relevamiento.ts). */
+export const CLAVE_CERTIFICADO_INGRESOS = "certificado_ingresos"
 import type { Json } from "@/lib/database.types"
 
 /** Días que vale el dato «Liquida SÍ» (igual que vigencia_dato_liquida() en la base). */

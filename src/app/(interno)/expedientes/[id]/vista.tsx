@@ -1,3 +1,4 @@
+import { CLAVE_CERTIFICADO_INGRESOS } from "@/lib/certificado"
 import Link from "next/link"
 import { ArrowLeft, Building2, CalendarClock, FileStack, UserRound } from "lucide-react"
 import { Button } from "@/components/ui/button"
@@ -59,7 +60,10 @@ export function VistaExpediente({ datos: d, iniciador, certificado = null, usuar
   const siguiente = pasos.find((p) => p.orden > e.paso_actual)
   const campos = leerFormulario(tipo.formulario)
   const valores = leerDatos(e.datos)
-  const etiquetas = Object.fromEntries(leerRequisitos(tipo.requisitos).map((r) => [r.clave, r.nombre]))
+  const etiquetas = {
+    ...Object.fromEntries(leerRequisitos(tipo.requisitos).map((r) => [r.clave, r.nombre])),
+    [CLAVE_CERTIFICADO_INGRESOS]: "Certificado de ingresos",
+  }
   const vistaBorradores: BorradorVista[] = borradores.map((b) => ({
     id: b.id,
     tipo: b.tipo as TipoDocumento,

@@ -25,6 +25,9 @@ export type FormaDeGenerar =
 export function formaDeGenerar(nombre: string): FormaDeGenerar {
   const n = normalizar(nombre)
   if (n.includes("CERTIFICADO DE TRABAJO")) return { tipo: "certificado", etiqueta: "Emitir certificado" }
+  // El certificado de ingresos lo genera Registro con su programa y lo adjunta (02/12/2026).
+  if (n.includes("CERTIFICADO DE INGRESOS"))
+    return { tipo: "adjunto", clave: "certificado_ingresos", etiqueta: "Adjuntar", origen: "el programa «Emisión de Certificados de Ingresos»" }
   if (n.includes("DICTAMEN")) return { tipo: "ia", documento: "dictamen", etiqueta: "Redactar dictamen" }
   if (n.includes("PROTOCOLIZ")) return { tipo: "automatico", etiqueta: "Número y fecha se asignan al firmar" }
   if (n.includes("RESOLUCION FIRMADA")) return { tipo: "firma", etiqueta: "Firmar resolución" }

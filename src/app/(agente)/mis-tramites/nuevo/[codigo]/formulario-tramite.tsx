@@ -177,10 +177,10 @@ export function FormularioTramite({
       setAvance("1/1")
       await new Promise((r) => setTimeout(r, 700))
       setEnvio("listo")
-      // El certificado de trabajo sale al instante (migración 001900): la vista previa muestra uno emitido.
+      // El certificado de trabajo e ingresos lo genera Registro: la vista previa muestra el pedido esperándolo.
       const certificado = codigo === "CERT-TRABAJO"
-      toast.success(certificado ? "Vista previa: certificado emitido" : "Vista previa: trámite CH-2026-000007 iniciado")
-      router.push(`${base}/mis-tramites/${certificado ? "demo-certificado" : "demo-licencia"}?nuevo=1`)
+      toast.success("Vista previa: trámite CH-2026-000007 iniciado")
+      router.push(`${base}/mis-tramites/${certificado ? "demo-certificado-registro" : "demo-licencia"}?nuevo=1`)
       return
     }
 
