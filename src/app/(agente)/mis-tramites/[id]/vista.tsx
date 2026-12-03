@@ -59,7 +59,9 @@ export function VistaSeguimiento({
     ? {
         icono: BadgeCheck,
         titulo: "Tu certificado está listo",
-        detalle: "Lo emitió el sistema con la firma autorizada de la Dirección de Capital Humano. Descargalo o compartí su código de verificación.",
+        detalle: certificadoAdjunto
+          ? "Lo generó el Departamento de Registro y salió con la firma autorizada de la Dirección de Capital Humano. Descargá el certificado firmado (con su QR) y el de ingresos."
+          : "Lo emitió el sistema con la firma autorizada de la Dirección de Capital Humano. Descargalo o compartí su código de verificación.",
         tono: "exito",
       }
     : certificadoAdjunto
@@ -74,10 +76,10 @@ export function VistaSeguimiento({
     iniciado: {
       icono: Inbox,
       titulo: "Recibimos tu trámite",
-      detalle: tipo.emision_automatica
+      detalle: tipo.emision_automatica && !pideCertificado
         ? "El Departamento de Registro confirma en Civitas que estás activo/a y emite tu certificado. Te avisamos cuando esté."
         : pideCertificado
-          ? "El Departamento de Registro genera tu certificado y lo sube acá. Te avisamos cuando esté."
+          ? "El Departamento de Registro genera tu certificado de ingresos y sale firmado por la Dirección. Te avisamos cuando esté."
           : `${area?.nombre ?? "Capital Humano"} está revisando la documentación.`,
       tono: "primario",
     },
@@ -225,6 +227,13 @@ export function VistaSeguimiento({
                 <Download /> Ver y descargar el certificado
               </Link>
             </Button>
+            {certificadoAdjunto && (
+              <Button asChild variant="outline">
+                <a href={demo ? "#" : `/api/documentos/${certificadoAdjunto.id}`}>
+                  <Download /> Certificado de ingresos (PDF)
+                </a>
+              </Button>
+            )}
             <a href={`#foja-${certificado.foja}`} className="inline-flex items-center gap-2 text-primary hover:underline">
               <BadgeCheck className="size-4" /> Verlo en el expediente (foja {certificado.foja})
             </a>

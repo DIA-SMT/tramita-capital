@@ -21,8 +21,8 @@
 // 008 y 010 (certificados en término) y 021 (cambio de domicilio, Higiene y
 // Seguridad, con el recorrido en un mapa) cierran sin resolución (migración
 // 001600): su circuito no tiene firma y el área los cierra en el último paso.
-// 022 (certificado de trabajo e ingresos) lo genera Registro con su programa y lo
-// adjunta; también cierra sin resolución. Sin cargar: 015 (hijo y familia
+// 022 (certificado de trabajo e ingresos) lo genera Registro con su programa, lo
+// adjunta y sale con la firma autorizada de la Dirección. Sin cargar: 015 (hijo y familia
 // numerosa) el área lo eliminó porque lo absorbe la asignación por hijo/a; 029
 // (reducción horaria) "no tendrá versión digital por ahora" (depende de
 // Fiscalía). La licencia por examen sigue provisoria: no vino en el relevamiento.
@@ -78,6 +78,8 @@ export type TramiteSemilla = {
   altas_adicionales?: string[]
   /** El sistema emite el documento con una firma autorizada, sin pasar por nadie si el dato de Civitas alcanza (migración 001900). */
   emision_automatica?: boolean
+  /** Clave del documento que el certificado firma: el área lo adjunta antes de emitir (migración 002300). */
+  emision_adjunto?: string
   /** Solo para agentes de ese sexo según Civitas (`perfiles.sexo`); a quien no tiene el dato se le ofrece igual (migración 002100). */
   solo_sexo?: "F" | "M"
 }
@@ -2661,31 +2663,27 @@ export const TRAMITES_DATOS: TramiteSemilla[] = [
     ],
     plantillas: [],
   },
-  // 022 — Respuesta del área (02/12/2026): Registro ya emite «certificados de ingresos» con un programa propio (legajo,
-  // período, ante quién y observaciones; trae remuneraciones, descuentos y neto, con numeración propia). La consulta
-  // técnica va a la DITEC para ver si se integra. Mientras tanto, el/la agente lo pide acá, Registro lo genera en su
-  // programa y lo adjunta en PDF (clave `certificado_ingresos`, ver src/lib/certificado.ts), y el trámite cierra sin
-  // resolución. A validar con el área: si va al legajo.
-  // 022 — Certificado de trabajo (Departamento de Registro). Hoy: Registro controla que el agente esté activo, arma el
-  // certificado, la Dirección lo firma y Registro lo entrega. El área pide que, con «Liquida SÍ», se genere solo con la
-  // firma de la autoridad de la Dirección, sin nota ni recibo (los datos salen del legajo de Civitas). Migración 001900:
-  // la directora autoriza en "Mi firma" la emisión automática; si el perfil confirma «Liquida SÍ» (dato de menos de un
-  // mes), el certificado sale al pedirlo y el expediente se cierra solo. Si no, llega a Registro, que controla en Civitas
-  // y lo emite con un clic. Lo redacta el sistema, sin IA. A validar con el área: el texto (no mandaron modelo), la
-  // numeración (N/CT/AAAA), cuánto vale el dato «Liquida SÍ» (31 días), si lleva la remuneración y si va al legajo.
+  // 022 — Certificado de trabajo e ingresos (Departamento de Registro). Respuestas del área: el 02/12/2026 rectificó que
+  // Registro ya emite «certificados de ingresos» con su programa «Emisión de Certificados de Ingresos» (legajo,
+  // período, ante quién y observaciones; trae remuneraciones, descuentos y neto, con numeración propia), y la
+  // integración se consulta a la DITEC; el 03/12 aceptó como solución provisoria que el/la agente lo pida acá y Registro
+  // adjunte el PDF de su programa, con la firma del funcionario autorizado antes de entregarlo. Se usa la emisión con
+  // firma autorizada (migración 001900): la Dirección autoriza una vez con su clave en "Mi firma"; Registro adjunta el
+  // PDF y usa «Emitir certificado» (migración 002300: sin el PDF no sale); el certificado firmado identifica el PDF por
+  // su huella SHA-256, cierra el trámite y el/la agente lo descarga con el PDF. Lo redacta el sistema, sin IA. A validar
+  // con el área: si va al legajo.
   {
     codigo: "CERT-TRABAJO",
     relevamiento: "022",
-    // Sin emisión automática desde el 02/12/2026: lo genera Registro con su programa y lo adjunta (ver el comentario de
-    // arriba). La emisión automática y su modelo quedan en el código, apagados, por si la integración con la DITEC
-    // trae los datos de haberes.
+    emision_automatica: true,
+    emision_adjunto: "certificado_ingresos",
     nombre: "Certificado de trabajo e ingresos",
     descripcion:
-      "Constancia de que trabajás en la Municipalidad, con el detalle de tus haberes del mes que elijas. La genera el Departamento de Registro y la descargás desde tu trámite.",
+      "Constancia de que trabajás en la Municipalidad, con el detalle de tus haberes del mes que elijas. La genera el Departamento de Registro, sale firmada por la Dirección y la descargás desde tu trámite.",
     categoria: "Certificados",
     icono: "briefcase-business",
     normativa:
-      "Certificado de ingresos que emite el Departamento de Registro con el programa «Emisión de Certificados de Ingresos»: datos laborales, remuneraciones y descuentos del período pedido e importe neto, con numeración propia. Pendiente con el área: si va al legajo y cómo se integra el programa (consulta a la DITEC).",
+      "Certificado de ingresos que emite el Departamento de Registro con el programa «Emisión de Certificados de Ingresos»: datos laborales, remuneraciones y descuentos del período pedido e importe neto, con numeración propia. Sale con la firma electrónica de la autoridad de la Dirección de Capital Humano, autorizada para estos certificados, y un código y QR de verificación. Pendiente con el área: si va al legajo y cómo se integra el programa (consulta a la DITEC).",
     plazo_dias: 2,
     linea_base_dias: null,
     prioridad_base: "normal",
@@ -2704,36 +2702,37 @@ export const TRAMITES_DATOS: TramiteSemilla[] = [
     documentacion_final: [],
     pasos: [
       {
-        nombre: "Emisión del certificado en el programa de Registro",
+        nombre: "Emisión del certificado",
         area: "REG",
-        accion: "notificacion",
+        accion: "analisis",
         plazo_horas: 24,
         instrucciones:
-          "Generá el certificado en «Emisión de Certificados de Ingresos» con el legajo, el período, ante quién se presenta y las observaciones del pedido, y adjuntá el PDF con «Adjuntar». Al cerrar el trámite, el/la agente lo descarga desde el suyo. Si no figura activo/a en Civitas, lo archiva un responsable del área con el motivo (en «⋯»).",
+          "Generá el certificado en «Emisión de Certificados de Ingresos» con el legajo, el período, ante quién se presenta y las observaciones del pedido, adjuntá el PDF con «Adjuntar» y tocá «Emitir certificado»: sale con la firma autorizada de la Dirección y el QR, se cierra el trámite y se avisa al agente. Si no figura activo/a en Civitas, lo archiva un responsable del área con el motivo (en «⋯»).",
         controles: [
           CIVITAS_ACTIVO,
           "Generar el certificado en «Emisión de Certificados de Ingresos» con el legajo, el período, ante quién se presenta y las observaciones del pedido",
         ],
         revisa: [FORMULARIO],
-        genera: [CERTIFICADO_INGRESOS],
-        destino_final: "El/la agente descarga el certificado desde su trámite",
+        genera: [CERTIFICADO_INGRESOS, "Certificado de trabajo firmado"],
+        permite_subsanacion: true,
+        destino_final: "El/la agente descarga el certificado firmado (con QR) y el PDF de ingresos desde su trámite",
       },
     ],
     plantillas: [
       {
         tipo: "certificado",
-        nombre: "Certificado de trabajo",
-        cuerpo: `CERTIFICADO DE TRABAJO N.º {{numero_certificado}}
+        nombre: "Certificado de trabajo e ingresos",
+        cuerpo: `CERTIFICADO DE TRABAJO E INGRESOS N.º {{numero_certificado}}
 Municipalidad de San Miguel de Tucumán · Dirección de Capital Humano · Departamento de Registro
 San Miguel de Tucumán, {{fecha_certificado}}
 
-La Dirección de Capital Humano de la Municipalidad de San Miguel de Tucumán **CERTIFICA** que {{agente}}, C.U.I.L. N.º {{cuil}}, afiliado/a N.º {{legajo}}, presta servicios en esta Municipalidad{{desde_ingreso}}{{situacion_revista}}{{categoria}}{{dependencia}}{{reparticion}}, y percibe sus haberes en ella.
+La Dirección de Capital Humano de la Municipalidad de San Miguel de Tucumán **CERTIFICA** que {{agente}}, C.U.I.L. N.º {{cuil}}, afiliado/a N.º {{legajo}}, presta servicios en esta Municipalidad{{desde_ingreso}}{{situacion_revista}}{{categoria}}{{dependencia}}{{reparticion}}, y que se acompaña su certificado de ingresos del período {{periodo}}, generado por el Departamento de Registro con el programa «Emisión de Certificados de Ingresos» (archivo {{archivo_certificado}}, huella SHA-256 {{huella_certificado}}).
 
 Se extiende el presente a pedido del/de la interesado/a, para ser presentado ante {{presentar_ante}}.
 
-Certificado emitido por el sistema Tramita Capital con la firma electrónica de la autoridad de la Dirección de Capital Humano, autorizada para este certificado. Su autenticidad se verifica con el código y el QR de este documento.`,
+Certificado emitido por el sistema Tramita Capital con la firma electrónica de la autoridad de la Dirección de Capital Humano, autorizada para estos certificados. Su autenticidad y la del archivo adjunto se verifican con el código y el QR de este documento.`,
         instrucciones:
-          'No se redacta con IA: lo completa el sistema al emitirlo (emitir_certificado), con los datos del perfil cargados desde Civitas. {{numero_certificado}} y {{fecha_certificado}} se asignan al emitir; {{agente}}, {{cuil}} y {{legajo}} salen del perfil. Los opcionales traen su puntuación y desaparecen si falta el dato: {{desde_ingreso}} (", desde el dd/mm/aaaa"), {{situacion_revista}} (", en planta permanente"), {{categoria}}, {{dependencia}} y {{reparticion}}. {{presentar_ante}} sale del pedido ("quien corresponda" si no lo indica). A validar con el área: el texto.',
+          'No se redacta con IA: lo completa el sistema al emitirlo (emitir_certificado), con los datos del perfil cargados desde Civitas y el PDF que adjuntó Registro. {{numero_certificado}} y {{fecha_certificado}} se asignan al emitir; {{agente}}, {{cuil}} y {{legajo}} salen del perfil; {{periodo}}, del pedido; {{archivo_certificado}} y {{huella_certificado}}, del PDF adjunto (nombre y SHA-256). Los opcionales traen su puntuación y desaparecen si falta el dato: {{desde_ingreso}} (", desde el dd/mm/aaaa"), {{situacion_revista}} (", en planta permanente"), {{categoria}}, {{dependencia}} y {{reparticion}}. {{presentar_ante}} sale del pedido ("quien corresponda" si no lo indica). A validar con el área: el texto.',
       },
     ],
   },

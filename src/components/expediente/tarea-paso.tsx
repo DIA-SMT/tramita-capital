@@ -252,8 +252,9 @@ export function TareaDelPaso({
             <ul className="space-y-2">
               {generar.map((g) => {
                 const accion = !g.ok && activo && g.forma.tipo !== "automatico" ? botonDe(g) : null
-                // El certificado se emite después de controlar en Civitas.
+                // El certificado se emite después de controlar en Civitas y de adjuntar el PDF que firma (migración 002300).
                 const esperaControles = g.forma.tipo === "certificado" && faltanControles > 0
+                const esperaAdjunto = g.forma.tipo === "certificado" && generar.some((o) => o.forma.tipo === "adjunto" && !o.ok)
                 return (
                   <li key={g.nombre} className="flex items-start gap-2 text-sm">
                     <span className="mt-0.5">
@@ -275,13 +276,16 @@ export function TareaDelPaso({
                       {g.forma.tipo === "adjunto" && !g.ok && <span className="block text-xs text-muted-foreground">Se adjunta desde {g.forma.origen}</span>}
                       {g.forma.tipo === "automatico" && <span className="block text-xs text-muted-foreground">{g.forma.etiqueta}</span>}
                       {accion && esperaControles && <span className="block text-xs text-muted-foreground">Primero tildá el control de Civitas</span>}
+                      {accion && !esperaControles && esperaAdjunto && (
+                        <span className="block text-xs text-muted-foreground">Primero adjuntá el certificado de ingresos</span>
+                      )}
                     </span>
                     {accion && (
                       <Button
                         size="xs"
                         variant={accion.principal ? "default" : "outline"}
                         onClick={() => alGenerar(g.nombre, g.forma)}
-                        disabled={esperaControles || pendiente}
+                        disabled={esperaControles || esperaAdjunto || pendiente}
                         className="shrink-0"
                       >
                         <accion.icono /> {accion.etiqueta}

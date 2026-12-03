@@ -148,6 +148,7 @@ export const TIPOS: Tipo[] = CATALOGO_SEMILLA.map((t) => ({
   altas_adicionales: t.altas_adicionales ?? [],
   emision_automatica: t.emision_automatica ?? false,
   solo_sexo: t.solo_sexo ?? null,
+  emision_adjunto: t.emision_adjunto ?? null,
   created_at: hace(800),
   updated_at: hace(800),
 }))
@@ -400,6 +401,31 @@ const CUIL_DEMO: Record<string, string> = { "p-ana": "27-30111222-4", "p-jorge":
 const AUTORIZACION_DEMO = { autorizada: true as const, aclaracion: "Laura Campos", cargo: "Directora de Capital Humano", desde: "2026-11-17T12:00:00.000Z" }
 const PRESENTAR_ANTE_DEMO = "Banco Macro"
 
+const PDF_INGRESOS_DEMO = { nombre: "certificado-ingresos-10-2026.pdf", sha256: "9f2c4a7e1b3d5f60718293a4b5c6d7e8f90123456789abcdef0123456789abcd" }
+
+/** El certificado como lo arma emitir_certificado, con el modelo del catálogo y el PDF que adjuntó Registro. */
+function textoCertificadoDemo(p: (typeof PERSONAS)[Persona], numero: string, fecha: string, periodo: string, presentarAnte: string) {
+  const c = CIVITAS_DEMO[p.id] ?? SIN_DATO_CIVITAS
+  const modelo = CATALOGO_SEMILLA.find((t) => t.codigo === "CERT-TRABAJO")?.plantillas[0]?.cuerpo ?? ""
+  const valores: Record<string, string> = {
+    numero_certificado: numero,
+    fecha_certificado: fecha,
+    agente: `${p.nombre} ${p.apellido}`,
+    cuil: CUIL_DEMO[p.id] ?? "—",
+    legajo: p.legajo,
+    desde_ingreso: c.fechaIngreso ? `, desde el ${fechaCorta(`${c.fechaIngreso}T12:00:00`)}` : "",
+    situacion_revista: c.situacionRevista ? `, en ${c.situacionRevista}` : "",
+    categoria: ", categoría 18",
+    dependencia: "",
+    reparticion: `, con prestación de servicios en ${p.reparticion}`,
+    presentar_ante: presentarAnte || "quien corresponda",
+    periodo,
+    archivo_certificado: PDF_INGRESOS_DEMO.nombre,
+    huella_certificado: PDF_INGRESOS_DEMO.sha256,
+  }
+  return modelo.replace(/\{\{(\w+)\}\}/g, (m, k: string) => valores[k] ?? m)
+}
+
 /** Lo que Registro ve al emitir el certificado de un expediente de la demo. */
 export function certificadoDemo(expedienteId: string): DatosCertificado | null {
   const d = EXPEDIENTES[expedienteId]
@@ -448,8 +474,9 @@ export const IMPORTACIONES_CIVITAS_DEMO: ImportacionVista[] = [
 ]
 
 /** Emisión automática en "Mi firma" de la demo: la Dirección ya autorizó el certificado de trabajo. */
-// Ningún trámite usa hoy la emisión automática (el certificado lo genera Registro desde el 02/12/2026).
-export const EMISION_AUTOMATICA_DEMO: TramiteAutomatico[] = []
+export const EMISION_AUTOMATICA_DEMO: TramiteAutomatico[] = [
+  { codigo: "CERT-TRABAJO", nombre: "Certificado de trabajo e ingresos", autorizacion: { ...AUTORIZACION_DEMO, propia: true } },
+]
 
 // Relevamiento del 16/11: Bonificaciones ya no agrega foja, revista ni informe; lo verificado queda en la providencia del pase.
 const PASE_TITULO = (institucion: string) =>
@@ -1035,8 +1062,8 @@ export const EXPEDIENTES: Record<string, ExpedienteCompleto> = {
       { nombre: "negativa-anses.pdf", requisito: "negativa_anses", kb: 133, hace: 110 },
     ],
   }),
-  // Certificado de trabajo e ingresos (02/12/2026): Registro lo generó en su programa, adjuntó el PDF y cerró el trámite;
-  // Ana lo descarga desde el suyo.
+  // Certificado de trabajo e ingresos (03/12/2026): Registro lo generó en su programa, adjuntó el PDF y lo emitió con la
+  // firma autorizada de la Dirección; Ana descarga el certificado firmado y el PDF.
   "demo-certificado": armar({
     id: "demo-certificado",
     numero: "CH-2026-000021",
@@ -1066,15 +1093,30 @@ export const EXPEDIENTES: Record<string, ExpedienteCompleto> = {
         null,
       ],
       [
-        "nota",
-        "Cumplimiento y archivo",
-        "Se generó el certificado de ingresos del período 10/2026 en «Emisión de Certificados de Ingresos» y se adjuntó al expediente. Cumplido, se archiva.",
-        "rosa",
+        "certificado",
+        "Certificado de trabajo e ingresos N.º 1/CT/2026",
+        textoCertificadoDemo(PERSONAS.ana, "1/CT/2026", fechaCorta(hace(2)), "10/2026", PRESENTAR_ANTE_DEMO),
+        "laura",
         2,
         "REG",
+        false,
+        {
+          firma: {
+            tipo: "automatica",
+            autorizacion_id: "demo",
+            autorizada_at: AUTORIZACION_DEMO.desde,
+            registro_id: "demo",
+            aclaracion: AUTORIZACION_DEMO.aclaracion,
+            cargo: AUTORIZACION_DEMO.cargo,
+            visible: FIRMA_EJEMPLO,
+            tinta: "#1e3a8a",
+          },
+          protocolo: { numero: "1/CT/2026", fecha: fechaCorta(hace(2)) },
+          certificado: { emision: "registro", verificado_por: "p-rosa", archivo: PDF_INGRESOS_DEMO.nombre, sha256: PDF_INGRESOS_DEMO.sha256 },
+        },
       ],
     ],
-    documentos: [{ nombre: "certificado-ingresos-10-2026.pdf", requisito: CLAVE_CERTIFICADO_INGRESOS, kb: 164, hace: 2 }],
+    documentos: [{ nombre: PDF_INGRESOS_DEMO.nombre, requisito: CLAVE_CERTIFICADO_INGRESOS, kb: 164, hace: 3 }],
   }),
   // El mismo pedido recién llegado a Registro, que tiene que generarlo y adjuntarlo.
   "demo-certificado-registro": armar({

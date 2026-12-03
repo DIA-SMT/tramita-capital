@@ -1,7 +1,7 @@
-// Certificado de trabajo e ingresos. Desde el 02/12/2026 lo genera el Departamento de Registro con su programa
-// «Emisión de Certificados de Ingresos» y lo adjunta en PDF con la clave CLAVE_CERTIFICADO_INGRESOS; el/la agente lo
-// descarga desde su trámite. La emisión automática de la migración 001900 (firma que la Dirección autoriza en
-// "Mi firma", con «Liquida SÍ» al día) sigue en el código pero ningún trámite la usa.
+// Certificado de trabajo e ingresos. Lo genera el Departamento de Registro con su programa «Emisión de Certificados
+// de Ingresos» y lo adjunta en PDF con la clave CLAVE_CERTIFICADO_INGRESOS; con «Emitir certificado» sale con la firma
+// que la Dirección autorizó en "Mi firma" (migraciones 001900 y 002300), que identifica el PDF por su SHA-256. El/la
+// agente descarga el certificado firmado y el PDF desde su trámite.
 
 /** Clave del certificado que adjunta Registro (sale de formaDeGenerar en src/lib/relevamiento.ts). */
 export const CLAVE_CERTIFICADO_INGRESOS = "certificado_ingresos"
@@ -10,7 +10,7 @@ import type { Json } from "@/lib/database.types"
 /** Días que vale el dato «Liquida SÍ» (igual que vigencia_dato_liquida() en la base). */
 export const VIGENCIA_DATO_LIQUIDA = 31
 
-export type MotivoSinEmitir = "autorizacion" | "liquida" | "datos"
+export type MotivoSinEmitir = "autorizacion" | "liquida" | "datos" | "documento"
 
 export type Emision = { emitido: true; actuacionId: string; numero: string | null } | { emitido: false; motivo: MotivoSinEmitir }
 
@@ -20,7 +20,7 @@ export function leerEmision(v: Json | null | undefined): Emision | null {
   if (v.emitido === true && typeof v.actuacion_id === "string") {
     return { emitido: true, actuacionId: v.actuacion_id, numero: typeof v.numero === "string" ? v.numero : null }
   }
-  if (v.emitido === false && (v.motivo === "autorizacion" || v.motivo === "liquida" || v.motivo === "datos")) return { emitido: false, motivo: v.motivo }
+  if (v.emitido === false && (v.motivo === "autorizacion" || v.motivo === "liquida" || v.motivo === "datos" || v.motivo === "documento")) return { emitido: false, motivo: v.motivo }
   return null
 }
 
@@ -29,6 +29,7 @@ export const MOTIVO_AGENTE: Record<MotivoSinEmitir, string> = {
   liquida: "El Departamento de Registro confirma en Civitas que estás activo/a y lo emite.",
   autorizacion: "El Departamento de Registro lo emite en cuanto la Dirección habilite la firma de los certificados.",
   datos: "El Departamento de Registro completa tus datos y lo emite.",
+  documento: "El Departamento de Registro genera tu certificado de ingresos, lo adjunta y sale firmado por la Dirección.",
 }
 
 /** Autorización vigente de la emisión automática de un trámite (emision_automatica_autorizada). */

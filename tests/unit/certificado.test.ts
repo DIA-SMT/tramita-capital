@@ -84,16 +84,18 @@ describe("firma autorizada", () => {
 
 describe("modelo del catálogo", () => {
   const tramite = CATALOGO_SEMILLA.find((t) => t.codigo === "CERT-TRABAJO")
-  // Desde el 02/12/2026 lo genera Registro con su programa y lo adjunta: la emisión automática queda apagada.
-  it("lo adjunta Registro: sin emisión automática, sin reconsideración y con un solo paso", () => {
+  // Desde el 03/12/2026: Registro adjunta el PDF de su programa y lo emite con la firma autorizada (migración 002300).
+  it("lo emite Registro con la firma autorizada, después de adjuntar el PDF de ingresos", () => {
     assert.ok(tramite)
-    assert.ok(!tramite.emision_automatica)
+    assert.ok(tramite.emision_automatica)
+    assert.equal(tramite.emision_adjunto, CLAVE_CERTIFICADO_INGRESOS)
     assert.equal(tramite.reconsideracion ?? null, null)
     assert.deepEqual(
       tramite.pasos.map((p) => p.area),
       ["REG"],
     )
-    assert.deepEqual(tramite.pasos[0].genera, ["Certificado de ingresos"])
+    assert.deepEqual(tramite.pasos[0].genera, ["Certificado de ingresos", "Certificado de trabajo firmado"])
+    assert.equal(formaDeGenerar("Certificado de trabajo firmado").tipo, "certificado")
     assert.ok(tramite.formulario.some((c) => c.clave === "periodo" && c.obligatorio))
   })
   it("el certificado de ingresos se adjunta con su clave", () => {
@@ -110,7 +112,8 @@ describe("modelo del catálogo", () => {
     )
   })
   it("solo usa los marcadores que completa emitir_certificado", () => {
-    const sql = readFileSync(join(process.cwd(), "supabase/migrations/20261118001900_certificado_trabajo.sql"), "utf8")
+    // La función vigente es la de la migración 002300 (suma {{periodo}} y el PDF adjunto).
+    const sql = readFileSync(join(process.cwd(), "supabase/migrations/20261203002300_certificado_ingresos.sql"), "utf8")
     const completa = new Set([...sql.matchAll(/'\{\{(\w+)\}\}'/g)].map((m) => m[1]))
     const modelo = tramite?.plantillas.find((p) => p.tipo === "certificado")?.cuerpo ?? ""
     const usados = [...modelo.matchAll(/\{\{(\w+)\}\}/g)].map((m) => m[1])

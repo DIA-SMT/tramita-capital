@@ -64,6 +64,8 @@ export type Database = {
           emision_automatica: boolean
           /** Solo para agentes de ese sexo según Civitas (migración 002100): "F", "M" o null. */
           solo_sexo: string | null
+          /** Clave del documento que firma el certificado de emisión automática (migración 002300). */
+          emision_adjunto: string | null
         }
         Insert: {
           id?: string; codigo: string; nombre: string; descripcion?: string | null; categoria?: string; icono?: string | null
@@ -72,6 +74,7 @@ export type Database = {
           codigo_relevamiento?: string | null; oficina?: string | null; pasos_actuales?: number | null; documentacion_final?: string[]
           es_recurso?: boolean; reconsideracion?: string | null; altas_adicionales?: string[]; emision_automatica?: boolean
           solo_sexo?: string | null
+          emision_adjunto?: string | null
         }
         Update: Partial<Database["public"]["Tables"]["tipos_tramite"]["Insert"]>
         Relationships: []

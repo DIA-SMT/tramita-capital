@@ -61,7 +61,7 @@ const OPERADOR: Tarea = {
     "La «Tarea del paso» te dice qué controlar, qué revisar y qué producir. Tildá los controles; cada documento se redacta desde su botón, con un borrador de la IA que revisás vos.",
     "Cuando está todo, «Pasar a [área]». Si falta algo del agente: «Falta algo del agente: devolvérselo».",
     "Los trámites que no llevan resolución (certificados escolares en término, cambio de domicilio) terminan en tu área: en el último paso, «Cerrar el trámite». Lo que hiciste queda como constancia firmada.",
-    "En Registro, el certificado de trabajo e ingresos: generalo en «Emisión de Certificados de Ingresos» con el período y ante quién lo pide el agente, adjuntá el PDF con «Adjuntar» y «Cerrar el trámite». El agente lo descarga desde el suyo.",
+    "En Registro, el certificado de trabajo e ingresos: generalo en «Emisión de Certificados de Ingresos» con el período y ante quién lo pide el agente, adjuntá el PDF con «Adjuntar» y tocá «Emitir certificado»: sale con la firma autorizada de la Dirección y su QR, se cierra y el agente lo descarga desde el suyo.",
     "Registro y Liquidación: una vez por mes, en «Datos de Civitas», subí la planilla que exportás de Civitas y tocá «Actualizar [N] agentes» (revisá antes las filas con errores). Con «Liquida SÍ» al día, los certificados de trabajo salen solos.",
   ],
 }
@@ -84,6 +84,7 @@ const FIRMANTE: Tarea = {
   icono: Stamp,
   pasos: [
     "Una sola vez: registrá tu firma en «Mi firma» (tres muestras y una clave de 6 números).",
+    "Certificado de trabajo e ingresos: en «Mi firma», «Autorizar» la firma de estos certificados con tu clave. Desde ahí, cada uno que emite Registro sale con tu firma, sin pasar por tu bandeja. Lo revocás cuando quieras.",
     "En «Para firmar» están las resoluciones listas, una tras otra. No hace falta abrir cada expediente.",
     "Leé el proyecto (y, si querés, el dictamen y la documentación), marcá los controles, dibujá tu firma y poné tu clave.",
     "«Firmar y pasar a [área]»: el número y la fecha se asignan solos, la resolución va al legajo y el expediente sigue su camino.",
@@ -107,7 +108,7 @@ const REGLAS: { titulo: string; texto: string; icono: LucideIcon }[] = [
   { titulo: "Lo firmado no se edita", texto: "Si hay que corregir, se agrega otra foja. Así el expediente queda íntegro y verificable.", icono: ShieldCheck },
   {
     titulo: "La IA propone, la persona decide",
-    texto: "Lo que redacta la IA lo firma quien lo revisa: con tu firma asumís el contenido como propio.",
+    texto: "Lo que redacta la IA lo firma quien lo revisa: con tu firma asumís el contenido como propio. Solo el certificado de trabajo e ingresos sale sin pasar por tu bandeja, con la firma que la Dirección autorizó para eso.",
     icono: Sparkles,
   },
   { titulo: "Reservados", texto: "Los expedientes con datos de salud o discapacidad los ve solo el personal autorizado.", icono: Lock },
