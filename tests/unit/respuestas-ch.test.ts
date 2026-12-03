@@ -143,8 +143,12 @@ describe("respuestas del 02/12", () => {
     assert.ok(!tramite("ASIG-HIJO-DISC").formulario.some((c) => c.clave === "tipo_solicitud"))
     const cud = tramite("ASIG-HIJO-DISC-CUD")
     assert.deepEqual(cud.documentacion_final, ["cud"])
-    assert.equal(cud.pasos.length, 1)
-    assert.equal(cud.plantillas.length, 0)
+    // Desde el 03/12/2026, con dictamen de la Asesoría y resolución de la Dirección (modelo del área).
+    assert.deepEqual(
+      cud.pasos.map((p) => p.area),
+      ["BONIF", "DICT", "BONIF", "DIR", "BONIF"],
+    )
+    assert.match(modelo("ASIG-HIJO-DISC-CUD", "resolucion").cuerpo, /admitir la recepción del Certificado Único de Discapacidad/)
     assert.equal(cud.reservado, true)
   })
 
@@ -173,5 +177,40 @@ describe("respuestas del 02/12", () => {
   it("cambio de domicilio: arts. 51 a 55 de la Ordenanza N.º 731/82", () => {
     assert.match(tramite("CAMBIO-DOMICILIO").normativa, /arts\. 51 a 55/)
     assert.doesNotMatch(tramite("CAMBIO-DOMICILIO").normativa, /COMPLETAR/)
+  })
+})
+
+// Respuestas complementarias (03/12/2026).
+describe("respuestas del 03/12", () => {
+  const modelo = (codigo: string, tipo: "dictamen" | "resolucion") => {
+    const p = tramite(codigo).plantillas.find((x) => x.tipo === tipo)
+    assert.ok(p, `${codigo} sin ${tipo}`)
+    return p
+  }
+
+  it("prenatal: se liquida hasta nueve mensualidades", () => {
+    for (const codigo of ["ASIG-PRENATAL", "ASIG-PRENATAL-VARON"]) {
+      assert.match(tramite(codigo).normativa, /máximo de nueve \(9\) meses/, codigo)
+      assert.match(modelo(codigo, "resolucion").instrucciones, /nueve \(9\) meses/, codigo)
+      assert.doesNotMatch(tramite(codigo).normativa, /período de liquidación]/, codigo)
+    }
+  })
+
+  it("hijo/a con discapacidad: resolución con el modelo del área", () => {
+    const cuerpo = modelo("ASIG-HIJO-DISC", "resolucion").cuerpo
+    assert.match(cuerpo, /con validez hasta el \{\{vencimiento_cud\}\}/)
+    assert.match(cuerpo, /asignación universal por hijo y\/o embarazo/)
+    assert.doesNotMatch(cuerpo, /discapacitado/)
+  })
+
+  it("adopción: licencia en Registro, con resolución firmada por la Dirección", () => {
+    const t = tramite("LIC-ADOPCION")
+    assert.deepEqual(
+      t.pasos.map((p) => p.area),
+      ["REG", "DIR", "REG"],
+    )
+    assert.ok(t.formulario.find((c) => c.clave === "etapa")?.opciones?.some((o) => o.startsWith("Guarda")))
+    assert.equal(t.solo_sexo, undefined)
+    assert.match(t.descripcion, /150 días corridos/)
   })
 })

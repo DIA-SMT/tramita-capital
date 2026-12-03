@@ -790,10 +790,13 @@ const certificadoFueraDeTermino = (op: { codigo: string; relevamiento: string; m
 // (019, nuevo en el relevamiento del 16/11). Mismo circuito: Bonificaciones → Medicina Laboral (documentación y
 // entrevista) → Asesoría → Bonificaciones → Dirección → Bonificaciones. Al legajo: certificado, ecografía y resolución.
 // Respuesta del área (02/12/2026): no hay mínimo de semanas; se presentan ecografía y certificado con FUM y FPP, y en los
-// dos el médico cita a la persona gestante para el examen físico. A validar con el área: el período de liquidación.
+// dos el médico cita a la persona gestante para el examen físico. Se liquida por mensualidades completas durante un
+// máximo de nueve meses (Ord. N.º 546/75, art. 5º, y Dto. N.º 584/75, art. 4º; respuesta de Liquidación del 03/12/2026).
 // El 018 "no debe aparecer a los hombres": se ofrece según el sexo
 // que Civitas tiene cargado (perfiles.sexo, migración 002100); el 019 no, porque la cónyuge o conviviente puede ser mujer.
 const FPP = "Certificado médico con fecha de última menstruación (FUM) y fecha probable de parto (FPP)"
+const PRENATAL_MESES =
+  'Al final del Artículo 1º, después de la fecha, agregá ", por mensualidades completas y durante un máximo de nueve (9) meses" (Ordenanza N.º 546/75, art. 5º, y Decreto Reglamentario N.º 584/75, art. 4º).'
 const prenatal = (varon: boolean): TramiteSemilla => {
   const aportados = [FORMULARIO, FPP, "Ecografía", ...(varon ? ["Acta de matrimonio o de unión convivencial", "Negativa de ANSES de la madre"] : [])]
   const quien = varon ? "la madre, su cónyuge o conviviente {{familiar}}," : "la agente"
@@ -807,7 +810,7 @@ const prenatal = (varon: boolean): TramiteSemilla => {
       : "Pago de la asignación prenatal durante el embarazo. La pide la agente embarazada.",
     categoria: "Asignaciones familiares",
     icono: "heart-pulse",
-    normativa: `${NORMATIVA_ALTAS} Prenatal: no se exige un mínimo de semanas de gestación; se presentan la ecografía y el certificado médico con FUM y FPP, y Medicina Laboral cita a la persona gestante para el examen físico. [COMPLETAR por Capital Humano: período de liquidación].`,
+    normativa: `${NORMATIVA_ALTAS} Prenatal: no se exige un mínimo de semanas de gestación; se presentan la ecografía y el certificado médico con FUM y FPP, y Medicina Laboral cita a la persona gestante para el examen físico. Se liquida por mensualidades completas durante un máximo de nueve (9) meses (Ordenanza N.º 546/75, art. 5º, y Decreto Reglamentario N.º 584/75, art. 4º).`,
     plazo_dias: 10,
     linea_base_dias: LINEA_BASE.bonificaciones,
     prioridad_base: "normal",
@@ -897,7 +900,7 @@ const prenatal = (varon: boolean): TramiteSemilla => {
             ...(varon ? ["acta de {{vinculo_acta}} con {{familiar}}, DNI {{dni_familiar}}, y su certificación negativa de ANSES"] : []),
           ],
         }),
-        instrucciones: `${INSTRUCCIONES_ALTA} Expediente RESERVADO: no transcribas datos de salud; referí a "la documentación médica obrante". ${varon ? '{{vinculo_acta}} es "matrimonio" o "unión convivencial". {{en_relacion_a}}: ", en relación al embarazo de [cónyuge o conviviente], DNI [dni]".' : "{{en_relacion_a}} queda vacío."}`,
+        instrucciones: `${INSTRUCCIONES_ALTA} ${PRENATAL_MESES} Expediente RESERVADO: no transcribas datos de salud; referí a "la documentación médica obrante". ${varon ? '{{vinculo_acta}} es "matrimonio" o "unión convivencial". {{en_relacion_a}}: ", en relación al embarazo de [cónyuge o conviviente], DNI [dni]".' : "{{en_relacion_a}} queda vacío."}`,
       },
     ],
   }
@@ -1399,22 +1402,40 @@ export const TRAMITES_BONIFICACIONES: TramiteSemilla[] = [
       {
         tipo: "resolucion",
         nombre: "Resolución de asignación por hijo/a con discapacidad",
-        cuerpo: resolucionAlta({
-          asignacion: "por hijo/a con discapacidad",
-          acredita: [
-            "acta de nacimiento expedida por el Registro de Estado Civil y Capacidad de las Personas, correspondiente a {{familiar}}, DNI {{dni_familiar}}",
-            "Certificado Único de Discapacidad de {{familiar}}, con vencimiento el {{vencimiento_cud}}, controlado por el Departamento de Medicina Laboral",
-            NEGATIVA_ANSES,
-          ],
-        }),
-        instrucciones: `${INSTRUCCIONES_ALTA} Expediente RESERVADO: no transcribas diagnósticos; referí a "la documentación médica obrante". Usá "hijo/a con discapacidad", nunca "discapacitado". {{en_relacion_a}}: ", en relación a [hijo/a], DNI [dni]". Sin modelo propio de resolución: sigue el de nacimiento y por hijo/a; validar con el área.`,
+        // Modelo del Área Bonificaciones (03/12/2026).
+        cuerpo: `${ENCABEZADO}
+
+**VISTO:**
+El Expediente N.º {{numero_expediente}}, de fecha {{fecha_expediente}}, por el cual ${VISTO_AGENTE}, solicita el pago de la asignación familiar por hijo/a con discapacidad; y
+
+**CONSIDERANDO:**
+Que a fs. {{fs}}, obra solicitud de pago de la asignación por hijo/a con discapacidad;
+Que a fs. {{fs}}, obra el Certificado Único de Discapacidad emitido por la Junta Evaluadora en relación a {{familiar}}, DNI {{dni_familiar}}, nacido/a el {{fecha_nacimiento}}, con validez hasta el {{vencimiento_cud}};
+Que a fs. {{fs}}, obra acta de nacimiento expedida por el Registro de Estado Civil y Capacidad de las Personas, correspondiente a {{familiar}}, DNI {{dni_familiar}}, nacido/a el {{fecha_nacimiento}};
+${CONSULTA_CIVITAS}
+Que a fs. {{fs}}, obra informe de competencia del Departamento de Medicina Laboral;
+Que a fs. {{fs}}, obra certificación negativa de ANSES de {{progenitor}}, C.U.I.L. N.º {{cuil_progenitor}}, donde consta que no percibe asignación universal por hijo y/o embarazo;
+Que a fs. {{fs}}, obra dictamen de ${ASESORIA}, indicando que aconseja hacer lugar al pago de la asignación por hijo/a con discapacidad, solicitada por el/la agente, con respecto a su hijo/a {{familiar}}, DNI {{dni_familiar}}, nacido/a el {{fecha_nacimiento}}. Dicho pago deberá efectuarse a partir de {{mes_anio_efecto}};
+
+Por lo expuesto y en ejercicio de la competencia que le acuerda el Decreto N.º 143/G/79, artículo 2º;
+
+**LA DIRECTORA DE CAPITAL HUMANO**
+**R E S U E L V E:**
+
+**Artículo 1º:** Hacer lugar al pedido y otorgar el pago de la asignación familiar por hijo/a con discapacidad al/a la agente {{agente}}, afiliado/a N.º {{legajo}}, dependiente de {{dependencia}}, con prestación de servicios en {{reparticion}}, en relación a {{familiar}}, DNI {{dni_familiar}}, nacido/a el {{fecha_nacimiento}}, con validez hasta el {{vencimiento_cud}}, y a partir de {{mes_anio_efecto}}, en atención a las razones invocadas en los considerandos que anteceden.
+
+**Artículo 2º:** ${ART_REGISTRO}
+
+**Artículo 3º:** ${ART_NOTIFICACION}`,
+        instrucciones: `${INSTRUCCIONES_ALTA} Expediente RESERVADO: no transcribas diagnósticos; referí a "la documentación médica obrante". Usá "hijo/a con discapacidad", nunca "discapacitado". {{progenitor}} y {{cuil_progenitor}} salen del formulario (el otro progenitor). Modelo del Área Bonificaciones (03/12/2026).`
       },
     ],
   },
-  // 014 (actualización) — Respuesta del área (02/12/2026): para quien ya cobra la asignación por hijo/a con
-  // discapacidad hace falta un trámite digital aparte, porque Civitas no deja duplicar el beneficio. Se presenta solo
-  // el CUD nuevo, que va al legajo. Un paso en Bonificaciones, sin dictamen ni resolución: cierra sin resolución
-  // (migración 001600). A validar con el área: si interviene Medicina Laboral y si hace falta una resolución.
+  // 014 (actualización) — Respuestas del área (02 y 03/12/2026): para quien ya cobra la asignación por hijo/a con
+  // discapacidad hace falta un trámite digital aparte, porque Civitas no deja duplicar el beneficio. Se presenta solo el
+  // CUD nuevo, que va al legajo. Según el modelo de resolución del Área Bonificaciones, pasa por la Asesoría (que
+  // aconseja admitir la recepción del CUD) y lo resuelve la Dirección; sin Medicina Laboral. El cierre registra en
+  // Civitas la nueva validez para que siga el pago. A validar con el área: el dictamen (no hay modelo propio).
   {
     codigo: "ASIG-HIJO-DISC-CUD",
     relevamiento: "014",
@@ -1432,30 +1453,76 @@ export const TRAMITES_BONIFICACIONES: TramiteSemilla[] = [
     oficina: "Área Bonificaciones",
     requisitos: [req("cud", "Certificado Único de Discapacidad (CUD) nuevo", "Vigente, con la consulta de autenticidad")],
     formulario: [
-      campo("familiar", "Apellido y nombre del hijo/a", "texto"),
-      campo("dni_familiar", "DNI del hijo/a", "texto"),
-      campo("vencimiento_cud", "Nueva fecha de actualización del CUD", "fecha", { ayuda: "La que figura en el certificado nuevo" }),
+      ...CAMPOS_HIJO,
+      campo("vencimiento_cud", "Nueva fecha de validez del CUD", "fecha", { ayuda: "La que figura en el certificado nuevo" }),
       campo("observaciones", "Observaciones", "texto_largo", { obligatorio: false, ayuda: "No incluyas diagnósticos: el CUD ya los contiene" }),
     ],
     documentacion_final: ["cud"],
-    pasos: [
-      {
-        nombre: "Control del CUD y registro en Civitas",
-        area: "BONIF",
-        accion: "notificacion",
-        plazo_horas: 48,
-        controles: [
-          "Controlar el Certificado Único de Discapacidad nuevo: vigencia, autenticidad y que corresponda al hijo/a",
+    pasos: circuitoEstandar({
+      control: control(
+        "Control del CUD",
+        [
+          "Controlar el Certificado Único de Discapacidad nuevo: vigencia, autenticidad (imprimir la consulta) y que corresponda al hijo/a",
           "Verificar en Civitas que el/la agente ya cobre la asignación por hijo/a con discapacidad por ese hijo/a",
-          "Registrar en Civitas la nueva fecha de actualización del CUD",
-          CIVITAS_ACTIVO,
         ],
-        revisa: [FORMULARIO, "Certificado Único de Discapacidad (CUD) nuevo"],
-        genera: [],
-        destino_final: CIERRE,
+        [FORMULARIO, "Certificado Único de Discapacidad (CUD) nuevo"],
+      ),
+      aportados: [FORMULARIO, "Certificado Único de Discapacidad (CUD) nuevo"],
+      focoDictamen: "Dictaminar sobre la recepción del CUD actualizado y la continuidad del pago",
+      extraNovedad: ["Registrar en Civitas la nueva validez del CUD"],
+    }),
+    plantillas: [
+      {
+        tipo: "dictamen",
+        nombre: "Dictamen sobre la actualización del CUD",
+        cuerpo: `${encabezadoDictamen("RECEPCIÓN DEL CERTIFICADO ÚNICO DE DISCAPACIDAD ACTUALIZADO")}
+
+Vienen las presentes actuaciones a este servicio jurídico, por medio de las cuales el/la agente {{agente}}, afiliado/a N.º {{legajo}}, dependiente de {{dependencia}}, solicita la recepción del Certificado Único de Discapacidad actualizado de su hijo/a, para la continuidad del pago de la asignación familiar por hijo/a con discapacidad.
+
+I. Documentación obrante en el expediente y normativa aplicable.-
+A fs. {{fs}}, obra la solicitud de continuidad del pago de la asignación familiar por hijo/a con discapacidad.
+A fs. {{fs}}, obra el Certificado Único de Discapacidad en relación a {{familiar}}, D.N.I. {{dni_familiar}}, nacido/a el {{fecha_nacimiento}}, con validez hasta el {{vencimiento_cud}}, y la impresión de la consulta sobre su autenticidad.
+Según los antecedentes laborales y la situación de revista del/de la agente consultados en el sistema Civitas, percibe la asignación familiar por hijo/a con discapacidad en relación a {{familiar}}.
+
+La normativa aplicable es: la Ordenanza N.º 546/75, artículos N.º 2, 8 y 9, y el Decreto Reglamentario N.º 584/75, artículos N.º 7, 8 y 15.
+
+II. Análisis.-
+Entrando a analizar los presentes autos, surge que el/la agente acredita la vigencia del Certificado Único de Discapacidad de su hijo/a (fs. {{fs}}), cuya autenticidad consta en la consulta agregada, con validez hasta el {{vencimiento_cud}}.
+
+Por ello y según lo considerado, se aconseja ADMITIR LA RECEPCIÓN del CERTIFICADO ÚNICO DE DISCAPACIDAD presentado por el/la agente {{agente}}, afiliado/a N.º {{legajo}}, con respecto a su hijo/a {{familiar}}, D.N.I. {{dni_familiar}}, nacido/a el {{fecha_nacimiento}}, con validez hasta el {{vencimiento_cud}}, y la continuidad del pago de la asignación a partir de {{mes_anio_efecto}}.
+
+Tal es mi dictamen.`,
+        instrucciones: `${INSTRUCCIONES_DICTAMEN} Expediente RESERVADO: no transcribas diagnósticos; referí a "la documentación médica obrante". Usá "hijo/a con discapacidad", nunca "discapacitado". Sigue la estructura de los dictámenes de Asesoría Legal: no hay modelo propio.`,
+      },
+      {
+        tipo: "resolucion",
+        nombre: "Resolución de recepción del CUD actualizado",
+        // Modelo del Área Bonificaciones (03/12/2026).
+        cuerpo: `${ENCABEZADO}
+
+**VISTO:**
+El Expediente N.º {{numero_expediente}}, de fecha {{fecha_expediente}}, por el cual ${VISTO_AGENTE}, solicita la recepción del Certificado Único de Discapacidad actualizado de su hijo/a; y
+
+**CONSIDERANDO:**
+Que a fs. {{fs}}, obra la solicitud de continuidad del pago de la asignación familiar por hijo/a con discapacidad;
+Que a fs. {{fs}}, obra el Certificado Único de Discapacidad emitido por la Junta Evaluadora en relación a {{familiar}}, DNI {{dni_familiar}}, nacido/a el {{fecha_nacimiento}}, con validez hasta el {{vencimiento_cud}};
+${CONSULTA_CIVITAS}
+Que a fs. {{fs}}, obra impresión de la consulta sobre la autenticidad del Certificado Único de Discapacidad;
+Que a fs. {{fs}}, obra dictamen de ${ASESORIA}, indicando que aconseja admitir la recepción del Certificado Único de Discapacidad, solicitada por el/la agente, con respecto a su hijo/a {{familiar}}, DNI {{dni_familiar}}, nacido/a el {{fecha_nacimiento}}, con validez hasta el {{vencimiento_cud}};
+
+Por lo expuesto y en ejercicio de la competencia que le acuerda el Decreto N.º 143/G/79, artículo 2º;
+
+**LA DIRECTORA DE CAPITAL HUMANO**
+**R E S U E L V E:**
+
+**Artículo 1º:** Hacer lugar al pedido y admitir la recepción del Certificado Único de Discapacidad al/a la agente {{agente}}, afiliado/a N.º {{legajo}}, dependiente de {{dependencia}}, con prestación de servicios en {{reparticion}}, perteneciente a {{familiar}}, DNI {{dni_familiar}}, nacido/a el {{fecha_nacimiento}}, con validez hasta el {{vencimiento_cud}}, y a partir de {{mes_anio_efecto}}, en atención a las razones invocadas en los considerandos que anteceden.
+
+**Artículo 2º:** ${ART_REGISTRO}
+
+**Artículo 3º:** ${ART_NOTIFICACION}`,
+        instrucciones: `${INSTRUCCIONES_ALTA} Expediente RESERVADO: no transcribas diagnósticos; referí a "la documentación médica obrante". Usá "hijo/a con discapacidad", nunca "discapacitado". Modelo del Área Bonificaciones (03/12/2026).`,
       },
     ],
-    plantillas: [],
   },
   // 016 — Pago único, dentro del año de la celebración. Al legajo: acta de matrimonio y resolución firmada.
   {
@@ -2253,7 +2320,7 @@ ${COMPETENCIA_LICENCIAS}
   // (02/12/2026): 30 días de preparto y 150 de postparto (180 corridos); parto antes del preparto, solo los 150; durante
   // el preparto, los días que faltan pasan al postparto; parto múltiple, 10 días más; planta y contratados por igual. La
   // lactancia es una hora al inicio o al final de la jornada durante un año desde que termina la licencia. No están en el
-  // catálogo: la adopción (30 días de vinculación y 150 de guarda) y la paternidad (a confirmar si la lleva Registro).
+  // catálogo la paternidad, que tramita directamente Registro (03/12/2026). La adopción va en su propio trámite (LIC-ADOPCION).
   {
     codigo: "MAT-PREPARTO",
     solo_sexo: "F",
@@ -2452,6 +2519,92 @@ Por ello, y en ejercicio de las facultades conferidas por el Decreto N.º E-H 33
       },
     ],
   },
+  // Adopción — El área pidió sumarla (03/12/2026) con las etapas, la documentación y los plazos que informó el 02/12:
+  // 30 días de vinculación y 150 días corridos de guarda desde la notificación de la resolución judicial, con 10 días
+  // más si son dos o más niños/as. Planta y contratados por igual. Como la paternidad, que tramita directamente
+  // Registro, la licencia la lleva el Departamento de Registro: control y proyecto → Dirección (firma) → carga en
+  // Civitas. A validar con el área: la oficina, la documentación de cada etapa y el artículo aplicable.
+  {
+    codigo: "LIC-ADOPCION",
+    relevamiento: null,
+    nombre: "Licencia por adopción",
+    descripcion:
+      "Licencia para la vinculación (30 días) y para la guarda con fines de adopción (150 días corridos desde que te notifican la resolución judicial; 10 días más si son dos o más niños/as).",
+    categoria: "Licencias",
+    icono: "baby",
+    normativa:
+      "Decreto N.º 337/EH/77 (régimen de licencias). Adopción (respuesta del área del 02/12/2026): 30 días de vinculación y 150 días corridos de guarda desde la notificación de la resolución judicial, con 10 días adicionales si son dos o más niños/as. Rige para el personal de planta y el contratado. Competencia: Decreto N.º 337/77, art. 64. [COMPLETAR por Capital Humano: artículo aplicable y documentación de cada etapa].",
+    plazo_dias: 3,
+    linea_base_dias: null,
+    prioridad_base: "alta",
+    reservado: true,
+    pasos_actuales: null,
+    oficina: "Departamento de Registro",
+    requisitos: [req("resolucion_judicial", "Resolución judicial", "La de vinculación o la de guarda con fines de adopción, con la constancia de notificación")],
+    formulario: [
+      campo("etapa", "Etapa", "seleccion", { opciones: ["Vinculación (30 días)", "Guarda con fines de adopción (150 días)"] }),
+      campo("fecha_notificacion", "Fecha en que te notificaron la resolución judicial", "fecha"),
+      campo("cantidad_ninos", "Cantidad de niños/as", "numero", { ayuda: "Si son dos o más, corresponden 10 días más" }),
+      campo("fecha_desde", "Desde qué día", "fecha"),
+      OBSERVACIONES,
+    ],
+    documentacion_final: [],
+    pasos: [
+      {
+        nombre: "Control y proyecto de resolución",
+        area: "REG",
+        accion: "resolucion",
+        plazo_horas: 24,
+        controles: [
+          "Controlar la resolución judicial y la fecha de notificación",
+          "Calcular los días: 30 de vinculación, o 150 corridos de guarda desde la notificación; 10 más si son dos o más niños/as",
+          CIVITAS_ACTIVO,
+          "Preparar el proyecto de resolución",
+        ],
+        revisa: [FORMULARIO, "Resolución judicial"],
+        genera: [RESOLUCION],
+      },
+      firma([RESOLUCION, "Resolución judicial"]),
+      {
+        nombre: "Carga en Civitas y cierre",
+        area: "REG",
+        accion: "notificacion",
+        plazo_horas: 24,
+        controles: ["Tomar conocimiento del número y la fecha de la resolución", "Cargar la licencia en Civitas (Ficha Legajo)"],
+        revisa: [FIRMADA],
+        genera: [],
+        permite_subsanacion: false,
+        destino_final: CIERRE,
+      },
+    ],
+    plantillas: [
+      {
+        tipo: "resolucion",
+        nombre: "Resolución de licencia por adopción",
+        cuerpo: `${encabezadoResolucion("Departamento de Registro")}
+
+**VISTO:**
+El Expediente N.º {{numero_expediente}}, por el cual el/la agente {{agente}}, afiliado/a N.º {{legajo}}, solicita licencia por adopción, en la etapa de {{etapa}}, a partir del {{fecha_desde}}; y
+
+**CONSIDERANDO:**
+Que a fs. {{fs}}, obra la resolución judicial de {{etapa}}, notificada al/a la agente el {{fecha_notificacion}};
+Que corresponden {{dias}} días corridos de licencia{{dias_adicionales}};
+Que se consultó en el sistema Civitas la situación de revista del/de la agente;
+
+${COMPETENCIA_LICENCIAS}
+
+**LA DIRECTORA DE CAPITAL HUMANO**
+**R E S U E L V E:**
+
+**Artículo 1º:** Hacer lugar a la licencia por adopción, en la etapa de {{etapa}}, por {{dias}} días corridos desde el {{fecha_desde}} hasta el {{fecha_hasta}}, a ${AGENTE_RESUELVE}, conforme a los considerandos.
+
+**Artículo 2º:** ${ART_REGISTRO}
+
+**Artículo 3º:** ${ART_NOTIFICACION}`,
+        instrucciones: `${INSTRUCCIONES_LICENCIA} {{etapa}} es "vinculación" o "guarda con fines de adopción" según el formulario. {{dias}}: 30 en la vinculación; 150 en la guarda, corridos desde la notificación de la resolución judicial; {{dias_adicionales}} es ", más diez (10) días por tratarse de dos o más niños/as" si la cantidad es 2 o más (y {{dias}} suma esos 10); si no, queda vacío. {{fecha_hasta}} sale de sumar los días a {{fecha_desde}}. No transcribas datos de los niños/as más allá de lo necesario. Sin modelo del área: validar.`,
+      },
+    ],
+  },
 ]
 
 // ---------------------------------------------------------------------
@@ -2594,8 +2747,8 @@ Certificado emitido por el sistema Tramita Capital con la firma electrónica de 
 // Se pide desde el trámite resuelto (interponer_reconsideracion) y tramita en un expediente vinculado. Respuestas del
 // área (30/11/2026): la OPA es la Ordenanza N.º 731/82 (competencia, Título III, arts. 7º a 20); la atención es de 8 a 13,
 // así que el plazo extraordinario vence a las 10 (migración 002200). El dictamen sigue el modelo de Asesoría Legal para
-// la nota médica. A validar con el área: el modelo de resolución del recurso (no lo mandaron; la competencia es la de
-// los modelos de cada área).
+// la nota médica. El área no tiene modelo de resolución del recurso (03/12/2026): se usa la estructura de los demás
+// modelos, con la competencia de los de cada área.
 const NORMATIVA_RECONSIDERACION =
   "Recurso de reconsideración: Ordenanza N.º 731/82 de Procedimiento Administrativo (OPA); la competencia general de la Administración Pública Municipal está en su Título III (arts. 7º a 20). Se interpone dentro de los ocho (8) días hábiles de la notificación de la resolución. Por el plazo extraordinario del art. 25 de la OPA, se admite incluso en las dos (2) primeras horas del día hábil siguiente: con la atención de 8 a 13, hasta las 10. Si se rechaza, procede el recurso jerárquico, que se presenta en papel."
 
@@ -2653,7 +2806,7 @@ const INSTRUCCIONES_RECONSIDERACION = [
   "{{fundamentos}}: un párrafo que empieza \"En su descargo, el/la recurrente sostiene que\" y resume los fundamentos sin agregar nada; si sumó documentación nueva, decí qué aporta. {{analisis}}: uno o más párrafos con los informes del área y la norma aplicada.",
   "{{conclusion}} es \"HACER LUGAR\" o \"NO HACER LUGAR\"; {{hacer_lugar}}, \"Hacer lugar\" o \"No hacer lugar\". Si se hace lugar, {{en_consecuencia}} es \" y [lo que se otorga o se corrige, en mayúsculas el verbo, con la fecha y la norma]\" (por ejemplo, \" y JUSTIFICAR la inasistencia del día [fecha] por razones de enfermedad, conforme lo establecido en el artículo 18 del Decreto N.º 337/77\"); si no, queda vacío.",
   "Si no se hace lugar, agregá antes del registro un artículo que haga saber al/a la agente que puede interponer el recurso jerárquico: [COMPLETAR: plazo y ante quién].",
-  "No inventes normas: lo que no esté en el expediente va como [COMPLETAR]. La resolución no tiene modelo del área: validar.",
+  "No inventes normas: lo que no esté en el expediente va como [COMPLETAR]. La resolución sigue la estructura de los demás modelos del área (no hay uno propio): adecuala al recurso y al dictamen.",
 ].join(" ")
 
 const recurso = (op: { codigo: string; area: "BONIF" | "MEDLAB"; oficina: string; pasos_actuales: number | null }): TramiteSemilla => ({

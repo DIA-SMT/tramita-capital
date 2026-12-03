@@ -208,7 +208,7 @@ values
   'Asignaciones familiares', 'heart-handshake',
   'Ordenanza N.º 546/75 de Asignaciones Familiares y su Decreto Reglamentario N.º 584/SEH/75. Competencia: Decreto N.º 143/G/79, art. 2º (según los modelos de resolución del Área Bonificaciones). Los importes los determina Liquidación de Haberes y se ven en el recibo de sueldo: no se publican en el formulario. Hijo/a con discapacidad: Ordenanza N.º 546/75, art. 9º. El Certificado Único de Discapacidad lo otorga la Junta Evaluadora; la asignación se paga sin límite de edad mientras esté vigente. Se presenta solo el certificado nuevo y va al legajo.',
   '[{"clave":"cud","nombre":"Certificado Único de Discapacidad (CUD) nuevo","descripcion":"Vigente, con la consulta de autenticidad","obligatorio":true}]'::jsonb,
-  '[{"clave":"familiar","etiqueta":"Apellido y nombre del hijo/a","tipo":"texto","obligatorio":true},{"clave":"dni_familiar","etiqueta":"DNI del hijo/a","tipo":"texto","obligatorio":true},{"clave":"vencimiento_cud","etiqueta":"Nueva fecha de actualización del CUD","tipo":"fecha","obligatorio":true,"ayuda":"La que figura en el certificado nuevo"},{"clave":"observaciones","etiqueta":"Observaciones","tipo":"texto_largo","obligatorio":false,"ayuda":"No incluyas diagnósticos: el CUD ya los contiene"}]'::jsonb,
+  '[{"clave":"familiar","etiqueta":"Apellido y nombre del hijo/a","tipo":"texto","obligatorio":true},{"clave":"dni_familiar","etiqueta":"DNI del hijo/a","tipo":"texto","obligatorio":true},{"clave":"fecha_nacimiento","etiqueta":"Fecha de nacimiento del hijo/a","tipo":"fecha","obligatorio":true},{"clave":"vencimiento_cud","etiqueta":"Nueva fecha de validez del CUD","tipo":"fecha","obligatorio":true,"ayuda":"La que figura en el certificado nuevo"},{"clave":"observaciones","etiqueta":"Observaciones","tipo":"texto_largo","obligatorio":false,"ayuda":"No incluyas diagnósticos: el CUD ya los contiene"}]'::jsonb,
   5, 68, 'alta', true, true,
   '014', 'Área Bonificaciones', null, array['cud']::text[],
   false, 'RECON-BONIF', '{}'::text[], false, null
@@ -239,7 +239,7 @@ values
   'ASIG-PRENATAL', 'Asignación familiar prenatal (agente embarazada)',
   'Pago de la asignación prenatal durante el embarazo. La pide la agente embarazada.',
   'Asignaciones familiares', 'heart-pulse',
-  'Ordenanza N.º 546/75 de Asignaciones Familiares y su Decreto Reglamentario N.º 584/SEH/75. Competencia: Decreto N.º 143/G/79, art. 2º (según los modelos de resolución del Área Bonificaciones). Los importes los determina Liquidación de Haberes y se ven en el recibo de sueldo: no se publican en el formulario. En el pago por nacimiento y por hijo/a, el dictamen modelo cita la Ordenanza N.º 546/75, arts. 2º, 6º y 8º, y el Decreto Reglamentario N.º 584/75, arts. 3º, 5º, 7º y 15; el art. 6º de la Ordenanza exige una antigüedad y un plazo para solicitar la asignación. El Formulario 14 cita además la Ordenanza N.º 646/86, los Decretos N.º 302/90, 550/86 y 557/99, la Ley N.º 24.195 y el Dictamen de Fiscalía Municipal N.º 19963 (el área confirmó que se suman a la normativa). [COMPLETAR por Capital Humano: antigüedad mínima y plazo para solicitar]. Prenatal: no se exige un mínimo de semanas de gestación; se presentan la ecografía y el certificado médico con FUM y FPP, y Medicina Laboral cita a la persona gestante para el examen físico. [COMPLETAR por Capital Humano: período de liquidación].',
+  'Ordenanza N.º 546/75 de Asignaciones Familiares y su Decreto Reglamentario N.º 584/SEH/75. Competencia: Decreto N.º 143/G/79, art. 2º (según los modelos de resolución del Área Bonificaciones). Los importes los determina Liquidación de Haberes y se ven en el recibo de sueldo: no se publican en el formulario. En el pago por nacimiento y por hijo/a, el dictamen modelo cita la Ordenanza N.º 546/75, arts. 2º, 6º y 8º, y el Decreto Reglamentario N.º 584/75, arts. 3º, 5º, 7º y 15; el art. 6º de la Ordenanza exige una antigüedad y un plazo para solicitar la asignación. El Formulario 14 cita además la Ordenanza N.º 646/86, los Decretos N.º 302/90, 550/86 y 557/99, la Ley N.º 24.195 y el Dictamen de Fiscalía Municipal N.º 19963 (el área confirmó que se suman a la normativa). [COMPLETAR por Capital Humano: antigüedad mínima y plazo para solicitar]. Prenatal: no se exige un mínimo de semanas de gestación; se presentan la ecografía y el certificado médico con FUM y FPP, y Medicina Laboral cita a la persona gestante para el examen físico. Se liquida por mensualidades completas durante un máximo de nueve (9) meses (Ordenanza N.º 546/75, art. 5º, y Decreto Reglamentario N.º 584/75, art. 4º).',
   '[{"clave":"certificado_medico_fpp","nombre":"Certificado médico con fecha de última menstruación (FUM) y fecha probable de parto (FPP)","obligatorio":true},{"clave":"ecografia","nombre":"Ecografía","obligatorio":true}]'::jsonb,
   '[{"clave":"fecha_probable_parto","etiqueta":"Fecha probable de parto","tipo":"fecha","obligatorio":true}]'::jsonb,
   10, 68, 'normal', true, true,
@@ -250,7 +250,7 @@ values
   'ASIG-PRENATAL-VARON', 'Asignación familiar prenatal (cónyuge o conviviente embarazada)',
   'Pago de la asignación prenatal durante el embarazo de tu cónyuge o conviviente.',
   'Asignaciones familiares', 'heart-pulse',
-  'Ordenanza N.º 546/75 de Asignaciones Familiares y su Decreto Reglamentario N.º 584/SEH/75. Competencia: Decreto N.º 143/G/79, art. 2º (según los modelos de resolución del Área Bonificaciones). Los importes los determina Liquidación de Haberes y se ven en el recibo de sueldo: no se publican en el formulario. En el pago por nacimiento y por hijo/a, el dictamen modelo cita la Ordenanza N.º 546/75, arts. 2º, 6º y 8º, y el Decreto Reglamentario N.º 584/75, arts. 3º, 5º, 7º y 15; el art. 6º de la Ordenanza exige una antigüedad y un plazo para solicitar la asignación. El Formulario 14 cita además la Ordenanza N.º 646/86, los Decretos N.º 302/90, 550/86 y 557/99, la Ley N.º 24.195 y el Dictamen de Fiscalía Municipal N.º 19963 (el área confirmó que se suman a la normativa). [COMPLETAR por Capital Humano: antigüedad mínima y plazo para solicitar]. Prenatal: no se exige un mínimo de semanas de gestación; se presentan la ecografía y el certificado médico con FUM y FPP, y Medicina Laboral cita a la persona gestante para el examen físico. [COMPLETAR por Capital Humano: período de liquidación].',
+  'Ordenanza N.º 546/75 de Asignaciones Familiares y su Decreto Reglamentario N.º 584/SEH/75. Competencia: Decreto N.º 143/G/79, art. 2º (según los modelos de resolución del Área Bonificaciones). Los importes los determina Liquidación de Haberes y se ven en el recibo de sueldo: no se publican en el formulario. En el pago por nacimiento y por hijo/a, el dictamen modelo cita la Ordenanza N.º 546/75, arts. 2º, 6º y 8º, y el Decreto Reglamentario N.º 584/75, arts. 3º, 5º, 7º y 15; el art. 6º de la Ordenanza exige una antigüedad y un plazo para solicitar la asignación. El Formulario 14 cita además la Ordenanza N.º 646/86, los Decretos N.º 302/90, 550/86 y 557/99, la Ley N.º 24.195 y el Dictamen de Fiscalía Municipal N.º 19963 (el área confirmó que se suman a la normativa). [COMPLETAR por Capital Humano: antigüedad mínima y plazo para solicitar]. Prenatal: no se exige un mínimo de semanas de gestación; se presentan la ecografía y el certificado médico con FUM y FPP, y Medicina Laboral cita a la persona gestante para el examen físico. Se liquida por mensualidades completas durante un máximo de nueve (9) meses (Ordenanza N.º 546/75, art. 5º, y Decreto Reglamentario N.º 584/75, art. 4º).',
   '[{"clave":"certificado_medico_fpp","nombre":"Certificado médico con fecha de última menstruación (FUM) y fecha probable de parto (FPP)","obligatorio":true},{"clave":"ecografia","nombre":"Ecografía","obligatorio":true},{"clave":"acta_vinculo","nombre":"Acta de matrimonio o de unión convivencial","obligatorio":true},{"clave":"negativa_anses","nombre":"Negativa de ANSES de la madre","descripcion":"Certifica que la madre no percibe la asignación","obligatorio":true},{"clave":"certificado_empleador","nombre":"Certificado del empleador de la madre","descripcion":"Solo si trabaja: acredita que no percibe asignaciones familiares","obligatorio":false}]'::jsonb,
   '[{"clave":"familiar","etiqueta":"Apellido y nombre de tu cónyuge o conviviente","tipo":"texto","obligatorio":true},{"clave":"dni_familiar","etiqueta":"DNI de tu cónyuge o conviviente","tipo":"texto","obligatorio":true},{"clave":"cuil_familiar","etiqueta":"CUIL de tu cónyuge o conviviente","tipo":"texto","obligatorio":false,"ayuda":"El de la negativa de ANSES"},{"clave":"vinculo","etiqueta":"Vínculo","tipo":"seleccion","obligatorio":true,"opciones":["Matrimonio","Unión convivencial"]},{"clave":"fecha_probable_parto","etiqueta":"Fecha probable de parto","tipo":"fecha","obligatorio":true}]'::jsonb,
   10, 68, 'normal', true, true,
@@ -379,6 +379,17 @@ values
   false, 'RECON-MEDLAB', '{}'::text[], false, 'F'
 ),
 (
+  'LIC-ADOPCION', 'Licencia por adopción',
+  'Licencia para la vinculación (30 días) y para la guarda con fines de adopción (150 días corridos desde que te notifican la resolución judicial; 10 días más si son dos o más niños/as).',
+  'Licencias', 'baby',
+  'Decreto N.º 337/EH/77 (régimen de licencias). Adopción (respuesta del área del 02/12/2026): 30 días de vinculación y 150 días corridos de guarda desde la notificación de la resolución judicial, con 10 días adicionales si son dos o más niños/as. Rige para el personal de planta y el contratado. Competencia: Decreto N.º 337/77, art. 64. [COMPLETAR por Capital Humano: artículo aplicable y documentación de cada etapa].',
+  '[{"clave":"resolucion_judicial","nombre":"Resolución judicial","descripcion":"La de vinculación o la de guarda con fines de adopción, con la constancia de notificación","obligatorio":true}]'::jsonb,
+  '[{"clave":"etapa","etiqueta":"Etapa","tipo":"seleccion","obligatorio":true,"opciones":["Vinculación (30 días)","Guarda con fines de adopción (150 días)"]},{"clave":"fecha_notificacion","etiqueta":"Fecha en que te notificaron la resolución judicial","tipo":"fecha","obligatorio":true},{"clave":"cantidad_ninos","etiqueta":"Cantidad de niños/as","tipo":"numero","obligatorio":true,"ayuda":"Si son dos o más, corresponden 10 días más"},{"clave":"fecha_desde","etiqueta":"Desde qué día","tipo":"fecha","obligatorio":true},{"clave":"observaciones","etiqueta":"Observaciones","tipo":"texto_largo","obligatorio":false}]'::jsonb,
+  3, null, 'alta', true, true,
+  null, 'Departamento de Registro', null, '{}'::text[],
+  false, 'RECON-MEDLAB', '{}'::text[], false, null
+),
+(
   'RECON-BONIF', 'Recurso de reconsideración (Área Bonificaciones)',
   'Pedido de reconsideración de una resolución de Capital Humano. Se pide desde el trámite resuelto, dentro de los 8 días hábiles de la notificación.',
   'Recursos', 'scale',
@@ -413,7 +424,7 @@ on conflict (codigo) do update set
 -- (corte)
 
 -- Circuitos (se reemplazan completos)
-delete from public.pasos_circuito where tipo_tramite_id in (select id from public.tipos_tramite where codigo in ('BONIF-TIT-SEC', 'BONIF-TIT-TER', 'BONIF-TIT-UNI', 'BAJA-ESTUDIOS', 'BAJA-DIVORCIO', 'BAJA-FALLECIMIENTO', 'BAJA-PARTICULAR', 'ESC-FIN', 'ESC-FIN-EXT', 'ESC-INICIO', 'ESC-INICIO-EXT', 'ASIG-FAM-NUM', 'ASIG-HIJO', 'ASIG-HIJO-DISC', 'ASIG-HIJO-DISC-CUD', 'ASIG-MATRIMONIO', 'ASIG-NACIMIENTO', 'ASIG-PRENATAL', 'ASIG-PRENATAL-VARON', 'ASIG-CONYUGE', 'CAMBIO-DOMICILIO', 'CERT-TRABAJO', 'LIC-EXAMEN', 'LIC-ENFERMEDAD', 'LIC-ACCIDENTE', 'LIC-FAMILIAR-ENFERMO', 'LIC-FAMILIAR-DISC', 'MAT-PREPARTO', 'MAT-POSTPARTO', 'MAT-LACTANCIA', 'RECON-BONIF', 'RECON-MEDLAB'));
+delete from public.pasos_circuito where tipo_tramite_id in (select id from public.tipos_tramite where codigo in ('BONIF-TIT-SEC', 'BONIF-TIT-TER', 'BONIF-TIT-UNI', 'BAJA-ESTUDIOS', 'BAJA-DIVORCIO', 'BAJA-FALLECIMIENTO', 'BAJA-PARTICULAR', 'ESC-FIN', 'ESC-FIN-EXT', 'ESC-INICIO', 'ESC-INICIO-EXT', 'ASIG-FAM-NUM', 'ASIG-HIJO', 'ASIG-HIJO-DISC', 'ASIG-HIJO-DISC-CUD', 'ASIG-MATRIMONIO', 'ASIG-NACIMIENTO', 'ASIG-PRENATAL', 'ASIG-PRENATAL-VARON', 'ASIG-CONYUGE', 'CAMBIO-DOMICILIO', 'CERT-TRABAJO', 'LIC-EXAMEN', 'LIC-ENFERMEDAD', 'LIC-ACCIDENTE', 'LIC-FAMILIAR-ENFERMO', 'LIC-FAMILIAR-DISC', 'MAT-PREPARTO', 'MAT-POSTPARTO', 'MAT-LACTANCIA', 'LIC-ADOPCION', 'RECON-BONIF', 'RECON-MEDLAB'));
 insert into public.pasos_circuito
   (tipo_tramite_id, orden, nombre, area_id, accion, plazo_horas, instrucciones, controles, revisa, genera, permite_subsanacion, destino_final)
 select t.id, p.orden, p.nombre, a.id, p.accion::public.accion_paso, p.plazo_horas, p.instrucciones, p.controles, p.revisa, p.genera, p.permite_subsanacion, p.destino_final
@@ -670,10 +681,26 @@ from (values
    array['Informar la novedad a Liquidación de Haberes', 'Registrar la novedad en Civitas', 'Registrar el vencimiento del CUD para el aviso de renovación']::text[],
    array['Resolución firmada']::text[],
    array['Novedad a Liquidación de Haberes']::text[], false, 'Notificación electrónica al agente, incorporación al legajo digital y archivo'),
-  ('ASIG-HIJO-DISC-CUD', 1, 'Control del CUD y registro en Civitas', 'BONIF', 'notificacion', 48, null,
-   array['Controlar el Certificado Único de Discapacidad nuevo: vigencia, autenticidad y que corresponda al hijo/a', 'Verificar en Civitas que el/la agente ya cobre la asignación por hijo/a con discapacidad por ese hijo/a', 'Registrar en Civitas la nueva fecha de actualización del CUD', 'Verificar en Civitas que el/la agente tenga «Liquida SÍ» en su legajo y no tenga una baja cargada ni en curso']::text[],
+  ('ASIG-HIJO-DISC-CUD', 1, 'Control del CUD', 'BONIF', 'analisis', 48, null,
+   array['Controlar el Certificado Único de Discapacidad nuevo: vigencia, autenticidad (imprimir la consulta) y que corresponda al hijo/a', 'Verificar en Civitas que el/la agente ya cobre la asignación por hijo/a con discapacidad por ese hijo/a', 'Verificar en Civitas que el/la agente tenga «Liquida SÍ» en su legajo y no tenga una baja cargada ni en curso']::text[],
    array['Formulario', 'Certificado Único de Discapacidad (CUD) nuevo']::text[],
-   '{}'::text[], true, 'Notificación electrónica al agente, incorporación al legajo digital y archivo'),
+   '{}'::text[], true, null),
+  ('ASIG-HIJO-DISC-CUD', 2, 'Dictamen', 'DICT', 'dictamen', 48, null,
+   array['Controlar la documentación', 'Consultar en Civitas la situación de revista y la foja de servicios del/de la agente (ya no se adjuntan al expediente)', 'Dictaminar sobre la recepción del CUD actualizado y la continuidad del pago']::text[],
+   array['Formulario', 'Certificado Único de Discapacidad (CUD) nuevo']::text[],
+   array['Dictamen']::text[], true, null),
+  ('ASIG-HIJO-DISC-CUD', 3, 'Proyecto de resolución', 'BONIF', 'resolucion', 24, null,
+   array['Revisar el dictamen', 'Preparar el proyecto de resolución en el sentido del dictamen']::text[],
+   array['Dictamen', 'Formulario', 'Certificado Único de Discapacidad (CUD) nuevo']::text[],
+   array['Resolución']::text[], true, null),
+  ('ASIG-HIJO-DISC-CUD', 4, 'Control y firma de la resolución', 'DIR', 'firma', 24, null,
+   array['Controlar el proyecto y la documentación', 'Firmar la resolución (el número y la fecha se asignan al firmar)']::text[],
+   array['Resolución', 'Dictamen', 'Formulario', 'Certificado Único de Discapacidad (CUD) nuevo']::text[],
+   array['Resolución firmada']::text[], false, null),
+  ('ASIG-HIJO-DISC-CUD', 5, 'Novedad a Liquidación y cierre', 'BONIF', 'liquidacion', 24, null,
+   array['Informar la novedad a Liquidación de Haberes', 'Registrar la novedad en Civitas', 'Registrar en Civitas la nueva validez del CUD']::text[],
+   array['Resolución firmada']::text[],
+   array['Novedad a Liquidación de Haberes']::text[], false, 'Notificación electrónica al agente, incorporación al legajo digital y archivo'),
   ('ASIG-MATRIMONIO', 1, 'Control de documentación', 'BONIF', 'analisis', 48, null,
    array['Controlar la documentación adjunta', 'Controlar que se pida dentro del año de la celebración del matrimonio', 'Verificar en Civitas que el/la cónyuge no esté declarado/a en el grupo familiar o, si lo está, que figure en el ítem Asignación con código A (a cargo) o N (no genera asignación); si ya genera asignación, no corresponde el trámite', 'Verificar en Civitas que no se haya hecho lugar antes a la misma solicitud', 'Verificar en Civitas que el/la agente tenga «Liquida SÍ» en su legajo y no tenga una baja cargada ni en curso']::text[],
    array['Formulario', 'Acta de matrimonio']::text[],
@@ -906,6 +933,18 @@ from (values
    array['Cargar la licencia en Civitas (Ficha Legajo) y en la foja de servicios', 'Registrar la reducción horaria por lactancia en Civitas', 'Si corresponde el 50 % de los haberes o se agotaron las licencias, informar a Liquidación de Haberes para los descuentos']::text[],
    array['Resolución firmada']::text[],
    '{}'::text[], false, 'Notificación electrónica al agente, incorporación al legajo digital y archivo'),
+  ('LIC-ADOPCION', 1, 'Control y proyecto de resolución', 'REG', 'resolucion', 24, null,
+   array['Controlar la resolución judicial y la fecha de notificación', 'Calcular los días: 30 de vinculación, o 150 corridos de guarda desde la notificación; 10 más si son dos o más niños/as', 'Verificar en Civitas que el/la agente tenga «Liquida SÍ» en su legajo y no tenga una baja cargada ni en curso', 'Preparar el proyecto de resolución']::text[],
+   array['Formulario', 'Resolución judicial']::text[],
+   array['Resolución']::text[], true, null),
+  ('LIC-ADOPCION', 2, 'Control y firma de la resolución', 'DIR', 'firma', 24, null,
+   array['Controlar el proyecto y la documentación', 'Firmar la resolución (el número y la fecha se asignan al firmar)']::text[],
+   array['Resolución', 'Resolución judicial']::text[],
+   array['Resolución firmada']::text[], false, null),
+  ('LIC-ADOPCION', 3, 'Carga en Civitas y cierre', 'REG', 'notificacion', 24, null,
+   array['Tomar conocimiento del número y la fecha de la resolución', 'Cargar la licencia en Civitas (Ficha Legajo)']::text[],
+   array['Resolución firmada']::text[],
+   '{}'::text[], false, 'Notificación electrónica al agente, incorporación al legajo digital y archivo'),
   ('RECON-BONIF', 1, 'Dictamen sobre el recurso', 'DICT', 'dictamen', 48, null,
    array['Controlar que el recurso esté en término: 8 días hábiles desde la notificación (art. 25 de la OPA, Ordenanza N.º 731/82: hasta las 2 primeras horas del día hábil siguiente, es decir, hasta las 10)', 'Revisar el dictamen y la resolución recurridos (expediente de origen) y la documentación nueva', 'Analizar el fondo y dictaminar si se hace lugar o no, con el motivo']::text[],
    array['Formulario']::text[],
@@ -945,7 +984,7 @@ join public.areas a on a.codigo = p.area;
 -- (corte)
 
 -- Modelos (se reemplazan completos)
-delete from public.plantillas where tipo_tramite_id in (select id from public.tipos_tramite where codigo in ('BONIF-TIT-SEC', 'BONIF-TIT-TER', 'BONIF-TIT-UNI', 'BAJA-ESTUDIOS', 'BAJA-DIVORCIO', 'BAJA-FALLECIMIENTO', 'BAJA-PARTICULAR', 'ESC-FIN', 'ESC-FIN-EXT', 'ESC-INICIO', 'ESC-INICIO-EXT', 'ASIG-FAM-NUM', 'ASIG-HIJO', 'ASIG-HIJO-DISC', 'ASIG-HIJO-DISC-CUD', 'ASIG-MATRIMONIO', 'ASIG-NACIMIENTO', 'ASIG-PRENATAL', 'ASIG-PRENATAL-VARON', 'ASIG-CONYUGE', 'CAMBIO-DOMICILIO', 'CERT-TRABAJO', 'LIC-EXAMEN', 'LIC-ENFERMEDAD', 'LIC-ACCIDENTE', 'LIC-FAMILIAR-ENFERMO', 'LIC-FAMILIAR-DISC', 'MAT-PREPARTO', 'MAT-POSTPARTO', 'MAT-LACTANCIA', 'RECON-BONIF', 'RECON-MEDLAB'));
+delete from public.plantillas where tipo_tramite_id in (select id from public.tipos_tramite where codigo in ('BONIF-TIT-SEC', 'BONIF-TIT-TER', 'BONIF-TIT-UNI', 'BAJA-ESTUDIOS', 'BAJA-DIVORCIO', 'BAJA-FALLECIMIENTO', 'BAJA-PARTICULAR', 'ESC-FIN', 'ESC-FIN-EXT', 'ESC-INICIO', 'ESC-INICIO-EXT', 'ASIG-FAM-NUM', 'ASIG-HIJO', 'ASIG-HIJO-DISC', 'ASIG-HIJO-DISC-CUD', 'ASIG-MATRIMONIO', 'ASIG-NACIMIENTO', 'ASIG-PRENATAL', 'ASIG-PRENATAL-VARON', 'ASIG-CONYUGE', 'CAMBIO-DOMICILIO', 'CERT-TRABAJO', 'LIC-EXAMEN', 'LIC-ENFERMEDAD', 'LIC-ACCIDENTE', 'LIC-FAMILIAR-ENFERMO', 'LIC-FAMILIAR-DISC', 'MAT-PREPARTO', 'MAT-POSTPARTO', 'MAT-LACTANCIA', 'LIC-ADOPCION', 'RECON-BONIF', 'RECON-MEDLAB'));
 
 -- (corte)
 
@@ -1487,24 +1526,86 @@ San Miguel de Tucumán, {{fecha_resolucion}}
 El Expediente N.º {{numero_expediente}}, de fecha {{fecha_expediente}}, por el cual el/la agente {{agente}}, afiliado/a N.º {{legajo}}, dependiente de {{dependencia}}, y con prestación de servicios en {{reparticion}}, solicita el pago de la asignación familiar por hijo/a con discapacidad; y
 
 **CONSIDERANDO:**
-Que a fs. {{fs}}, obra solicitud de pago de la asignación familiar por hijo/a con discapacidad;
-Que a fs. {{fs}}, obra acta de nacimiento expedida por el Registro de Estado Civil y Capacidad de las Personas, correspondiente a {{familiar}}, DNI {{dni_familiar}};
-Que a fs. {{fs}}, obra Certificado Único de Discapacidad de {{familiar}}, con vencimiento el {{vencimiento_cud}}, controlado por el Departamento de Medicina Laboral;
-Que a fs. {{fs}}, obra certificación negativa de ANSES de {{progenitor}}, C.U.I.L. N.º {{cuil_progenitor}}, donde consta que no percibe asignaciones familiares;
+Que a fs. {{fs}}, obra solicitud de pago de la asignación por hijo/a con discapacidad;
+Que a fs. {{fs}}, obra el Certificado Único de Discapacidad emitido por la Junta Evaluadora en relación a {{familiar}}, DNI {{dni_familiar}}, nacido/a el {{fecha_nacimiento}}, con validez hasta el {{vencimiento_cud}};
+Que a fs. {{fs}}, obra acta de nacimiento expedida por el Registro de Estado Civil y Capacidad de las Personas, correspondiente a {{familiar}}, DNI {{dni_familiar}}, nacido/a el {{fecha_nacimiento}};
 Que se consultaron en el sistema Civitas la foja de servicios y la situación de revista del/de la agente;
-Que a fs. {{fs}}, obra dictamen de Asesoría Legal de la Dirección de Capital Humano, indicando que corresponde hacer lugar al pedido de pago de la asignación familiar por hijo/a con discapacidad{{en_relacion_a}}. Dicho pago debe efectuarse desde el mes de {{mes_anio_efecto}};
+Que a fs. {{fs}}, obra informe de competencia del Departamento de Medicina Laboral;
+Que a fs. {{fs}}, obra certificación negativa de ANSES de {{progenitor}}, C.U.I.L. N.º {{cuil_progenitor}}, donde consta que no percibe asignación universal por hijo y/o embarazo;
+Que a fs. {{fs}}, obra dictamen de Asesoría Legal de la Dirección de Capital Humano, indicando que aconseja hacer lugar al pago de la asignación por hijo/a con discapacidad, solicitada por el/la agente, con respecto a su hijo/a {{familiar}}, DNI {{dni_familiar}}, nacido/a el {{fecha_nacimiento}}. Dicho pago deberá efectuarse a partir de {{mes_anio_efecto}};
 
 Por lo expuesto y en ejercicio de la competencia que le acuerda el Decreto N.º 143/G/79, artículo 2º;
 
 **LA DIRECTORA DE CAPITAL HUMANO**
 **R E S U E L V E:**
 
-**Artículo 1º:** Hacer lugar al pedido y otorgar el pago de la asignación familiar por hijo/a con discapacidad al/a la agente {{agente}}, afiliado/a N.º {{legajo}}, dependiente de {{dependencia}}, con prestación de servicios en {{reparticion}}{{en_relacion_a}}, y a partir de {{mes_anio_efecto}}, en atención a las razones invocadas en los considerandos que anteceden.
+**Artículo 1º:** Hacer lugar al pedido y otorgar el pago de la asignación familiar por hijo/a con discapacidad al/a la agente {{agente}}, afiliado/a N.º {{legajo}}, dependiente de {{dependencia}}, con prestación de servicios en {{reparticion}}, en relación a {{familiar}}, DNI {{dni_familiar}}, nacido/a el {{fecha_nacimiento}}, con validez hasta el {{vencimiento_cud}}, y a partir de {{mes_anio_efecto}}, en atención a las razones invocadas en los considerandos que anteceden.
 
 **Artículo 2º:** Registrar la presente Resolución en el Registro de Resoluciones de la Dirección de Capital Humano.
 
 **Artículo 3º:** Notificar al/a la agente por medio del sistema de expedientes electrónicos, con constancia de fecha en el expediente. Notificado/a, archívese.',
-  'Las referencias "a fs." tomalas de la numeración de fojas del expediente. Si el sentido indicado es NO hacer lugar, el Artículo 1º dice "No hacer lugar al pedido..." con los fundamentos del dictamen, y se omite el porcentaje o la fecha de efecto. Concordá el género (el/la agente) con los datos del agente. El pago rige desde el mes de la solicitud (fecha del expediente) salvo que el dictamen diga otra cosa. Expediente RESERVADO: no transcribas diagnósticos; referí a "la documentación médica obrante". Usá "hijo/a con discapacidad", nunca "discapacitado". {{en_relacion_a}}: ", en relación a [hijo/a], DNI [dni]". Sin modelo propio de resolución: sigue el de nacimiento y por hijo/a; validar con el área.'
+  'Las referencias "a fs." tomalas de la numeración de fojas del expediente. Si el sentido indicado es NO hacer lugar, el Artículo 1º dice "No hacer lugar al pedido..." con los fundamentos del dictamen, y se omite el porcentaje o la fecha de efecto. Concordá el género (el/la agente) con los datos del agente. El pago rige desde el mes de la solicitud (fecha del expediente) salvo que el dictamen diga otra cosa. Expediente RESERVADO: no transcribas diagnósticos; referí a "la documentación médica obrante". Usá "hijo/a con discapacidad", nunca "discapacitado". {{progenitor}} y {{cuil_progenitor}} salen del formulario (el otro progenitor). Modelo del Área Bonificaciones (03/12/2026).'
+),
+(
+  'ASIG-HIJO-DISC-CUD', 'dictamen', 'Dictamen sobre la actualización del CUD',
+  'Municipalidad de San Miguel de Tucumán · Dirección de Capital Humano · Asesoría Legal
+San Miguel de Tucumán, {{fecha}}
+
+EXPEDIENTE: {{numero_expediente}}
+FECHA: {{fecha_expediente}}
+DEPENDENCIA: {{dependencia}}
+CAUSANTE: {{agente}}, AF {{legajo}}
+ASUNTO: RECEPCIÓN DEL CERTIFICADO ÚNICO DE DISCAPACIDAD ACTUALIZADO
+
+A la Dirección de Capital Humano
+S/D
+
+**DICTAMEN**
+
+Vienen las presentes actuaciones a este servicio jurídico, por medio de las cuales el/la agente {{agente}}, afiliado/a N.º {{legajo}}, dependiente de {{dependencia}}, solicita la recepción del Certificado Único de Discapacidad actualizado de su hijo/a, para la continuidad del pago de la asignación familiar por hijo/a con discapacidad.
+
+I. Documentación obrante en el expediente y normativa aplicable.-
+A fs. {{fs}}, obra la solicitud de continuidad del pago de la asignación familiar por hijo/a con discapacidad.
+A fs. {{fs}}, obra el Certificado Único de Discapacidad en relación a {{familiar}}, D.N.I. {{dni_familiar}}, nacido/a el {{fecha_nacimiento}}, con validez hasta el {{vencimiento_cud}}, y la impresión de la consulta sobre su autenticidad.
+Según los antecedentes laborales y la situación de revista del/de la agente consultados en el sistema Civitas, percibe la asignación familiar por hijo/a con discapacidad en relación a {{familiar}}.
+
+La normativa aplicable es: la Ordenanza N.º 546/75, artículos N.º 2, 8 y 9, y el Decreto Reglamentario N.º 584/75, artículos N.º 7, 8 y 15.
+
+II. Análisis.-
+Entrando a analizar los presentes autos, surge que el/la agente acredita la vigencia del Certificado Único de Discapacidad de su hijo/a (fs. {{fs}}), cuya autenticidad consta en la consulta agregada, con validez hasta el {{vencimiento_cud}}.
+
+Por ello y según lo considerado, se aconseja ADMITIR LA RECEPCIÓN del CERTIFICADO ÚNICO DE DISCAPACIDAD presentado por el/la agente {{agente}}, afiliado/a N.º {{legajo}}, con respecto a su hijo/a {{familiar}}, D.N.I. {{dni_familiar}}, nacido/a el {{fecha_nacimiento}}, con validez hasta el {{vencimiento_cud}}, y la continuidad del pago de la asignación a partir de {{mes_anio_efecto}}.
+
+Tal es mi dictamen.',
+  'El dictamen no lleva número. {{fecha}} es la fecha de hoy. Las referencias "A fs." tomalas de la numeración de fojas del expediente; la planta, el vínculo y la fecha de alta salen de la consulta de Civitas (si no están en el expediente, [COMPLETAR]). Si la documentación no alcanza para hacer lugar, no lo aconsejes: señalá qué falta. Concordá el género (el/la agente) con los datos del agente. Expediente RESERVADO: no transcribas diagnósticos; referí a "la documentación médica obrante". Usá "hijo/a con discapacidad", nunca "discapacitado". Sigue la estructura de los dictámenes de Asesoría Legal: no hay modelo propio.'
+),
+(
+  'ASIG-HIJO-DISC-CUD', 'resolucion', 'Resolución de recepción del CUD actualizado',
+  'RESOLUCIÓN N.º {{numero_resolucion}}
+Municipalidad de San Miguel de Tucumán · Dirección de Capital Humano · Área Bonificaciones
+San Miguel de Tucumán, {{fecha_resolucion}}
+
+**VISTO:**
+El Expediente N.º {{numero_expediente}}, de fecha {{fecha_expediente}}, por el cual el/la agente {{agente}}, afiliado/a N.º {{legajo}}, dependiente de {{dependencia}}, y con prestación de servicios en {{reparticion}}, solicita la recepción del Certificado Único de Discapacidad actualizado de su hijo/a; y
+
+**CONSIDERANDO:**
+Que a fs. {{fs}}, obra la solicitud de continuidad del pago de la asignación familiar por hijo/a con discapacidad;
+Que a fs. {{fs}}, obra el Certificado Único de Discapacidad emitido por la Junta Evaluadora en relación a {{familiar}}, DNI {{dni_familiar}}, nacido/a el {{fecha_nacimiento}}, con validez hasta el {{vencimiento_cud}};
+Que se consultaron en el sistema Civitas la foja de servicios y la situación de revista del/de la agente;
+Que a fs. {{fs}}, obra impresión de la consulta sobre la autenticidad del Certificado Único de Discapacidad;
+Que a fs. {{fs}}, obra dictamen de Asesoría Legal de la Dirección de Capital Humano, indicando que aconseja admitir la recepción del Certificado Único de Discapacidad, solicitada por el/la agente, con respecto a su hijo/a {{familiar}}, DNI {{dni_familiar}}, nacido/a el {{fecha_nacimiento}}, con validez hasta el {{vencimiento_cud}};
+
+Por lo expuesto y en ejercicio de la competencia que le acuerda el Decreto N.º 143/G/79, artículo 2º;
+
+**LA DIRECTORA DE CAPITAL HUMANO**
+**R E S U E L V E:**
+
+**Artículo 1º:** Hacer lugar al pedido y admitir la recepción del Certificado Único de Discapacidad al/a la agente {{agente}}, afiliado/a N.º {{legajo}}, dependiente de {{dependencia}}, con prestación de servicios en {{reparticion}}, perteneciente a {{familiar}}, DNI {{dni_familiar}}, nacido/a el {{fecha_nacimiento}}, con validez hasta el {{vencimiento_cud}}, y a partir de {{mes_anio_efecto}}, en atención a las razones invocadas en los considerandos que anteceden.
+
+**Artículo 2º:** Registrar la presente Resolución en el Registro de Resoluciones de la Dirección de Capital Humano.
+
+**Artículo 3º:** Notificar al/a la agente por medio del sistema de expedientes electrónicos, con constancia de fecha en el expediente. Notificado/a, archívese.',
+  'Las referencias "a fs." tomalas de la numeración de fojas del expediente. Si el sentido indicado es NO hacer lugar, el Artículo 1º dice "No hacer lugar al pedido..." con los fundamentos del dictamen, y se omite el porcentaje o la fecha de efecto. Concordá el género (el/la agente) con los datos del agente. El pago rige desde el mes de la solicitud (fecha del expediente) salvo que el dictamen diga otra cosa. Expediente RESERVADO: no transcribas diagnósticos; referí a "la documentación médica obrante". Usá "hijo/a con discapacidad", nunca "discapacitado". Modelo del Área Bonificaciones (03/12/2026).'
 ),
 (
   'ASIG-MATRIMONIO', 'dictamen', 'Dictamen sobre asignación por matrimonio',
@@ -1607,7 +1708,16 @@ Por ello, y conforme a lo considerado, se aconseja HACER LUGAR al/a la agente {{
 
 Tal es mi dictamen.',
   'El dictamen no lleva número. {{fecha}} es la fecha de hoy. Las referencias "A fs." tomalas de la numeración de fojas del expediente; la planta, el vínculo y la fecha de alta salen de la consulta de Civitas (si no están en el expediente, [COMPLETAR]). Si la documentación no alcanza para hacer lugar, no lo aconsejes: señalá qué falta. Concordá el género (el/la agente) con los datos del agente. Los hijos/as salen del campo "Hijos/as" del formulario. {{hijos}}: cada uno como "[apellido y nombre], DNI [dni], nacido/a el [fecha]", separados por punto y coma y con "y" antes del último. Si son varios, pasá a plural las frases que los nombran ("las actas de nacimiento ... correspondientes a", "sus hijos/as"). {{en_relacion_a}}: ", respecto de su hijo/a {{hijos}}" (con varios, ", respecto de sus hijos/as {{hijos}}"); en un parto múltiple corresponde un pago único por cada hijo/a. Si la antigüedad o el plazo no surgen del expediente, no los afirmes: marcá [REVISAR: antigüedad y plazo del art. 6º Ord. N.º 546/75]. Si se acompaña CUD, mencionalo sin transcribir diagnóstico. Si en el formulario pide también la asignación mensual por hijo/a ("Sí"): {{y_por_hijo}} es " y por hijo/a" (en el párrafo que aconseja, en mayúsculas: " Y AL PAGO DE LA ASIGNACIÓN FAMILIAR POR HIJO/A"), y {{analisis_por_hijo}} es un párrafo que analiza que, con la misma acta de nacimiento (fs. {{fs}}), el/la agente acredita el vínculo con {{hijos}}, que de la consulta en Civitas no surge que perciba por él/ella la asignación por hijo/a (si no surge del expediente, [REVISAR: grupo familiar en Civitas]) y que su pago es mensual, desde el mes de la solicitud. Si no la pide ("No"), {{y_por_hijo}} queda vacío y se borra el párrafo de {{analisis_por_hijo}}. Si pide también la familia numerosa, enumerá las asignaciones con comas y una sola "y" ("por nacimiento, por hijo/a y por familia numerosa"). Si en el formulario pide también la asignación por familia numerosa ("Sí"): {{y_familia_numerosa}} es " y por familia numerosa" (en el párrafo que aconseja, en mayúsculas: " Y POR FAMILIA NUMEROSA"), y {{analisis_familia_numerosa}} es un párrafo que, con la consulta del grupo familiar en Civitas, analiza que se trata del tercer hijo/a o más, que ninguno de los tres pasa los 21 años y que los mayores de 15 perciben la asignación por escolaridad (si no surge del expediente, [REVISAR: grupo familiar en Civitas]). Si no la pide, {{y_familia_numerosa}} queda vacío y se borra el párrafo de {{analisis_familia_numerosa}}.'
-),
+)
+) as p(codigo, tipo, nombre, cuerpo, instrucciones)
+join public.tipos_tramite t on t.codigo = p.codigo;
+
+-- (corte)
+
+-- Modelos, 3 de 4
+insert into public.plantillas (tipo_tramite_id, tipo_documento, nombre, cuerpo, instrucciones_ia)
+select t.id, p.tipo::public.tipo_actuacion, p.nombre, p.cuerpo, p.instrucciones
+from (values
 (
   'ASIG-NACIMIENTO', 'resolucion', 'Resolución de asignación por nacimiento',
   'RESOLUCIÓN N.º {{numero_resolucion}}
@@ -1703,17 +1813,8 @@ Por lo expuesto y en ejercicio de la competencia que le acuerda el Decreto N.º 
 **Artículo 2º:** Registrar la presente Resolución en el Registro de Resoluciones de la Dirección de Capital Humano.
 
 **Artículo 3º:** Notificar al/a la agente por medio del sistema de expedientes electrónicos, con constancia de fecha en el expediente. Notificado/a, archívese.',
-  'Las referencias "a fs." tomalas de la numeración de fojas del expediente. Si el sentido indicado es NO hacer lugar, el Artículo 1º dice "No hacer lugar al pedido..." con los fundamentos del dictamen, y se omite el porcentaje o la fecha de efecto. Concordá el género (el/la agente) con los datos del agente. El pago rige desde el mes de la solicitud (fecha del expediente) salvo que el dictamen diga otra cosa. Expediente RESERVADO: no transcribas datos de salud; referí a "la documentación médica obrante". {{en_relacion_a}} queda vacío.'
-)
-) as p(codigo, tipo, nombre, cuerpo, instrucciones)
-join public.tipos_tramite t on t.codigo = p.codigo;
-
--- (corte)
-
--- Modelos, 3 de 4
-insert into public.plantillas (tipo_tramite_id, tipo_documento, nombre, cuerpo, instrucciones_ia)
-select t.id, p.tipo::public.tipo_actuacion, p.nombre, p.cuerpo, p.instrucciones
-from (values
+  'Las referencias "a fs." tomalas de la numeración de fojas del expediente. Si el sentido indicado es NO hacer lugar, el Artículo 1º dice "No hacer lugar al pedido..." con los fundamentos del dictamen, y se omite el porcentaje o la fecha de efecto. Concordá el género (el/la agente) con los datos del agente. El pago rige desde el mes de la solicitud (fecha del expediente) salvo que el dictamen diga otra cosa. Al final del Artículo 1º, después de la fecha, agregá ", por mensualidades completas y durante un máximo de nueve (9) meses" (Ordenanza N.º 546/75, art. 5º, y Decreto Reglamentario N.º 584/75, art. 4º). Expediente RESERVADO: no transcribas datos de salud; referí a "la documentación médica obrante". {{en_relacion_a}} queda vacío.'
+),
 (
   'ASIG-PRENATAL-VARON', 'dictamen', 'Dictamen sobre asignación prenatal (cónyuge o conviviente)',
   'Municipalidad de San Miguel de Tucumán · Dirección de Capital Humano · Asesoría Legal
@@ -1778,7 +1879,7 @@ Por lo expuesto y en ejercicio de la competencia que le acuerda el Decreto N.º 
 **Artículo 2º:** Registrar la presente Resolución en el Registro de Resoluciones de la Dirección de Capital Humano.
 
 **Artículo 3º:** Notificar al/a la agente por medio del sistema de expedientes electrónicos, con constancia de fecha en el expediente. Notificado/a, archívese.',
-  'Las referencias "a fs." tomalas de la numeración de fojas del expediente. Si el sentido indicado es NO hacer lugar, el Artículo 1º dice "No hacer lugar al pedido..." con los fundamentos del dictamen, y se omite el porcentaje o la fecha de efecto. Concordá el género (el/la agente) con los datos del agente. El pago rige desde el mes de la solicitud (fecha del expediente) salvo que el dictamen diga otra cosa. Expediente RESERVADO: no transcribas datos de salud; referí a "la documentación médica obrante". {{vinculo_acta}} es "matrimonio" o "unión convivencial". {{en_relacion_a}}: ", en relación al embarazo de [cónyuge o conviviente], DNI [dni]".'
+  'Las referencias "a fs." tomalas de la numeración de fojas del expediente. Si el sentido indicado es NO hacer lugar, el Artículo 1º dice "No hacer lugar al pedido..." con los fundamentos del dictamen, y se omite el porcentaje o la fecha de efecto. Concordá el género (el/la agente) con los datos del agente. El pago rige desde el mes de la solicitud (fecha del expediente) salvo que el dictamen diga otra cosa. Al final del Artículo 1º, después de la fecha, agregá ", por mensualidades completas y durante un máximo de nueve (9) meses" (Ordenanza N.º 546/75, art. 5º, y Decreto Reglamentario N.º 584/75, art. 4º). Expediente RESERVADO: no transcribas datos de salud; referí a "la documentación médica obrante". {{vinculo_acta}} es "matrimonio" o "unión convivencial". {{en_relacion_a}}: ", en relación al embarazo de [cónyuge o conviviente], DNI [dni]".'
 ),
 (
   'ASIG-CONYUGE', 'dictamen', 'Dictamen sobre asignación por cónyuge',
@@ -1985,7 +2086,16 @@ El/la agente hará uso de los días de licencia según necesidad; serán auditad
 Al finalizar el período de licencia otorgado, el/la agente deberá acreditar ante este Departamento la documentación de las medidas de rehabilitación y prestaciones realizadas que justifiquen su uso para los fines invocados, a fin de emitir la constancia de conclusión del presente expediente.
 Atentamente.-',
   'Expediente RESERVADO: no transcribas diagnósticos; el carácter de la discapacidad es "parcial" o "total" y "transitoria" o "permanente", según el certificado. Usá "con discapacidad", nunca "discapacitado". Si el inciso del art. 4º no surge de la evaluación, [COMPLETAR: inciso]. Modelo real del área.'
-),
+)
+) as p(codigo, tipo, nombre, cuerpo, instrucciones)
+join public.tipos_tramite t on t.codigo = p.codigo;
+
+-- (corte)
+
+-- Modelos, 4 de 4
+insert into public.plantillas (tipo_tramite_id, tipo_documento, nombre, cuerpo, instrucciones_ia)
+select t.id, p.tipo::public.tipo_actuacion, p.nombre, p.cuerpo, p.instrucciones
+from (values
 (
   'LIC-FAMILIAR-DISC', 'dictamen', 'Dictamen sobre licencia especial por familiar con discapacidad',
   'Municipalidad de San Miguel de Tucumán · Dirección de Capital Humano · Asesoría Legal
@@ -2109,16 +2219,7 @@ Por ello, y de conformidad con las facultades conferidas por el artículo 64 del
 
 **Artículo 3º:** Notificar al/a la agente por medio del sistema de expedientes electrónicos, con constancia de fecha en el expediente. Notificado/a, archívese.',
   'Las referencias "a fs." tomalas de la numeración de fojas del expediente. Si el sentido indicado es NO hacer lugar, el Artículo 1º dice "No hacer lugar al pedido..." con los fundamentos del dictamen, y se omite el porcentaje o la fecha de efecto. Concordá el género (el/la agente) con los datos del agente. Expediente RESERVADO: no transcribas diagnósticos ni datos de salud; referí a "la documentación médica obrante". Las fechas desde y hasta y la cantidad de días salen de la licencia médica (Formulario 16) que emitió el médico auditor; si no están, [COMPLETAR]. La categoría y el agrupamiento salen de la situación de revista de Civitas; si no están en el expediente, [COMPLETAR]. Si no hubo licencia preparto (parto anticipado), eliminá el considerando de la resolución de preparto. Si en el formulario pide también la hora de lactancia ("Sí"): {{y_lactancia}} es ", y permiso de lactancia de una (1) hora diaria"; {{considerando_lactancia}} es "Que la agente hizo uso de la opción legal de gozar del permiso de lactancia previsto en el Decreto N.º 337/77, art. 39 (véase su manifestación a fs. {{fs}});"; {{articulo_lactancia}} es "**Artículo 2º:** CONCEDER a la agente permiso de lactancia de una (1) hora diaria, al inicio o al final de la jornada laboral, durante un (1) año a partir de la finalización de la licencia postparto, por los considerandos que anteceden.", y los artículos siguientes pasan a ser 3º y 4º. Si no la pide ("No"), {{y_lactancia}} queda vacío y se borran las líneas de {{considerando_lactancia}} y de {{articulo_lactancia}}. Modelo real del área.'
-)
-) as p(codigo, tipo, nombre, cuerpo, instrucciones)
-join public.tipos_tramite t on t.codigo = p.codigo;
-
--- (corte)
-
--- Modelos, 4 de 4
-insert into public.plantillas (tipo_tramite_id, tipo_documento, nombre, cuerpo, instrucciones_ia)
-select t.id, p.tipo::public.tipo_actuacion, p.nombre, p.cuerpo, p.instrucciones
-from (values
+),
 (
   'MAT-LACTANCIA', 'resolucion', 'Resolución de permiso de lactancia',
   'RESOLUCIÓN N.º {{numero_resolucion}}
@@ -2145,6 +2246,32 @@ Por ello, y en ejercicio de las facultades conferidas por el Decreto N.º E-H 33
 
 **Artículo 3º:** Notificar al/a la agente por medio del sistema de expedientes electrónicos, con constancia de fecha en el expediente. Notificado/a, archívese.',
   'Las referencias "a fs." tomalas de la numeración de fojas del expediente. Si el sentido indicado es NO hacer lugar, el Artículo 1º dice "No hacer lugar al pedido..." con los fundamentos del dictamen, y se omite el porcentaje o la fecha de efecto. Concordá el género (el/la agente) con los datos del agente. Si no constan las resoluciones de preparto o postparto, eliminá lo que falte o marcá [COMPLETAR]. Modelo real del área.'
+),
+(
+  'LIC-ADOPCION', 'resolucion', 'Resolución de licencia por adopción',
+  'RESOLUCIÓN N.º {{numero_resolucion}}
+Municipalidad de San Miguel de Tucumán · Dirección de Capital Humano · Departamento de Registro
+San Miguel de Tucumán, {{fecha_resolucion}}
+
+**VISTO:**
+El Expediente N.º {{numero_expediente}}, por el cual el/la agente {{agente}}, afiliado/a N.º {{legajo}}, solicita licencia por adopción, en la etapa de {{etapa}}, a partir del {{fecha_desde}}; y
+
+**CONSIDERANDO:**
+Que a fs. {{fs}}, obra la resolución judicial de {{etapa}}, notificada al/a la agente el {{fecha_notificacion}};
+Que corresponden {{dias}} días corridos de licencia{{dias_adicionales}};
+Que se consultó en el sistema Civitas la situación de revista del/de la agente;
+
+Por lo expuesto y en ejercicio de la competencia que le acuerda el Decreto N.º 337/77, art. 64;
+
+**LA DIRECTORA DE CAPITAL HUMANO**
+**R E S U E L V E:**
+
+**Artículo 1º:** Hacer lugar a la licencia por adopción, en la etapa de {{etapa}}, por {{dias}} días corridos desde el {{fecha_desde}} hasta el {{fecha_hasta}}, a {{agente}}, afiliado/a N.º {{legajo}}, categoría {{categoria}}, agrupamiento {{agrupamiento}}, dependiente de {{dependencia}}, con prestación de servicios en {{reparticion}}, conforme a los considerandos.
+
+**Artículo 2º:** Registrar la presente Resolución en el Registro de Resoluciones de la Dirección de Capital Humano.
+
+**Artículo 3º:** Notificar al/a la agente por medio del sistema de expedientes electrónicos, con constancia de fecha en el expediente. Notificado/a, archívese.',
+  'Las referencias "a fs." tomalas de la numeración de fojas del expediente. Si el sentido indicado es NO hacer lugar, el Artículo 1º dice "No hacer lugar al pedido..." con los fundamentos del dictamen, y se omite el porcentaje o la fecha de efecto. Concordá el género (el/la agente) con los datos del agente. Expediente RESERVADO: no transcribas diagnósticos ni datos de salud; referí a "la documentación médica obrante". Las fechas desde y hasta y la cantidad de días salen de la licencia médica (Formulario 16) que emitió el médico auditor; si no están, [COMPLETAR]. La categoría y el agrupamiento salen de la situación de revista de Civitas; si no están en el expediente, [COMPLETAR]. {{etapa}} es "vinculación" o "guarda con fines de adopción" según el formulario. {{dias}}: 30 en la vinculación; 150 en la guarda, corridos desde la notificación de la resolución judicial; {{dias_adicionales}} es ", más diez (10) días por tratarse de dos o más niños/as" si la cantidad es 2 o más (y {{dias}} suma esos 10); si no, queda vacío. {{fecha_hasta}} sale de sumar los días a {{fecha_desde}}. No transcribas datos de los niños/as más allá de lo necesario. Sin modelo del área: validar.'
 ),
 (
   'RECON-BONIF', 'dictamen', 'Dictamen sobre el recurso de reconsideración',
@@ -2179,7 +2306,7 @@ Entrando a analizar la cuestión planteada, resulta que el/la agente interpone R
 Por todo lo anteriormente expuesto y de conformidad a lo considerado, aconsejo {{conclusion}} al pedido de Reconsideración interpuesto por el/la agente {{agente}}, afiliado/a N.º {{legajo}}, dependiente de {{dependencia}}{{en_consecuencia}}.
 
 Tal es mi dictamen.',
-  'El dictamen no lleva número. {{fecha}} es la fecha de hoy. Las referencias "A fs." tomalas de la numeración de fojas del expediente; la planta, el vínculo y la fecha de alta salen de la consulta de Civitas (si no están en el expediente, [COMPLETAR]). Si la documentación no alcanza para hacer lugar, no lo aconsejes: señalá qué falta. Concordá el género (el/la agente) con los datos del agente. Lo recurrido (los datos, el dictamen y la resolución del expediente de origen) está en <expediente_recurrido>; la resolución recurrida, el expediente de origen y el trámite salen de los datos del recurso. {{documentacion}}: una línea por cada foja que importa, del expediente de origen y del recurso, como "A fs. [n], obra [documento]." (formulario, informes, la resolución recurrida con su fecha, el recurso con su fecha y la documentación nueva). {{normativa_aplicable}}: las normas del trámite recurrido, precedidas de coma (por ejemplo, ", el Decreto N.º 337/77, en especial el artículo 18"); si no surgen, ", [COMPLETAR: normativa del trámite recurrido]". {{dispositivo_recurrido}}: lo que dispone el art. 1º de la resolución recurrida, citado textual y abreviado con "(…)". {{en_termino}} es "en término legal"; si se presentó en las dos primeras horas del día hábil siguiente al último, "dentro del plazo extraordinario del art. 25 de la Ordenanza N.º 731/82". {{fundamentos}}: un párrafo que empieza "En su descargo, el/la recurrente sostiene que" y resume los fundamentos sin agregar nada; si sumó documentación nueva, decí qué aporta. {{analisis}}: uno o más párrafos con los informes del área y la norma aplicada. {{conclusion}} es "HACER LUGAR" o "NO HACER LUGAR"; {{hacer_lugar}}, "Hacer lugar" o "No hacer lugar". Si se hace lugar, {{en_consecuencia}} es " y [lo que se otorga o se corrige, en mayúsculas el verbo, con la fecha y la norma]" (por ejemplo, " y JUSTIFICAR la inasistencia del día [fecha] por razones de enfermedad, conforme lo establecido en el artículo 18 del Decreto N.º 337/77"); si no, queda vacío. Si no se hace lugar, agregá antes del registro un artículo que haga saber al/a la agente que puede interponer el recurso jerárquico: [COMPLETAR: plazo y ante quién]. No inventes normas: lo que no esté en el expediente va como [COMPLETAR]. La resolución no tiene modelo del área: validar.'
+  'El dictamen no lleva número. {{fecha}} es la fecha de hoy. Las referencias "A fs." tomalas de la numeración de fojas del expediente; la planta, el vínculo y la fecha de alta salen de la consulta de Civitas (si no están en el expediente, [COMPLETAR]). Si la documentación no alcanza para hacer lugar, no lo aconsejes: señalá qué falta. Concordá el género (el/la agente) con los datos del agente. Lo recurrido (los datos, el dictamen y la resolución del expediente de origen) está en <expediente_recurrido>; la resolución recurrida, el expediente de origen y el trámite salen de los datos del recurso. {{documentacion}}: una línea por cada foja que importa, del expediente de origen y del recurso, como "A fs. [n], obra [documento]." (formulario, informes, la resolución recurrida con su fecha, el recurso con su fecha y la documentación nueva). {{normativa_aplicable}}: las normas del trámite recurrido, precedidas de coma (por ejemplo, ", el Decreto N.º 337/77, en especial el artículo 18"); si no surgen, ", [COMPLETAR: normativa del trámite recurrido]". {{dispositivo_recurrido}}: lo que dispone el art. 1º de la resolución recurrida, citado textual y abreviado con "(…)". {{en_termino}} es "en término legal"; si se presentó en las dos primeras horas del día hábil siguiente al último, "dentro del plazo extraordinario del art. 25 de la Ordenanza N.º 731/82". {{fundamentos}}: un párrafo que empieza "En su descargo, el/la recurrente sostiene que" y resume los fundamentos sin agregar nada; si sumó documentación nueva, decí qué aporta. {{analisis}}: uno o más párrafos con los informes del área y la norma aplicada. {{conclusion}} es "HACER LUGAR" o "NO HACER LUGAR"; {{hacer_lugar}}, "Hacer lugar" o "No hacer lugar". Si se hace lugar, {{en_consecuencia}} es " y [lo que se otorga o se corrige, en mayúsculas el verbo, con la fecha y la norma]" (por ejemplo, " y JUSTIFICAR la inasistencia del día [fecha] por razones de enfermedad, conforme lo establecido en el artículo 18 del Decreto N.º 337/77"); si no, queda vacío. Si no se hace lugar, agregá antes del registro un artículo que haga saber al/a la agente que puede interponer el recurso jerárquico: [COMPLETAR: plazo y ante quién]. No inventes normas: lo que no esté en el expediente va como [COMPLETAR]. La resolución sigue la estructura de los demás modelos del área (no hay uno propio): adecuala al recurso y al dictamen.'
 ),
 (
   'RECON-BONIF', 'resolucion', 'Resolución del recurso de reconsideración',
@@ -2205,7 +2332,7 @@ Por lo expuesto y en ejercicio de la competencia que le acuerda el Decreto N.º 
 **Artículo 2º:** Registrar la presente Resolución en el Registro de Resoluciones de la Dirección de Capital Humano.
 
 **Artículo 3º:** Notificar al/a la agente por medio del sistema de expedientes electrónicos, con constancia de fecha en el expediente. Notificado/a, archívese.',
-  'Las referencias "a fs." tomalas de la numeración de fojas del expediente. Si el sentido indicado es NO hacer lugar, el Artículo 1º dice "No hacer lugar al pedido..." con los fundamentos del dictamen, y se omite el porcentaje o la fecha de efecto. Concordá el género (el/la agente) con los datos del agente. Lo recurrido (los datos, el dictamen y la resolución del expediente de origen) está en <expediente_recurrido>; la resolución recurrida, el expediente de origen y el trámite salen de los datos del recurso. {{documentacion}}: una línea por cada foja que importa, del expediente de origen y del recurso, como "A fs. [n], obra [documento]." (formulario, informes, la resolución recurrida con su fecha, el recurso con su fecha y la documentación nueva). {{normativa_aplicable}}: las normas del trámite recurrido, precedidas de coma (por ejemplo, ", el Decreto N.º 337/77, en especial el artículo 18"); si no surgen, ", [COMPLETAR: normativa del trámite recurrido]". {{dispositivo_recurrido}}: lo que dispone el art. 1º de la resolución recurrida, citado textual y abreviado con "(…)". {{en_termino}} es "en término legal"; si se presentó en las dos primeras horas del día hábil siguiente al último, "dentro del plazo extraordinario del art. 25 de la Ordenanza N.º 731/82". {{fundamentos}}: un párrafo que empieza "En su descargo, el/la recurrente sostiene que" y resume los fundamentos sin agregar nada; si sumó documentación nueva, decí qué aporta. {{analisis}}: uno o más párrafos con los informes del área y la norma aplicada. {{conclusion}} es "HACER LUGAR" o "NO HACER LUGAR"; {{hacer_lugar}}, "Hacer lugar" o "No hacer lugar". Si se hace lugar, {{en_consecuencia}} es " y [lo que se otorga o se corrige, en mayúsculas el verbo, con la fecha y la norma]" (por ejemplo, " y JUSTIFICAR la inasistencia del día [fecha] por razones de enfermedad, conforme lo establecido en el artículo 18 del Decreto N.º 337/77"); si no, queda vacío. Si no se hace lugar, agregá antes del registro un artículo que haga saber al/a la agente que puede interponer el recurso jerárquico: [COMPLETAR: plazo y ante quién]. No inventes normas: lo que no esté en el expediente va como [COMPLETAR]. La resolución no tiene modelo del área: validar.'
+  'Las referencias "a fs." tomalas de la numeración de fojas del expediente. Si el sentido indicado es NO hacer lugar, el Artículo 1º dice "No hacer lugar al pedido..." con los fundamentos del dictamen, y se omite el porcentaje o la fecha de efecto. Concordá el género (el/la agente) con los datos del agente. Lo recurrido (los datos, el dictamen y la resolución del expediente de origen) está en <expediente_recurrido>; la resolución recurrida, el expediente de origen y el trámite salen de los datos del recurso. {{documentacion}}: una línea por cada foja que importa, del expediente de origen y del recurso, como "A fs. [n], obra [documento]." (formulario, informes, la resolución recurrida con su fecha, el recurso con su fecha y la documentación nueva). {{normativa_aplicable}}: las normas del trámite recurrido, precedidas de coma (por ejemplo, ", el Decreto N.º 337/77, en especial el artículo 18"); si no surgen, ", [COMPLETAR: normativa del trámite recurrido]". {{dispositivo_recurrido}}: lo que dispone el art. 1º de la resolución recurrida, citado textual y abreviado con "(…)". {{en_termino}} es "en término legal"; si se presentó en las dos primeras horas del día hábil siguiente al último, "dentro del plazo extraordinario del art. 25 de la Ordenanza N.º 731/82". {{fundamentos}}: un párrafo que empieza "En su descargo, el/la recurrente sostiene que" y resume los fundamentos sin agregar nada; si sumó documentación nueva, decí qué aporta. {{analisis}}: uno o más párrafos con los informes del área y la norma aplicada. {{conclusion}} es "HACER LUGAR" o "NO HACER LUGAR"; {{hacer_lugar}}, "Hacer lugar" o "No hacer lugar". Si se hace lugar, {{en_consecuencia}} es " y [lo que se otorga o se corrige, en mayúsculas el verbo, con la fecha y la norma]" (por ejemplo, " y JUSTIFICAR la inasistencia del día [fecha] por razones de enfermedad, conforme lo establecido en el artículo 18 del Decreto N.º 337/77"); si no, queda vacío. Si no se hace lugar, agregá antes del registro un artículo que haga saber al/a la agente que puede interponer el recurso jerárquico: [COMPLETAR: plazo y ante quién]. No inventes normas: lo que no esté en el expediente va como [COMPLETAR]. La resolución sigue la estructura de los demás modelos del área (no hay uno propio): adecuala al recurso y al dictamen.'
 ),
 (
   'RECON-MEDLAB', 'dictamen', 'Dictamen sobre el recurso de reconsideración',
@@ -2240,7 +2367,7 @@ Entrando a analizar la cuestión planteada, resulta que el/la agente interpone R
 Por todo lo anteriormente expuesto y de conformidad a lo considerado, aconsejo {{conclusion}} al pedido de Reconsideración interpuesto por el/la agente {{agente}}, afiliado/a N.º {{legajo}}, dependiente de {{dependencia}}{{en_consecuencia}}.
 
 Tal es mi dictamen.',
-  'El dictamen no lleva número. {{fecha}} es la fecha de hoy. Las referencias "A fs." tomalas de la numeración de fojas del expediente; la planta, el vínculo y la fecha de alta salen de la consulta de Civitas (si no están en el expediente, [COMPLETAR]). Si la documentación no alcanza para hacer lugar, no lo aconsejes: señalá qué falta. Concordá el género (el/la agente) con los datos del agente. Lo recurrido (los datos, el dictamen y la resolución del expediente de origen) está en <expediente_recurrido>; la resolución recurrida, el expediente de origen y el trámite salen de los datos del recurso. {{documentacion}}: una línea por cada foja que importa, del expediente de origen y del recurso, como "A fs. [n], obra [documento]." (formulario, informes, la resolución recurrida con su fecha, el recurso con su fecha y la documentación nueva). {{normativa_aplicable}}: las normas del trámite recurrido, precedidas de coma (por ejemplo, ", el Decreto N.º 337/77, en especial el artículo 18"); si no surgen, ", [COMPLETAR: normativa del trámite recurrido]". {{dispositivo_recurrido}}: lo que dispone el art. 1º de la resolución recurrida, citado textual y abreviado con "(…)". {{en_termino}} es "en término legal"; si se presentó en las dos primeras horas del día hábil siguiente al último, "dentro del plazo extraordinario del art. 25 de la Ordenanza N.º 731/82". {{fundamentos}}: un párrafo que empieza "En su descargo, el/la recurrente sostiene que" y resume los fundamentos sin agregar nada; si sumó documentación nueva, decí qué aporta. {{analisis}}: uno o más párrafos con los informes del área y la norma aplicada. {{conclusion}} es "HACER LUGAR" o "NO HACER LUGAR"; {{hacer_lugar}}, "Hacer lugar" o "No hacer lugar". Si se hace lugar, {{en_consecuencia}} es " y [lo que se otorga o se corrige, en mayúsculas el verbo, con la fecha y la norma]" (por ejemplo, " y JUSTIFICAR la inasistencia del día [fecha] por razones de enfermedad, conforme lo establecido en el artículo 18 del Decreto N.º 337/77"); si no, queda vacío. Si no se hace lugar, agregá antes del registro un artículo que haga saber al/a la agente que puede interponer el recurso jerárquico: [COMPLETAR: plazo y ante quién]. No inventes normas: lo que no esté en el expediente va como [COMPLETAR]. La resolución no tiene modelo del área: validar.'
+  'El dictamen no lleva número. {{fecha}} es la fecha de hoy. Las referencias "A fs." tomalas de la numeración de fojas del expediente; la planta, el vínculo y la fecha de alta salen de la consulta de Civitas (si no están en el expediente, [COMPLETAR]). Si la documentación no alcanza para hacer lugar, no lo aconsejes: señalá qué falta. Concordá el género (el/la agente) con los datos del agente. Lo recurrido (los datos, el dictamen y la resolución del expediente de origen) está en <expediente_recurrido>; la resolución recurrida, el expediente de origen y el trámite salen de los datos del recurso. {{documentacion}}: una línea por cada foja que importa, del expediente de origen y del recurso, como "A fs. [n], obra [documento]." (formulario, informes, la resolución recurrida con su fecha, el recurso con su fecha y la documentación nueva). {{normativa_aplicable}}: las normas del trámite recurrido, precedidas de coma (por ejemplo, ", el Decreto N.º 337/77, en especial el artículo 18"); si no surgen, ", [COMPLETAR: normativa del trámite recurrido]". {{dispositivo_recurrido}}: lo que dispone el art. 1º de la resolución recurrida, citado textual y abreviado con "(…)". {{en_termino}} es "en término legal"; si se presentó en las dos primeras horas del día hábil siguiente al último, "dentro del plazo extraordinario del art. 25 de la Ordenanza N.º 731/82". {{fundamentos}}: un párrafo que empieza "En su descargo, el/la recurrente sostiene que" y resume los fundamentos sin agregar nada; si sumó documentación nueva, decí qué aporta. {{analisis}}: uno o más párrafos con los informes del área y la norma aplicada. {{conclusion}} es "HACER LUGAR" o "NO HACER LUGAR"; {{hacer_lugar}}, "Hacer lugar" o "No hacer lugar". Si se hace lugar, {{en_consecuencia}} es " y [lo que se otorga o se corrige, en mayúsculas el verbo, con la fecha y la norma]" (por ejemplo, " y JUSTIFICAR la inasistencia del día [fecha] por razones de enfermedad, conforme lo establecido en el artículo 18 del Decreto N.º 337/77"); si no, queda vacío. Si no se hace lugar, agregá antes del registro un artículo que haga saber al/a la agente que puede interponer el recurso jerárquico: [COMPLETAR: plazo y ante quién]. No inventes normas: lo que no esté en el expediente va como [COMPLETAR]. La resolución sigue la estructura de los demás modelos del área (no hay uno propio): adecuala al recurso y al dictamen.'
 ),
 (
   'RECON-MEDLAB', 'resolucion', 'Resolución del recurso de reconsideración',
@@ -2266,7 +2393,7 @@ Por lo expuesto y en ejercicio de la competencia que le acuerda el Decreto N.º 
 **Artículo 2º:** Registrar la presente Resolución en el Registro de Resoluciones de la Dirección de Capital Humano.
 
 **Artículo 3º:** Notificar al/a la agente por medio del sistema de expedientes electrónicos, con constancia de fecha en el expediente. Notificado/a, archívese.',
-  'Las referencias "a fs." tomalas de la numeración de fojas del expediente. Si el sentido indicado es NO hacer lugar, el Artículo 1º dice "No hacer lugar al pedido..." con los fundamentos del dictamen, y se omite el porcentaje o la fecha de efecto. Concordá el género (el/la agente) con los datos del agente. Lo recurrido (los datos, el dictamen y la resolución del expediente de origen) está en <expediente_recurrido>; la resolución recurrida, el expediente de origen y el trámite salen de los datos del recurso. {{documentacion}}: una línea por cada foja que importa, del expediente de origen y del recurso, como "A fs. [n], obra [documento]." (formulario, informes, la resolución recurrida con su fecha, el recurso con su fecha y la documentación nueva). {{normativa_aplicable}}: las normas del trámite recurrido, precedidas de coma (por ejemplo, ", el Decreto N.º 337/77, en especial el artículo 18"); si no surgen, ", [COMPLETAR: normativa del trámite recurrido]". {{dispositivo_recurrido}}: lo que dispone el art. 1º de la resolución recurrida, citado textual y abreviado con "(…)". {{en_termino}} es "en término legal"; si se presentó en las dos primeras horas del día hábil siguiente al último, "dentro del plazo extraordinario del art. 25 de la Ordenanza N.º 731/82". {{fundamentos}}: un párrafo que empieza "En su descargo, el/la recurrente sostiene que" y resume los fundamentos sin agregar nada; si sumó documentación nueva, decí qué aporta. {{analisis}}: uno o más párrafos con los informes del área y la norma aplicada. {{conclusion}} es "HACER LUGAR" o "NO HACER LUGAR"; {{hacer_lugar}}, "Hacer lugar" o "No hacer lugar". Si se hace lugar, {{en_consecuencia}} es " y [lo que se otorga o se corrige, en mayúsculas el verbo, con la fecha y la norma]" (por ejemplo, " y JUSTIFICAR la inasistencia del día [fecha] por razones de enfermedad, conforme lo establecido en el artículo 18 del Decreto N.º 337/77"); si no, queda vacío. Si no se hace lugar, agregá antes del registro un artículo que haga saber al/a la agente que puede interponer el recurso jerárquico: [COMPLETAR: plazo y ante quién]. No inventes normas: lo que no esté en el expediente va como [COMPLETAR]. La resolución no tiene modelo del área: validar.'
+  'Las referencias "a fs." tomalas de la numeración de fojas del expediente. Si el sentido indicado es NO hacer lugar, el Artículo 1º dice "No hacer lugar al pedido..." con los fundamentos del dictamen, y se omite el porcentaje o la fecha de efecto. Concordá el género (el/la agente) con los datos del agente. Lo recurrido (los datos, el dictamen y la resolución del expediente de origen) está en <expediente_recurrido>; la resolución recurrida, el expediente de origen y el trámite salen de los datos del recurso. {{documentacion}}: una línea por cada foja que importa, del expediente de origen y del recurso, como "A fs. [n], obra [documento]." (formulario, informes, la resolución recurrida con su fecha, el recurso con su fecha y la documentación nueva). {{normativa_aplicable}}: las normas del trámite recurrido, precedidas de coma (por ejemplo, ", el Decreto N.º 337/77, en especial el artículo 18"); si no surgen, ", [COMPLETAR: normativa del trámite recurrido]". {{dispositivo_recurrido}}: lo que dispone el art. 1º de la resolución recurrida, citado textual y abreviado con "(…)". {{en_termino}} es "en término legal"; si se presentó en las dos primeras horas del día hábil siguiente al último, "dentro del plazo extraordinario del art. 25 de la Ordenanza N.º 731/82". {{fundamentos}}: un párrafo que empieza "En su descargo, el/la recurrente sostiene que" y resume los fundamentos sin agregar nada; si sumó documentación nueva, decí qué aporta. {{analisis}}: uno o más párrafos con los informes del área y la norma aplicada. {{conclusion}} es "HACER LUGAR" o "NO HACER LUGAR"; {{hacer_lugar}}, "Hacer lugar" o "No hacer lugar". Si se hace lugar, {{en_consecuencia}} es " y [lo que se otorga o se corrige, en mayúsculas el verbo, con la fecha y la norma]" (por ejemplo, " y JUSTIFICAR la inasistencia del día [fecha] por razones de enfermedad, conforme lo establecido en el artículo 18 del Decreto N.º 337/77"); si no, queda vacío. Si no se hace lugar, agregá antes del registro un artículo que haga saber al/a la agente que puede interponer el recurso jerárquico: [COMPLETAR: plazo y ante quién]. No inventes normas: lo que no esté en el expediente va como [COMPLETAR]. La resolución sigue la estructura de los demás modelos del área (no hay uno propio): adecuala al recurso y al dictamen.'
 )
 ) as p(codigo, tipo, nombre, cuerpo, instrucciones)
 join public.tipos_tramite t on t.codigo = p.codigo;
