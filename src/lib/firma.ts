@@ -60,5 +60,14 @@ export const codigoLegible = (codigo: string) => codigo.toUpperCase().match(/.{1
 
 export const CLAVE_FIRMA = /^\d{6}$/
 
+/**
+ * Si firmar_actuacion firmó. Cuando rechaza la firma (clave, trazo o copia) devuelve null, pero como la función devuelve
+ * una fila de `actuaciones`, PostgREST no entrega null: entrega la fila con todas las columnas en null. Por eso se mira
+ * el id y no el objeto (el 04/12/2026 un rechazo por clave se mostró como "firmada" y la resolución no se firmó).
+ */
+export function seFirmo<T extends { id: string | null }>(act: T | null | undefined): act is T & { id: string } {
+  return !!act?.id
+}
+
 /** Imagen de una firma estampada con la versión anterior (PNG en el bucket privado). */
 export const urlImagenFirma = (fojaId: string, demo?: boolean) => (demo ? "/demo/firma-ejemplo.svg" : `/api/firmas/${fojaId}`)

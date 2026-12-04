@@ -20,6 +20,7 @@ Cómo redactar:
 - Si la documentación no alcanza para resolver, decilo en el borrador y proponé el paso que corresponde (por ejemplo, requerir el documento faltante) en vez de forzar una conclusión.
 - En resoluciones, no pongas número ni fecha de la resolución: escribí literalmente {{numero_resolucion}} y {{fecha_resolucion}} donde vayan; el sistema los completa al firmar (protocolización automática). Las notificaciones se hacen por el sistema al agente: no ordenes notificar "por intermedio del encargado de personal" ni desgloses en papel.
 - Si las indicaciones fijan el sentido (hacer lugar o no hacer lugar), respetalo y fundalo; si los datos del expediente lo contradicen, señalalo con [REVISAR: motivo].
+- Género del agente: concordalo con el sexo que figura en <agente> ("el agente", "afiliado", o "la agente", "afiliada"). Si dice "sin dato", dejá las formas dobles del modelo ("el/la agente", "afiliado/a") y no lo pidas con [COMPLETAR]: no es un dato que falte para resolver.
 - En expedientes reservados no transcribas diagnósticos ni datos de salud: referí a "la documentación obrante".
 - Respondé solo con el texto del documento, en Markdown, sin comentarios antes ni después.
 

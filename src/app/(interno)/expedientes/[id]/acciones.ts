@@ -6,7 +6,7 @@ import type { Enum } from "@/lib/database.types"
 import { crearClienteServidor } from "@/lib/supabase/servidor"
 import { avisarArea, avisarSinFallar, luego } from "@/lib/avisos"
 import { DOCUMENTOS_REDACTABLES } from "@/lib/ia/redaccion"
-import { CLAVE_FIRMA } from "@/lib/firma"
+import { CLAVE_FIRMA, seFirmo } from "@/lib/firma"
 import { Crudo, Dispositivo, Tinta } from "@/lib/firma-esquema"
 import { hastaDeLinea, periodo } from "@/lib/novedades"
 import { leerEmision } from "@/lib/certificado"
@@ -205,7 +205,7 @@ export async function firmarActuacion(actuacionId: string): Promise<Resultado> {
   if (!id.success) return { ok: false, error: "Actuación inválida" }
   const supabase = await crearClienteServidor()
   const { data: act, error } = await supabase.rpc("firmar_actuacion", { p_actuacion: id.data })
-  if (error || !act) return fallo(error, "No se pudo firmar")
+  if (error || !seFirmo(act)) return fallo(error, "No se pudo firmar")
   return { ok: true }
 }
 
@@ -254,7 +254,7 @@ export async function firmarResolucion(entrada: z.input<typeof FirmaResolucion>)
     p_contexto: contexto,
   })
   if (error) return fallo(error, "No se pudo firmar")
-  if (!act) {
+  if (!seFirmo(act)) {
     const [{ data: intento }, { data: firma }] = await Promise.all([
       supabase.from("intentos_firma").select("motivo").eq("perfil_id", uid).order("id", { ascending: false }).limit(1).maybeSingle(),
       supabase.from("firmas_registradas").select("bloqueada_hasta").eq("perfil_id", uid).eq("activa", true).maybeSingle(),

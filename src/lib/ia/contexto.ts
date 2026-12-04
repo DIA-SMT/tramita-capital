@@ -3,6 +3,7 @@ import type { SupabaseClient } from "@supabase/supabase-js"
 import type { Database, Enum } from "@/lib/database.types"
 import { fechaCorta, leerDatos, leerFormulario, nombreCompleto, TIPOS_ACTUACION } from "@/lib/dominio"
 import { escaparDatos } from "@/lib/ia/cliente"
+import { esSexo, SEXO_ETIQUETA } from "@/lib/sexo"
 
 type Cliente = SupabaseClient<Database>
 
@@ -37,10 +38,11 @@ export async function contextoExpediente(supabase: Cliente, expedienteId: string
     supabase.rpc("perfiles_basicos", { p_ids: [exp.iniciador_id] }),
   ])
 
-  // El personal interno puede leer legajo y repartición; si no, quedan como [COMPLETAR].
+  // El personal interno puede leer legajo y repartición; si no, quedan como [COMPLETAR]. El sexo (de Civitas) es para
+  // concordar el género; sin el dato, el texto queda con "el/la agente".
   const { data: iniciador } = await supabase
     .from("perfiles")
-    .select("nombre, apellido, legajo, reparticion, categoria, dependencia")
+    .select("nombre, apellido, legajo, reparticion, categoria, dependencia, sexo")
     .eq("id", exp.iniciador_id)
     .maybeSingle()
 
@@ -63,7 +65,7 @@ export async function contextoExpediente(supabase: Cliente, expedienteId: string
   const persona = iniciador ?? personas?.[0] ?? null
   const textoExpediente = [
     `<expediente numero="${exp.numero}" tipo="${escaparDatos(exp.tipo.nombre)}" reservado="${exp.reservado ? "sí" : "no"}" iniciado="${fechaCorta(exp.created_at)}">`,
-    `<agente>${escaparDatos(nombreCompleto(persona))}; legajo: ${iniciador?.legajo ?? "[COMPLETAR]"}; categoría: ${escaparDatos(iniciador?.categoria) || "[COMPLETAR]"}; dependiente de: ${escaparDatos(iniciador?.dependencia) || "[COMPLETAR]"}; con prestación de servicios en: ${escaparDatos(iniciador?.reparticion) || "[COMPLETAR]"}</agente>`,
+    `<agente>${escaparDatos(nombreCompleto(persona))}; legajo: ${iniciador?.legajo ?? "[COMPLETAR]"}; categoría: ${escaparDatos(iniciador?.categoria) || "[COMPLETAR]"}; dependiente de: ${escaparDatos(iniciador?.dependencia) || "[COMPLETAR]"}; con prestación de servicios en: ${escaparDatos(iniciador?.reparticion) || "[COMPLETAR]"}; sexo según Civitas: ${esSexo(iniciador?.sexo) ? SEXO_ETIQUETA[iniciador.sexo].toLowerCase() : "sin dato"}</agente>`,
     `<asunto>${escaparDatos(exp.asunto)}</asunto>`,
     `<datos_formulario>\n${lineasDatos.join("\n")}\n</datos_formulario>`,
     `<documentacion>\n${lineasDocs.join("\n") || "(sin documentos adjuntos)"}\n</documentacion>`,
