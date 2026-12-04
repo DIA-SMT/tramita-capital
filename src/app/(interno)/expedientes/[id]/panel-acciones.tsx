@@ -36,7 +36,7 @@ import { compararDemo, registrarUsoDemo } from "@/lib/firma-demo"
 import { SelectorArchivo } from "@/components/expediente/selector-archivo"
 import { subirDocumentos } from "@/components/expediente/subir-documentos"
 import { TareaDelPaso, type ControlesHechos, type PasoConfigurado } from "@/components/expediente/tarea-paso"
-import { formaDeGenerar, type FormaDeGenerar } from "@/lib/relevamiento"
+import { formaDeGenerar, type FormaDeGenerar, type Sentido } from "@/lib/relevamiento"
 import type { Enum } from "@/lib/database.types"
 import { haceCuanto, PRIORIDADES, TIPOS_ACTUACION } from "@/lib/dominio"
 import { cn } from "@/lib/utils"
@@ -99,6 +99,8 @@ type Props = {
     etiquetas: Record<string, string>
     /** Controles ya tildados en este paso. */
     hechos: ControlesHechos
+    /** Después de la firma, cómo resolvió la resolución (si no hizo lugar, no hay novedad que registrar). */
+    sentido?: Sentido | null
   } | null
   /** Fojas que incorporó el área en este paso: se muestran en el pase para revisarlas antes de mandarlo. */
   enEstePaso?: { id: string; foja: number | null; tipo: Enum<"tipo_actuacion">; titulo: string; contenido: string }[]
@@ -406,6 +408,7 @@ export function PanelAcciones(p: Props) {
           }}
           alObservar={() => setDialogo("observar")}
           cierreSinResolucion={cierreCumplido}
+          sentido={p.tarea.sentido}
         />
       )}
       <section className="rounded-2xl border bg-card p-4">

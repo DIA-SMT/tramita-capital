@@ -482,6 +482,43 @@ export const EMISION_AUTOMATICA_DEMO: TramiteAutomatico[] = [
 const PASE_TITULO = (institucion: string) =>
   `Título verificado ante ${institucion}: confirma su emisión y los datos coinciden con la copia certificada. En Civitas: Liquida SÍ y sin antecedentes de la misma solicitud. Pase para dictamen.`
 
+// Pedido de asignación por cónyuge con dictamen desfavorable y resolución que no hace lugar, hasta el pase a Bonificaciones.
+const FOJAS_RECHAZO_CONYUGE: FojaEntrada[] = [
+  [
+    "presentacion",
+    "Presentación: Asignación familiar por cónyuge",
+    presentacion([["Cónyuge", "Luna, Diego"], ["Fecha de matrimonio", "22/08/2026"]], "Asignación familiar por cónyuge"),
+    "ana",
+    150,
+    null,
+  ],
+  ["documento", "Documentación acompañada", adjuntos([["acta-matrimonio.pdf", "Acta de matrimonio"]]), "ana", 150, null],
+  ["pase", "Pase a Asesoría Legal", "Documentación controlada. En Civitas, el cónyuge figura con la asignación a cargo de otro empleador.", "sofia", 120, "BONIF"],
+  [
+    "dictamen",
+    "Dictamen",
+    "**III. CONCLUSIÓN**\nEl cónyuge percibe la asignación por medio de su empleador: se aconseja no hacer lugar.",
+    "ines",
+    90,
+    "DICT",
+    true,
+    { firma: { tipo: "electronica", aclaracion: "Inés Vidal", cargo: "Asesoría Legal" } },
+  ],
+  ["pase", "Pase a Área Bonificaciones", "Con dictamen desfavorable.", "ines", 89, "DICT"],
+  ["pase", "Pase a Dirección de Capital Humano", "Se eleva el proyecto de resolución.", "sofia", 40, "BONIF"],
+  [
+    "resolucion",
+    "Resolución: asignación por cónyuge — Res. N.º 1440/DCH/2026",
+    "RESOLUCIÓN N.º 1440/DCH/2026\n\n**LA DIRECTORA DE CAPITAL HUMANO**\n**R E S U E L V E:**\n\n**Artículo 1º:** No hacer lugar al pedido de pago de la asignación familiar por cónyuge de la agente Ana Paz, afiliada N.º 10234, en relación a Diego Luna, DNI 31.222.444, por los motivos expresados en los considerandos.\n\n**Artículo 2º:** Registrar la presente Resolución en el Registro de Resoluciones de la Dirección de Capital Humano.\n\n**Artículo 3º:** Notificar a la agente por medio del sistema de expedientes electrónicos. Notificada, archívese.",
+    "laura",
+    26,
+    "DIR",
+    true,
+    { protocolo: { numero: "1440/DCH/2026", fecha: fechaCorta(FIRMA_RECHAZO) }, sentido: "rechaza" },
+  ],
+  ["pase", "Pase a Área Bonificaciones", "Firmada. No hace lugar: sin novedad a Liquidación.", "laura", 25, "DIR"],
+]
+
 export const EXPEDIENTES: Record<string, ExpedienteCompleto> = {
   // Paso 1 de Bonificaciones: la tarjeta de tarea guía el control.
   "demo-titulo": armar({
@@ -1202,39 +1239,7 @@ export const EXPEDIENTES: Record<string, ExpedienteCompleto> = {
     creadoHace: 150,
     venceEn: -60,
     fojas: [
-      [
-        "presentacion",
-        "Presentación: Asignación familiar por cónyuge",
-        presentacion([["Cónyuge", "Luna, Diego"], ["Fecha de matrimonio", "22/08/2026"]], "Asignación familiar por cónyuge"),
-        "ana",
-        150,
-        null,
-      ],
-      ["documento", "Documentación acompañada", adjuntos([["acta-matrimonio.pdf", "Acta de matrimonio"]]), "ana", 150, null],
-      ["pase", "Pase a Asesoría Legal", "Documentación controlada. En Civitas, el cónyuge figura con la asignación a cargo de otro empleador.", "sofia", 120, "BONIF"],
-      [
-        "dictamen",
-        "Dictamen",
-        "**III. CONCLUSIÓN**\nEl cónyuge percibe la asignación por medio de su empleador: se aconseja no hacer lugar.",
-        "ines",
-        90,
-        "DICT",
-        true,
-        { firma: { tipo: "electronica", aclaracion: "Inés Vidal", cargo: "Asesoría Legal" } },
-      ],
-      ["pase", "Pase a Área Bonificaciones", "Con dictamen desfavorable.", "ines", 89, "DICT"],
-      ["pase", "Pase a Dirección de Capital Humano", "Se eleva el proyecto de resolución.", "sofia", 40, "BONIF"],
-      [
-        "resolucion",
-        "Resolución: asignación por cónyuge — Res. N.º 1440/DCH/2026",
-        "RESOLUCIÓN N.º 1440/DCH/2026\n\n**LA DIRECTORA DE CAPITAL HUMANO**\n**R E S U E L V E:**\n\n**Artículo 1º:** No hacer lugar al pedido de pago de la asignación familiar por cónyuge de la agente Ana Paz, afiliada N.º 10234, en relación a Diego Luna, DNI 31.222.444, por los motivos expresados en los considerandos.\n\n**Artículo 2º:** Registrar la presente Resolución en el Registro de Resoluciones de la Dirección de Capital Humano.\n\n**Artículo 3º:** Notificar a la agente por medio del sistema de expedientes electrónicos. Notificada, archívese.",
-        "laura",
-        26,
-        "DIR",
-        true,
-        { protocolo: { numero: "1440/DCH/2026", fecha: fechaCorta(FIRMA_RECHAZO) }, sentido: "rechaza" },
-      ],
-      ["pase", "Pase a Área Bonificaciones", "Firmada. No hace lugar: sin novedad a Liquidación.", "laura", 25, "DIR"],
+      ...FOJAS_RECHAZO_CONYUGE,
       ["nota", "Archivo del expediente", "Notificada la agente por medios electrónicos. Archívese.", "sofia", 24, "BONIF"],
     ],
     documentos: [{ nombre: "acta-matrimonio.pdf", requisito: "acta_matrimonio", kb: 288, hace: 150 }],
@@ -1248,6 +1253,24 @@ export const EXPEDIENTES: Record<string, ExpedienteCompleto> = {
         recurso: null,
       },
     },
+  }),
+  // El mismo rechazo recién firmado, en el último paso de Bonificaciones: no hay novedad que registrar (04/12/2026).
+  "demo-rechazado-cierre": armar({
+    id: "demo-rechazado-cierre",
+    numero: "CH-2026-000024",
+    codigo: "ASIG-CONYUGE",
+    asunto: "Asignación familiar por cónyuge",
+    iniciador: "ana",
+    datos: { familiar: "Luna, Diego", dni_familiar: "31222444", fecha_matrimonio: "2026-08-22", conyuge_discapacidad: "No" },
+    estado: "resuelto",
+    resultado: "rechazado",
+    prioridad: "normal",
+    paso: 5,
+    asignado: "sofia",
+    creadoHace: 150,
+    venceEn: -60,
+    fojas: FOJAS_RECHAZO_CONYUGE,
+    documentos: [{ nombre: "acta-matrimonio.pdf", requisito: "acta_matrimonio", kb: 288, hace: 150 }],
   }),
   // Recurso de reconsideración en Asesoría Legal: expediente nuevo, vinculado al recurrido.
   "demo-recurso": armar({
@@ -1314,6 +1337,7 @@ export const ROL_SUGERIDO: Record<string, RolDemo> = {
   "demo-certificado": "registro",
   "demo-certificado-registro": "registro",
   "demo-rechazado": "bonificaciones",
+  "demo-rechazado-cierre": "bonificaciones",
   "demo-recurso": "dictamenes",
 }
 

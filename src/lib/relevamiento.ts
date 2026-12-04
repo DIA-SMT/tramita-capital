@@ -73,6 +73,28 @@ function enDocumentos(nombre: string, p: Presente) {
   })
 }
 
+/** Cómo resolvió la resolución firmada (`datos.sentido`; en el expediente, `resultado`). */
+export type Sentido = "hace_lugar" | "rechaza"
+
+/**
+ * En los pasos posteriores a la firma, si cada control corresponde según cómo resolvió la resolución. Si no hizo lugar,
+ * no hay nada que registrar: ni novedad a Liquidación, ni carga en Civitas o en el sistema de escolaridad. Siguen
+ * «Tomar conocimiento del número y la fecha de la resolución» y lo que el circuito prevé para el rechazo («Si no se hace
+ * lugar…»), que a su vez no corresponde si hizo lugar. Sin sentido (antes de la firma) corresponde todo. Caso del
+ * 04/12/2026: un adicional por título rechazado no se podía cerrar porque el último paso pedía la novedad.
+ */
+export function controlCorresponde(control: string, sentido: Sentido | null | undefined): boolean {
+  if (!sentido) return true
+  const n = normalizar(control)
+  if (n.startsWith("SI NO SE HACE LUGAR")) return sentido === "rechaza"
+  return sentido === "hace_lugar" || n.startsWith("TOMAR CONOCIMIENTO")
+}
+
+/** Si el documento que genera el paso corresponde: la novedad a Liquidación, solo si la resolución hizo lugar. */
+export function documentoCorresponde(nombre: string, sentido: Sentido | null | undefined): boolean {
+  return sentido !== "rechaza" || formaDeGenerar(nombre).tipo !== "novedad"
+}
+
 /** ¿El documento que el paso debe revisar ya está en el expediente (aunque sea en borrador)? */
 export function estaPresente(nombre: string, p: Presente): boolean {
   const cumple = fojaDe(normalizar(nombre))

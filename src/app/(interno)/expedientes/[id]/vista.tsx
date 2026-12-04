@@ -16,6 +16,7 @@ import { LoRecibido, type Recibido } from "@/components/expediente/lo-recibido"
 import { VerRecorrido } from "@/components/recorrido"
 import { VinculoRecurso } from "@/components/expediente/reconsideracion"
 import type { ControlesHechos } from "@/components/expediente/tarea-paso"
+import type { Sentido } from "@/lib/relevamiento"
 import type { Enum, Json } from "@/lib/database.types"
 import { ESTADOS_ACTIVOS, fechaCorta, fechaHora, haceCuanto, leerDatos, leerFormulario, leerRequisitos, ROLES } from "@/lib/dominio"
 import type { ExpedienteCompleto } from "@/lib/expedientes"
@@ -75,6 +76,16 @@ export function VistaExpediente({ datos: d, iniciador, certificado = null, usuar
     generada_por_ia: b.generada_por_ia,
     sentido: leerDatos(b.datos).sentido === "rechaza" ? "rechaza" : leerDatos(b.datos).sentido === "hace_lugar" ? "hace_lugar" : undefined,
   }))
+  // Después de la firma, la tarea depende de cómo resolvió la resolución: si no hizo lugar, no hay novedad ni carga.
+  const ordenFirma = pasos.find((p) => p.accion === "firma")?.orden
+  const sentido: Sentido | null =
+    e.estado === "resuelto" && pasoActual && ordenFirma != null && pasoActual.orden > ordenFirma
+      ? e.resultado === "rechazado"
+        ? "rechaza"
+        : e.resultado === "aprobado"
+          ? "hace_lugar"
+          : null
+      : null
   const tarea =
     pasoActual && (pasoActual.controles.length > 0 || pasoActual.revisa.length > 0 || pasoActual.genera.length > 0)
       ? {
@@ -94,6 +105,7 @@ export function VistaExpediente({ datos: d, iniciador, certificado = null, usuar
           fojas: [...fojas, ...borradores].map((f) => ({ tipo: f.tipo, titulo: f.titulo, firmada: f.estado === "firmada" })),
           etiquetas,
           hechos: controlesDelPaso(e.controles_hechos, pasoActual.orden),
+          sentido,
         }
       : null
   const novedad =

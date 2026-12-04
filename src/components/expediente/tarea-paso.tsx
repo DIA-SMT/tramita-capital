@@ -14,6 +14,7 @@ import {
   FileWarning,
   Hand,
   Loader2,
+  Minus,
   Paperclip,
   PenLine,
   Sparkles,
@@ -24,7 +25,15 @@ import {
 import { Button } from "@/components/ui/button"
 import { Checkbox } from "@/components/ui/checkbox"
 import { Label } from "@/components/ui/label"
-import { estadoDocumento, estaPresente, formaDeGenerar, type FormaDeGenerar } from "@/lib/relevamiento"
+import {
+  controlCorresponde,
+  documentoCorresponde,
+  estadoDocumento,
+  estaPresente,
+  formaDeGenerar,
+  type FormaDeGenerar,
+  type Sentido,
+} from "@/lib/relevamiento"
 import type { Enum } from "@/lib/database.types"
 import { haceCuanto } from "@/lib/dominio"
 import { cn } from "@/lib/utils"
@@ -68,6 +77,7 @@ export function TareaDelPaso({
   alPasar,
   alObservar,
   cierreSinResolucion = false,
+  sentido = null,
 }: {
   paso: PasoConfigurado
   siguiente: { nombre: string; area: string } | null
@@ -94,6 +104,8 @@ export function TareaDelPaso({
   alObservar: () => void
   /** Último paso de un trámite que termina sin resolución: el área lo cierra con la constancia de lo hecho. */
   cierreSinResolucion?: boolean
+  /** En los pasos posteriores a la firma, cómo resolvió la resolución: si no hizo lugar, no hay novedad ni carga que hacer. */
+  sentido?: Sentido | null
 }) {
   const [marcas, setMarcas] = useState<ControlesHechos>(hechos)
   const [guardando, setGuardando] = useState<number | null>(null)
@@ -101,15 +113,19 @@ export function TareaDelPaso({
 
   const presente = { documentos, fojas, etiquetasRequisitos }
   const revisar = paso.revisa.map((r) => ({ nombre: r, ok: estaPresente(r, presente) }))
-  const generar = paso.genera.map((g) => {
+  // Lo que no corresponde porque la resolución no hizo lugar (o lo previsto para el rechazo, si hizo lugar).
+  const corresponde = paso.controles.map((c) => controlCorresponde(c, sentido))
+  const noCorresponde = corresponde.some((c) => !c) || paso.genera.some((g) => !documentoCorresponde(g, sentido))
+  const generar = paso.genera.filter((g) => documentoCorresponde(g, sentido)).map((g) => {
     const estado = estadoDocumento(g, presente)
     const forma = formaDeGenerar(g)
     const borrador = forma.tipo === "ia" ? borradores.find((b) => b.tipo === forma.documento) : undefined
     return { nombre: g, estado, ok: estado === "listo", forma, incompleto: borrador?.incompleto ?? false }
   })
 
-  const controlesHechos = paso.controles.filter((_, i) => marcas[i]).length
-  const faltanControles = paso.controles.length - controlesHechos
+  const controlesAplicables = corresponde.filter(Boolean).length
+  const controlesHechos = paso.controles.filter((_, i) => corresponde[i] && marcas[i]).length
+  const faltanControles = controlesAplicables - controlesHechos
   const faltanRevisar = revisar.filter((r) => !r.ok)
   const faltanGenerar = generar.filter((g) => !g.ok && g.forma.tipo !== "automatico")
   const listoParaPasar = activo && faltanControles === 0 && faltanGenerar.length === 0
@@ -117,7 +133,7 @@ export function TareaDelPaso({
   const registrarFirma = puedeActuar && generar.some((g) => g.forma.tipo === "firma" && !g.ok) ? rutaRegistrarFirma : undefined
 
   // Progreso: cada control y cada documento a producir cuentan como una tarea.
-  const tareas = paso.controles.length + generar.filter((g) => g.forma.tipo !== "automatico").length
+  const tareas = controlesAplicables + generar.filter((g) => g.forma.tipo !== "automatico").length
   const tareasHechas = controlesHechos + (generar.length - faltanGenerar.length - generar.filter((g) => g.forma.tipo === "automatico").length)
 
   async function marcar(i: number, hecho: boolean) {
@@ -135,9 +151,10 @@ export function TareaDelPaso({
   }
 
   function pasar() {
-    const hechosTexto = paso.controles.filter((_, i) => marcas[i])
+    const hechosTexto = paso.controles.filter((_, i) => corresponde[i] && marcas[i])
     const producidos = generar.filter((g) => g.ok && g.forma.tipo !== "automatico").map((g) => g.nombre)
     const resumen = [
+      sentido === "rechaza" && noCorresponde ? "La resolución no hizo lugar: no hay novedad ni carga que registrar." : "",
       hechosTexto.length ? `Controles realizados: ${hechosTexto.join("; ")}.` : "",
       producidos.length ? `Se incorporó: ${producidos.join("; ")}.` : "",
     ]
@@ -175,6 +192,12 @@ export function TareaDelPaso({
         </div>
       )}
       {paso.instrucciones && <p className="mt-3 rounded-lg bg-background/70 px-2.5 py-1.5 text-xs text-muted-foreground">{paso.instrucciones}</p>}
+      {sentido === "rechaza" && noCorresponde && (
+        <p className="mt-3 rounded-lg border border-amber-500/30 bg-amber-500/10 px-2.5 py-1.5 text-xs">
+          <span className="font-medium text-amber-900 dark:text-amber-200">La resolución no hizo lugar.</span>{" "}
+          <span className="text-muted-foreground">No hay novedad de haberes ni carga que registrar: lo que no corresponde queda tachado.</span>
+        </p>
+      )}
       {registrarFirma && (
         <div className="mt-3 rounded-xl border border-amber-500/40 bg-amber-500/10 p-3 text-xs">
           <p className="font-medium text-amber-900 dark:text-amber-200">Este paso lleva tu firma y todavía no la registraste</p>
@@ -202,23 +225,35 @@ export function TareaDelPaso({
         )}
 
         {paso.controles.length > 0 && (
-          <Etapa numero={++n} titulo="Controlá" hecha={faltanControles === 0} detalle={`${controlesHechos} de ${paso.controles.length}`}>
+          <Etapa numero={++n} titulo="Controlá" hecha={faltanControles === 0} detalle={controlesAplicables ? `${controlesHechos} de ${controlesAplicables}` : "No corresponde"}>
             <ul className="space-y-1.5">
-              {paso.controles.map((c, i) => (
-                <li key={c} className="flex items-start gap-2">
-                  <Checkbox
-                    id={`control-${i}`}
-                    checked={!!marcas[i]}
-                    onCheckedChange={(v) => marcar(i, v === true)}
-                    className="mt-0.5"
-                    disabled={!activo || guardando === i}
-                  />
-                  <Label htmlFor={`control-${i}`} className="block text-sm leading-snug font-normal">
-                    <span className={cn(marcas[i] && "text-muted-foreground")}>{c}</span>
-                    {marcas[i] && <span className="block text-xs text-muted-foreground/80">Hecho {haceCuanto(marcas[i].at)}</span>}
-                  </Label>
-                </li>
-              ))}
+              {paso.controles.map((c, i) =>
+                !corresponde[i] ? (
+                  <li key={c} className="flex items-start gap-2">
+                    <Minus className="mt-0.5 size-4 shrink-0 text-muted-foreground/60" aria-hidden />
+                    <span className="block text-sm leading-snug">
+                      <span className="text-muted-foreground line-through">{c}</span>
+                      <span className="block text-xs text-muted-foreground/80">
+                        {sentido === "rechaza" ? "No corresponde: la resolución no hizo lugar" : "No corresponde: la resolución hizo lugar"}
+                      </span>
+                    </span>
+                  </li>
+                ) : (
+                  <li key={c} className="flex items-start gap-2">
+                    <Checkbox
+                      id={`control-${i}`}
+                      checked={!!marcas[i]}
+                      onCheckedChange={(v) => marcar(i, v === true)}
+                      className="mt-0.5"
+                      disabled={!activo || guardando === i}
+                    />
+                    <Label htmlFor={`control-${i}`} className="block text-sm leading-snug font-normal">
+                      <span className={cn(marcas[i] && "text-muted-foreground")}>{c}</span>
+                      {marcas[i] && <span className="block text-xs text-muted-foreground/80">Hecho {haceCuanto(marcas[i].at)}</span>}
+                    </Label>
+                  </li>
+                ),
+              )}
             </ul>
           </Etapa>
         )}
