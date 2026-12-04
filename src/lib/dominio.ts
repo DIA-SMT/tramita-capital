@@ -106,6 +106,14 @@ export const esResponsable = (u: { esAdmin: boolean; areas: { rol: Enum<"rol_are
 export const ESTADOS_ACTIVOS: Enum<"estado_expediente">[] = ["iniciado", "en_tramite", "observado"]
 
 /**
+ * Lo que las áreas todavía trabajan: los activos y el expediente con la resolución firmada ("resuelto"), que sigue en
+ * el circuito hasta el cierre (novedad a Liquidación, carga en Civitas, notificación). Todos los circuitos tienen un paso
+ * después de la firma. Para el agente ya está resuelto; para la bandeja, no (caso del 04/12/2026: el expediente firmado
+ * llegó a Bonificaciones y no aparecía en «En curso»).
+ */
+export const ESTADOS_EN_CURSO_AREA: Enum<"estado_expediente">[] = [...ESTADOS_ACTIVOS, "resuelto"]
+
+/**
  * Estado simple y comprensible para el agente (especificación del relevamiento):
  * iniciado, pendiente de documentación, en revisión, en Asesoría Legal,
  * pendiente de firma, aprobado, rechazado, en reconsideración y finalizado.

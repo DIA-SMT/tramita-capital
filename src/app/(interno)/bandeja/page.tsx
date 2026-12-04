@@ -1,6 +1,6 @@
 import type { Metadata } from "next"
 import type { Enum } from "@/lib/database.types"
-import { ESTADOS_ACTIVOS } from "@/lib/dominio"
+import { ESTADOS_EN_CURSO_AREA } from "@/lib/dominio"
 import { colaDeFirmaDe } from "@/lib/firmar"
 import { crearClienteServidor } from "@/lib/supabase/servidor"
 import { requerirInterno } from "@/lib/usuario"
@@ -8,7 +8,8 @@ import { VistaBandeja } from "./vista"
 
 export const metadata: Metadata = { title: "Bandeja" }
 
-const CERRADOS: Enum<"estado_expediente">[] = ["resuelto", "archivado", "rechazado"]
+// Con la resolución firmada ("resuelto") el expediente sigue en curso hasta el cierre.
+const CERRADOS: Enum<"estado_expediente">[] = ["archivado", "rechazado"]
 const NINGUNA = ["00000000-0000-0000-0000-000000000000"]
 
 export default async function Bandeja({ searchParams }: PageProps<"/bandeja">) {
@@ -49,12 +50,12 @@ export default async function Bandeja({ searchParams }: PageProps<"/bandeja">) {
   if (vista === "mios") consulta = consulta.eq("asignado_a", usuario.id)
   if (vista === "pasados") consulta = consulta.in("id", pasados.length ? pasados : NINGUNA).not("area_actual_id", "in", enOtraArea)
   if (tipoId) consulta = consulta.eq("tipo_tramite_id", tipoId)
-  if (estado === "activos") consulta = consulta.in("estado", ESTADOS_ACTIVOS)
+  if (estado === "activos") consulta = consulta.in("estado", ESTADOS_EN_CURSO_AREA)
   else if (estado === "cerrados") consulta = consulta.in("estado", CERRADOS)
   else if (estado === "observado") consulta = consulta.eq("estado", "observado")
 
   const contar = (filtro: "area" | "mios" | "todos" | "pasados") => {
-    let q = supabase.from("expedientes").select("id", { count: "exact", head: true }).in("estado", ESTADOS_ACTIVOS)
+    let q = supabase.from("expedientes").select("id", { count: "exact", head: true }).in("estado", ESTADOS_EN_CURSO_AREA)
     if (filtro === "area") q = q.in("area_actual_id", misAreas.length ? misAreas : NINGUNA)
     if (filtro === "mios") q = q.eq("asignado_a", usuario.id)
     if (filtro === "pasados") q = q.in("id", pasados.length ? pasados : NINGUNA).not("area_actual_id", "in", enOtraArea)
