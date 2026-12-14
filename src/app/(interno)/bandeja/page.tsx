@@ -1,6 +1,6 @@
 import type { Metadata } from "next"
 import type { Enum } from "@/lib/database.types"
-import { ESTADOS_EN_CURSO_AREA } from "@/lib/dominio"
+import { ESTADOS_EN_CURSO_AREA, rectificadoDesde } from "@/lib/dominio"
 import { colaDeFirmaDe } from "@/lib/firmar"
 import { crearClienteServidor } from "@/lib/supabase/servidor"
 import { requerirInterno } from "@/lib/usuario"
@@ -93,6 +93,20 @@ export default async function Bandeja({ searchParams }: PageProps<"/bandeja">) {
     }),
   )
 
+  // Rectificados: el agente respondió la observación y el área todavía no lo pasó.
+  const enLista = (expedientes ?? []).filter((e) => e.estado !== "observado" && ESTADOS_EN_CURSO_AREA.includes(e.estado)).map((e) => e.id)
+  const { data: respuestas } = enLista.length
+    ? await supabase
+        .from("actuaciones")
+        .select("expediente_id, tipo, created_at")
+        .in("expediente_id", enLista)
+        .in("tipo", ["subsanacion", "pase"])
+        .eq("estado", "firmada")
+    : { data: [] }
+  const rectificados = new Map(
+    enLista.map((id) => [id, rectificadoDesde((respuestas ?? []).filter((r) => r.expediente_id === id))] as const),
+  )
+
   // El perfil completo de un agente solo lo leen las áreas que tienen o tuvieron su trámite: en
   // "Todo Capital Humano" el resto ve solo el nombre.
   const sinPerfil = [...new Set((expedientes ?? []).filter((e) => !e.iniciador).map((e) => e.iniciador_id))]
@@ -100,7 +114,7 @@ export default async function Bandeja({ searchParams }: PageProps<"/bandeja">) {
   const porId = new Map((nombres ?? []).map((n) => [n.id, n]))
   const lista = (expedientes ?? []).map((e) => {
     const n = e.iniciador ? null : porId.get(e.iniciador_id)
-    const fila = n ? { ...e, iniciador: { nombre: n.nombre, apellido: n.apellido, legajo: null } } : e
+    const fila = { ...(n ? { ...e, iniciador: { nombre: n.nombre, apellido: n.apellido, legajo: null } } : e), rectificadoAt: rectificados.get(e.id) ?? null }
     return vista === "pasados" ? { ...fila, seguimiento: seguimiento.get(e.id) } : fila
   })
 

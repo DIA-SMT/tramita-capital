@@ -34,6 +34,8 @@ export type FilaBandeja = Pick<
   asignado: { nombre: string; apellido: string } | null
   /** Solo en "Pasados por mi área": desde cuándo está en su oficina actual y cuándo lo pasó el área. */
   seguimiento?: { enAreaDesde: string | null; pasadoAt: string | null }
+  /** Cuándo el agente respondió la observación, si el área todavía no lo pasó (`rectificadoDesde`). */
+  rectificadoAt?: string | null
 }
 
 export type ResumenMetricas = {

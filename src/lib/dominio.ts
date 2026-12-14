@@ -12,6 +12,32 @@ import type { Enum, Json } from "@/lib/database.types"
  */
 export type TipoCampo = "texto" | "texto_largo" | "numero" | "fecha" | "seleccion" | "recorrido" | "hijos"
 
+/**
+ * El asunto del expediente lo arma el sistema (prueba funcional N.º 1 de Capital Humano, 14/12/2026: se saca el campo
+ * manual): el nombre del trámite y, si el primer dato del formulario es un texto corto, ese dato («Adicional por título
+ * secundario — Técnico Constructor»). El número, la fecha y el agente con su legajo ya están en la carátula y la bandeja.
+ */
+export function asuntoAutomatico(nombre: string, campos: Pick<CampoFormulario, "clave" | "tipo">[], valores: Record<string, string>): string {
+  const primero = campos[0]
+  const dato = primero?.tipo === "texto" ? (valores[primero.clave] ?? "").replace(/\s+/g, " ").trim() : ""
+  return dato && dato.length <= 80 ? `${nombre} — ${dato}` : nombre
+}
+
+/**
+ * Desde cuándo el expediente volvió rectificado: la última respuesta del agente a una observación, si después no hubo
+ * pase (el área todavía no lo movió). Marca la fila de la bandeja (prueba funcional N.º 1 de Capital Humano, 14/12/2026).
+ */
+export function rectificadoDesde(fojas: { tipo: string; created_at: string }[]): string | null {
+  let respuesta: string | null = null
+  let pase: string | null = null
+  for (const f of fojas) {
+    const t = new Date(f.created_at).getTime()
+    if (f.tipo === "subsanacion" && (!respuesta || t > new Date(respuesta).getTime())) respuesta = f.created_at
+    if (f.tipo === "pase" && (!pase || t > new Date(pase).getTime())) pase = f.created_at
+  }
+  return respuesta && (!pase || new Date(respuesta).getTime() > new Date(pase).getTime()) ? respuesta : null
+}
+
 export type CampoFormulario = {
   clave: string
   etiqueta: string

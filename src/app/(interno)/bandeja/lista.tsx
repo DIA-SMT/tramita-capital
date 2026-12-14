@@ -191,13 +191,27 @@ export function ListaBandeja({
                             Nuevo
                           </span>
                         )}
+                        {e.rectificadoAt && (
+                          <span
+                            className="shrink-0 rounded-full bg-amber-500/15 px-1.5 py-px text-[0.65rem] font-semibold text-amber-800 uppercase ring-1 ring-amber-500/40 dark:text-amber-300"
+                            title={`El agente respondió la observación ${haceCuanto(e.rectificadoAt)}`}
+                          >
+                            Rectificado
+                          </span>
+                        )}
                       </Link>
                       <span className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted-foreground">
                         <span className="font-mono tabular">{e.numero}</span>
                         <span aria-hidden>·</span>
                         <span className="truncate">{e.tipo?.nombre}</span>
                         <span aria-hidden>·</span>
-                        <span>{pasado ? `tu área lo pasó ${pasado}` : haceCuanto(e.created_at)}</span>
+                        <span>
+                          {pasado
+                            ? `tu área lo pasó ${pasado}`
+                            : e.rectificadoAt
+                              ? `rectificado ${haceCuanto(e.rectificadoAt)}`
+                              : haceCuanto(e.created_at)}
+                        </span>
                         {e.estado !== "en_tramite" && <InsigniaEstado estado={e.estado} className="py-0" />}
                       </span>
                       {/* Pantallas medianas: el resto de los datos en una línea */}

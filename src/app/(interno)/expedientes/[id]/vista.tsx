@@ -259,14 +259,19 @@ export function VistaExpediente({ datos: d, iniciador, certificado = null, usuar
         <Circuito pasos={pasos} pasoActual={e.paso_actual} estado={e.estado} />
       </section>
 
-      <div className="grid grid-cols-1 gap-6 xl:grid-cols-[1fr_22rem]">
-        {/* En el celular, lo recibido va primero (antes de las acciones); en pantallas anchas, arriba de las fojas. */}
+      {/* En pantallas anchas, la columna principal tiene lo recibido (si hay), el resumen con IA y las fojas, y el panel
+          ocupa todas sus filas a la derecha; la última fila (fr) se lleva el alto que sobre. En el celular, lo recibido
+          va primero, después el panel, el resumen y las fojas. */}
+      <div className={cn("grid grid-cols-1 gap-6 xl:grid-cols-[1fr_22rem]", recibido ? "xl:grid-rows-[auto_auto_1fr]" : "xl:grid-rows-[auto_1fr]")}>
         {recibido && (
           <div className="order-first min-w-0 xl:order-none xl:col-start-1 xl:row-start-1">
             <LoRecibido recibido={recibido} />
           </div>
         )}
-        <section className={cn("min-w-0 rounded-2xl border bg-card p-5 sm:p-6", recibido && "xl:col-start-1 xl:row-start-2")}>
+        <div className={cn("min-w-0 xl:col-start-1", recibido ? "xl:row-start-2" : "xl:row-start-1")}>
+          <ResumenIA expedienteId={e.id} disponible={iaDisponible} demo={demo} />
+        </div>
+        <section className={cn("min-w-0 self-start rounded-2xl border bg-card p-5 sm:p-6 xl:col-start-1", recibido ? "xl:row-start-3" : "xl:row-start-2")}>
           <Tabs defaultValue="fojas">
             <TabsList className="mb-5 flex-wrap">
               <TabsTrigger value="fojas">Fojas ({fojas.length})</TabsTrigger>
@@ -324,8 +329,8 @@ export function VistaExpediente({ datos: d, iniciador, certificado = null, usuar
 
         <aside
           className={cn(
-            "order-first grid grid-cols-1 items-start gap-4 sm:grid-cols-2 xl:order-none xl:sticky xl:top-20 xl:grid-cols-1 xl:self-start",
-            recibido && "xl:col-start-2 xl:row-span-2 xl:row-start-1",
+            "order-first grid grid-cols-1 items-start gap-4 sm:grid-cols-2 xl:order-none xl:sticky xl:top-20 xl:col-start-2 xl:row-start-1 xl:grid-cols-1 xl:self-start",
+            recibido ? "xl:row-span-3" : "xl:row-span-2",
           )}
         >
           <PanelAcciones
@@ -363,7 +368,6 @@ export function VistaExpediente({ datos: d, iniciador, certificado = null, usuar
             demo={demo}
           />
           <NovedadHaberes novedades={d.novedades} para="interno" base={base} />
-          <ResumenIA expedienteId={e.id} disponible={iaDisponible} demo={demo} />
         </aside>
       </div>
     </div>

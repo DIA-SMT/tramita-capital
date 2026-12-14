@@ -51,14 +51,20 @@ export function DialogoFirma({
   const esResolucion = Boolean(documento?.esResolucion)
   const sinRegistro = esResolucion && !firmaRegistrada
   const listo = revisado && !firmando && !sinRegistro && (!esResolucion || (dibujo !== null && clave.length === 6))
-  // Lo que falta para poder firmar, dicho al lado del botón: la confirmación queda al final del documento.
+  // Lo que falta para poder firmar, dicho al lado del botón. «Revisé el documento» está siempre a la vista, en el pie
+  // (prueba funcional N.º 1 de Capital Humano, 14/12/2026: al final del documento quedaba demasiado abajo); el trazo y
+  // la clave de la resolución, al final del documento.
   const falta = sinRegistro
     ? "Registrá tu firma para poder firmar resoluciones."
-    : !revisado
-      ? "Al final del documento, marcá «Revisé el documento» para firmar."
-      : esResolucion && (dibujo === null || clave.length < 6)
-        ? "Dibujá tu firma y poné tu clave de 6 números."
-        : null
+    : revisado && esResolucion && (dibujo === null || clave.length < 6)
+      ? "Dibujá tu firma y poné tu clave de 6 números."
+      : null
+
+  function marcarRevisado(v: boolean) {
+    setRevisado(v)
+    // En una resolución, lo que sigue (el trazo y la clave) está al final: se baja solo.
+    if (v && esResolucion) requestAnimationFrame(irAConfirmar)
+  }
 
   function irAConfirmar() {
     const quieto = window.matchMedia("(prefers-reduced-motion: reduce)").matches
@@ -128,17 +134,6 @@ export function DialogoFirma({
             </div>
           )}
           {documento?.conIA && <p className="text-xs text-muted-foreground">Este borrador fue asistido por IA. Con tu firma asumís su contenido como propio.</p>}
-          <div
-            className={cn(
-              "flex items-start gap-2.5 rounded-xl border p-3 transition-colors",
-              !revisado && !sinRegistro && "border-primary/40 bg-primary/5",
-            )}
-          >
-            <Checkbox id="revisado" checked={revisado} onCheckedChange={(v) => setRevisado(v === true)} className="mt-0.5" disabled={sinRegistro} />
-            <Label htmlFor="revisado" className="text-sm leading-snug font-medium">
-              Revisé el documento y estoy de acuerdo con su contenido.
-            </Label>
-          </div>
           {esResolucion && !sinRegistro && (
             <div className="grid gap-3 rounded-xl border p-3">
               <div>
@@ -164,7 +159,7 @@ export function DialogoFirma({
           </div>
         </div>
 
-        <DialogFooter className="m-0 border-t p-4 sm:items-center">
+        <DialogFooter className="m-0 gap-3 border-t p-4 sm:items-center">
           <div className="flex w-full gap-2 sm:order-last sm:w-auto">
             <Button variant="outline" onClick={cerrar} disabled={firmando} className="flex-1 sm:flex-none">
               Cancelar
@@ -173,19 +168,34 @@ export function DialogoFirma({
               {firmando ? <Loader2 className="animate-spin" /> : <Stamp />} Firmar
             </Button>
           </div>
-          {falta ? (
-            <button
-              type="button"
-              onClick={irAConfirmar}
-              className="flex items-center gap-1.5 rounded text-left text-sm font-medium text-primary hover:underline focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none sm:mr-auto"
-            >
-              <ArrowDown className="size-4 shrink-0" /> {falta}
-            </button>
-          ) : (
-            <p className="flex items-center gap-1.5 text-xs text-muted-foreground sm:mr-auto">
-              <ShieldCheck className="size-3.5" /> {esResolucion ? "Firma ológrafa electrónica" : "Firma electrónica"} · Ley 25.506
-            </p>
-          )}
+          <div className="grid w-full gap-2 sm:mr-auto sm:w-auto sm:flex-1">
+            {!sinRegistro && (
+              <div
+                className={cn(
+                  "flex items-start gap-2.5 rounded-xl border p-2.5 transition-colors",
+                  !revisado && "border-primary/50 bg-primary/5",
+                )}
+              >
+                <Checkbox id="revisado" checked={revisado} onCheckedChange={(v) => marcarRevisado(v === true)} className="mt-0.5" disabled={firmando} />
+                <Label htmlFor="revisado" className="text-sm leading-snug font-medium">
+                  Revisé el documento y estoy de acuerdo con su contenido.
+                </Label>
+              </div>
+            )}
+            {falta ? (
+              <button
+                type="button"
+                onClick={irAConfirmar}
+                className="flex items-center gap-1.5 rounded text-left text-sm font-medium text-primary hover:underline focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+              >
+                <ArrowDown className="size-4 shrink-0" /> {falta}
+              </button>
+            ) : (
+              <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
+                <ShieldCheck className="size-3.5" /> {esResolucion ? "Firma ológrafa electrónica" : "Firma electrónica"} · Ley 25.506
+              </p>
+            )}
+          </div>
         </DialogFooter>
       </DialogContent>
     </Dialog>

@@ -470,7 +470,12 @@ export function Redactor({
             </Button>
           )}
           {firmable && texto.trim() && !generando ? (
-            <div className={cn("flex items-start gap-2 sm:mr-auto", pendientes.length > 0 && "opacity-50")}>
+            <div
+              className={cn(
+                "flex items-start gap-2.5 rounded-xl border p-2.5 transition-colors sm:mr-auto",
+                pendientes.length > 0 ? "opacity-60" : !revisado && "border-primary/50 bg-primary/5",
+              )}
+            >
               <Checkbox
                 id="revision"
                 checked={revisado}
@@ -478,7 +483,7 @@ export function Redactor({
                 onCheckedChange={(v) => setRevisado(v === true)}
                 className="mt-0.5"
               />
-              <Label htmlFor="revision" className="text-xs leading-snug font-normal">
+              <Label htmlFor="revision" className="text-sm leading-snug font-medium">
                 {pendientes.length > 0
                   ? "Completá los datos marcados para poder firmar."
                   : `Revisé el documento y lo firmo como ${firmante.nombre} (${firmante.rol.toLowerCase()}, ${firmante.area}).`}

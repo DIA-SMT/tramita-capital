@@ -25,7 +25,7 @@ import type { PerfilVista } from "@/app/(agente)/perfil/vista"
 import { AREAS_SEMILLA, CATALOGO_SEMILLA } from "@/lib/semilla/catalogo"
 import { FIRMA_EJEMPLO } from "@/lib/demo/firma-ejemplo"
 import { armarTramite, type DatosAsistente } from "@/lib/asistente"
-import { fechaCorta, leerDatos, leerRequisitos } from "@/lib/dominio"
+import { fechaCorta, leerDatos, leerRequisitos, rectificadoDesde } from "@/lib/dominio"
 import { leerProtocolo, leerSello } from "@/lib/firma"
 import type { EstadoNovedad, FilaNovedad, Movimiento, NovedadExpediente } from "@/lib/novedades"
 import { guardarPuntos, resumenRecorrido, type Punto } from "@/lib/recorrido"
@@ -525,7 +525,7 @@ export const EXPEDIENTES: Record<string, ExpedienteCompleto> = {
     id: "demo-titulo",
     numero: "CH-2026-000007",
     codigo: "BONIF-TIT-SEC",
-    asunto: "Adicional por título secundario",
+    asunto: "Adicional por título secundario — Bachiller con orientación en Economía y Administración",
     iniciador: "jorge",
     datos: {
       titulo_obtenido: "Bachiller con orientación en Economía y Administración",
@@ -557,8 +557,14 @@ export const EXPEDIENTES: Record<string, ExpedienteCompleto> = {
         null,
       ],
       ["documento", "Documentación acompañada", adjuntos([["analitico.pdf", "Certificado analítico"]]), "jorge", 20, null],
+      ["observacion", "Observación al agente", "El certificado analítico no se lee completo: adjuntalo escaneado de nuevo.", "sofia", 8, "BONIF"],
+      ["documento", "Documentación acompañada", adjuntos([["analitico-completo.pdf", "Certificado analítico"]]), "jorge", 3, null],
+      ["subsanacion", "Respuesta del agente", "Adjunto el analítico escaneado completo.", "jorge", 3, null],
     ],
-    documentos: [{ nombre: "analitico.pdf", requisito: "certificado_analitico", kb: 412, hace: 20 }],
+    documentos: [
+      { nombre: "analitico.pdf", requisito: "certificado_analitico", kb: 412, hace: 20 },
+      { nombre: "analitico-completo.pdf", requisito: "certificado_analitico", kb: 538, hace: 3 },
+    ],
   }),
   // Paso 2: dictamen con IA y datos por completar.
   "demo-dictamen": armar({
@@ -1364,6 +1370,7 @@ export const BANDEJA: FilaBandeja[] = Object.values(EXPEDIENTES)
       area: { nombre: d.area?.nombre ?? "" },
       iniciador: { nombre: ini.nombre, apellido: ini.apellido, legajo: ini.legajo },
       asignado: asig ? { nombre: asig.nombre, apellido: asig.apellido } : null,
+      rectificadoAt: e.estado === "observado" ? null : rectificadoDesde(d.fojas.filter((f) => f.estado === "firmada")),
     }
   })
   .sort((a, b) => ({ urgente: 0, alta: 1, normal: 2, baja: 3 })[a.prioridad] - ({ urgente: 0, alta: 1, normal: 2, baja: 3 })[b.prioridad])

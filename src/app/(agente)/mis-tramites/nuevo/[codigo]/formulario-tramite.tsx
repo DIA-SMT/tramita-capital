@@ -14,7 +14,7 @@ import { SelectorArchivo } from "@/components/expediente/selector-archivo"
 import { subirDocumentos } from "@/components/expediente/subir-documentos"
 import { MapaRecorrido } from "@/components/mapa-recorrido"
 import { Referencias } from "@/components/recorrido"
-import type { CampoFormulario, Requisito } from "@/lib/dominio"
+import { asuntoAutomatico, type CampoFormulario, type Requisito } from "@/lib/dominio"
 import { distanciaKm, guardarPuntos, leerPuntos, MAX_PUNTOS, resumenRecorrido, type Punto } from "@/lib/recorrido"
 import { guardarHijos, hijoVacio, leerHijos, MAX_HIJOS, resumenHijos, type Hijo } from "@/lib/hijos"
 import { cn } from "@/lib/utils"
@@ -62,7 +62,6 @@ export function FormularioTramite({
   ] as const
   const [etapa, setEtapa] = useState(0)
   const [valores, setValores] = useState<Record<string, string>>({})
-  const [asunto, setAsunto] = useState("")
   const [archivos, setArchivos] = useState<Record<string, File | null>>({})
   const [errores, setErrores] = useState<Record<string, string>>({})
   const [declaracion, setDeclaracion] = useState(false)
@@ -81,16 +80,14 @@ export function FormularioTramite({
       try {
         const crudo = localStorage.getItem(claveBorrador)
         if (crudo) {
-          const b = JSON.parse(crudo) as { valores?: Record<string, string>; asunto?: string }
+          const b = JSON.parse(crudo) as { valores?: Record<string, string> }
           if (b.valores && Object.values(b.valores).some(Boolean)) {
             setValores(b.valores)
-            setAsunto(b.asunto ?? "")
             toast.info("Recuperamos lo que habías cargado", {
               action: {
                 label: "Empezar de cero",
                 onClick: () => {
                   setValores({})
-                  setAsunto("")
                   try {
                     localStorage.removeItem(claveBorrador)
                   } catch {}
@@ -110,12 +107,12 @@ export function FormularioTramite({
     if (!restaurado.current || ocupado) return
     const t = setTimeout(() => {
       try {
-        localStorage.setItem(claveBorrador, JSON.stringify({ valores, asunto }))
+        localStorage.setItem(claveBorrador, JSON.stringify({ valores }))
         setGuardadoLocal(true)
       } catch {}
     }, 600)
     return () => clearTimeout(t)
-  }, [valores, asunto, claveBorrador, ocupado])
+  }, [valores, claveBorrador, ocupado])
 
   function irA(i: number) {
     setEtapa(i)
@@ -169,7 +166,7 @@ export function FormularioTramite({
     if (requisitos.length && !validarDocumentos()) return irA(1)
 
     setEnvio("creando")
-    const tituloTramite = asunto.trim() || `${nombre}${valores[campos[0]?.clave] ? ` — ${valores[campos[0].clave]}` : ""}`
+    const tituloTramite = asuntoAutomatico(nombre, campos, valores)
 
     if (demo) {
       await new Promise((r) => setTimeout(r, 700))
@@ -319,13 +316,6 @@ export function FormularioTramite({
                   )}
                 </div>
               ))}
-              <div className="grid gap-2 sm:col-span-2">
-                <Label htmlFor="asunto">
-                  Asunto <span className="font-normal text-muted-foreground">(opcional)</span>
-                </Label>
-                <Input id="asunto" value={asunto} onChange={(e) => setAsunto(e.target.value)} placeholder={`Ej.: ${nombre}`} maxLength={300} />
-                <p className="text-xs text-muted-foreground">Si lo dejás vacío, lo armamos con los datos que cargaste.</p>
-              </div>
             </div>
           )}
 
@@ -353,6 +343,10 @@ export function FormularioTramite({
 
           {actual.clave === "revision" && (
             <div className="space-y-5">
+              <p className="rounded-xl bg-muted/60 px-3 py-2 text-sm">
+                <span className="text-muted-foreground">Tu trámite se va a llamar </span>
+                <span className="font-medium">{asuntoAutomatico(nombre, campos, valores)}</span>
+              </p>
               <Resumen titulo="Datos" alEditar={() => irA(0)} deshabilitado={ocupado}>
                 <dl className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                   {campos.map((c) => (

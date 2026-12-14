@@ -90,8 +90,8 @@ export async function subsanarTramite(expedienteId: string, texto: string) {
     if (entorno.supabaseClaveSecreta && exp.area_actual_id) {
       await avisarArea(exp.area_actual_id, {
         expedienteId: exp.id,
-        titulo: `${exp.numero}: el agente respondió la observación`,
-        cuerpo: "El expediente volvió a tu bandeja.",
+        titulo: `Rectificado: ${exp.numero}`,
+        cuerpo: `El agente respondió la observación de «${exp.asunto}». Volvió a tu bandeja con la marca «Rectificado».`,
         ruta: `/expedientes/${exp.id}`,
       })
     }

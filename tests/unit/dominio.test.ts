@@ -3,7 +3,18 @@ import { describe, it } from "node:test"
 import assert from "node:assert/strict"
 import { readFileSync } from "node:fs"
 import { join } from "node:path"
-import { ESTADOS_ACTIVOS, ESTADOS_EN_CURSO_AREA, estadoVisible, iniciales, leerDatos, leerFormulario, nombreCompleto, semaforo } from "@/lib/dominio"
+import {
+  asuntoAutomatico,
+  ESTADOS_ACTIVOS,
+  ESTADOS_EN_CURSO_AREA,
+  estadoVisible,
+  iniciales,
+  leerDatos,
+  leerFormulario,
+  nombreCompleto,
+  rectificadoDesde,
+  semaforo,
+} from "@/lib/dominio"
 import { escaparDatos } from "@/lib/ia/cliente"
 import { pantallaActual } from "@/lib/ia/asistente"
 
@@ -74,5 +85,52 @@ describe("bandeja en curso", () => {
       assert.match(codigo, /ESTADOS_EN_CURSO_AREA/, archivo)
       assert.doesNotMatch(codigo, /ESTADOS_ACTIVOS/, archivo)
     }
+  })
+})
+
+describe("asunto automático (prueba funcional N.º 1)", () => {
+  const titulo = [
+    { clave: "titulo_obtenido", tipo: "texto" as const },
+    { clave: "institucion", tipo: "texto" as const },
+  ]
+
+  it("suma el primer dato si es un texto corto", () => {
+    assert.equal(
+      asuntoAutomatico("Adicional por título secundario", titulo, { titulo_obtenido: "  Técnico   Constructor " }),
+      "Adicional por título secundario — Técnico Constructor",
+    )
+  })
+
+  it("sin dato, o si es largo, queda el nombre del trámite", () => {
+    assert.equal(asuntoAutomatico("Adicional por título secundario", titulo, {}), "Adicional por título secundario")
+    assert.equal(asuntoAutomatico("Adicional por título secundario", titulo, { titulo_obtenido: "x".repeat(81) }), "Adicional por título secundario")
+  })
+
+  it("no usa fechas, números, listas ni selecciones", () => {
+    assert.equal(asuntoAutomatico("Licencia por adopción", [{ clave: "etapa", tipo: "seleccion" }], { etapa: "Guarda" }), "Licencia por adopción")
+    assert.equal(asuntoAutomatico("Asignación por hijo/a", [{ clave: "hijos", tipo: "hijos" }], { hijos: "Juan (DNI 1)" }), "Asignación por hijo/a")
+    assert.equal(asuntoAutomatico("Prenatal", [{ clave: "fpp", tipo: "fecha" }], { fpp: "2027-01-10" }), "Prenatal")
+  })
+})
+
+describe("marca «Rectificado» en la bandeja", () => {
+  const f = (tipo: string, hora: number) => ({ tipo, created_at: new Date(Date.UTC(2026, 11, 14, hora)).toISOString() })
+
+  it("la respuesta del agente sin pase posterior lo marca", () => {
+    const fojas = [f("presentacion", 8), f("pase", 9), f("observacion", 10), f("subsanacion", 12)]
+    assert.equal(rectificadoDesde(fojas), fojas[3].created_at)
+  })
+
+  it("con un pase después, ya no", () => {
+    assert.equal(rectificadoDesde([f("observacion", 10), f("subsanacion", 12), f("pase", 13)]), null)
+  })
+
+  it("sin respuesta del agente, no", () => {
+    assert.equal(rectificadoDesde([f("presentacion", 8), f("pase", 9), f("dictamen", 10)]), null)
+  })
+
+  it("toma la última respuesta, en cualquier orden", () => {
+    const fojas = [f("subsanacion", 15), f("pase", 13), f("subsanacion", 11)]
+    assert.equal(rectificadoDesde(fojas), fojas[0].created_at)
   })
 })

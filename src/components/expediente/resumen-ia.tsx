@@ -10,7 +10,10 @@ const RESUMEN_DEMO = `- **Qué pide:** licencia por examen de 3 días para rendi
 - **Qué falta:** que Licencias confirme los días disponibles y lo pase a Despacho para el proyecto de resolución.
 - **Alertas:** el certificado de examen rendido se presenta después del examen. Vence hoy el plazo objetivo de 2 días.`
 
-/** Resumen del expediente con IA, a demanda y en vivo. */
+/**
+ * Resumen del expediente con IA, a demanda y en vivo. Va arriba de las fojas (prueba funcional N.º 1 de Capital Humano,
+ * 14/12/2026: al final del panel no se veía): sin generar es una franja con el botón a la derecha.
+ */
 export function ResumenIA({ expedienteId, disponible, demo = false }: { expedienteId: string; disponible: boolean; demo?: boolean }) {
   const [texto, setTexto] = useState("")
   const [estado, setEstado] = useState<"inicial" | "generando" | "listo" | "error">("inicial")
@@ -64,12 +67,14 @@ export function ResumenIA({ expedienteId, disponible, demo = false }: { expedien
         )}
       </div>
       {estado === "inicial" ? (
-        <div className="relative mt-2">
-          <p className="text-sm text-muted-foreground">Qué pide, qué se hizo, qué falta y las alertas, en segundos.</p>
-          <Button size="sm" variant="outline" className="mt-3 w-full" onClick={generar} disabled={!disponible && !demo}>
+        <div className="relative mt-1 flex flex-col gap-3 sm:flex-row sm:items-center">
+          <div className="flex-1">
+            <p className="text-sm text-muted-foreground">Qué pide, qué se hizo, qué falta y las alertas, en segundos.</p>
+            {!disponible && !demo && <p className="mt-1 text-xs text-muted-foreground">La IA no está configurada en este entorno.</p>}
+          </div>
+          <Button size="sm" variant="outline" className="w-full sm:w-auto" onClick={generar} disabled={!disponible && !demo}>
             <Sparkles /> Resumir expediente
           </Button>
-          {!disponible && !demo && <p className="mt-2 text-xs text-muted-foreground">La IA no está configurada en este entorno.</p>}
         </div>
       ) : (
         <div className="relative mt-3 text-sm" aria-live="polite">
