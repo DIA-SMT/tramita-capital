@@ -525,10 +525,10 @@ export const EXPEDIENTES: Record<string, ExpedienteCompleto> = {
     id: "demo-titulo",
     numero: "CH-2026-000007",
     codigo: "BONIF-TIT-SEC",
-    asunto: "Adicional por título secundario — Bachiller con orientación en Economía y Administración",
+    asunto: "Adicional por título secundario",
     iniciador: "jorge",
     datos: {
-      titulo_obtenido: "Bachiller con orientación en Economía y Administración",
+      nivel_titulo: "Secundario",
       institucion: "Escuela de Comercio N.º 2",
       localidad_institucion: "San Miguel de Tucumán",
       fecha_egreso: "2019-12-13",
@@ -545,7 +545,7 @@ export const EXPEDIENTES: Record<string, ExpedienteCompleto> = {
         "Presentación: Adicional por título secundario",
         presentacion(
           [
-            ["Título obtenido", "Bachiller con orientación en Economía y Administración"],
+            ["Tipo de título", "Secundario"],
             ["Establecimiento", "Escuela de Comercio N.º 2"],
             ["Localidad", "San Miguel de Tucumán"],
             ["Fecha de egreso", "13/12/2019"],
@@ -573,7 +573,7 @@ export const EXPEDIENTES: Record<string, ExpedienteCompleto> = {
     codigo: "BONIF-TIT-TER",
     asunto: "Adicional por título terciario",
     iniciador: "jorge",
-    datos: { titulo_obtenido: "Técnico Superior en Seguridad Vial", institucion: "Instituto Superior de Educación Vial", fecha_egreso: "2026-07-15" },
+    datos: { nivel_titulo: "Terciario", duracion: "3", institucion: "Instituto Superior de Educación Vial", fecha_egreso: "2026-07-15" },
     estado: "en_tramite",
     prioridad: "normal",
     paso: 2,
@@ -586,7 +586,8 @@ export const EXPEDIENTES: Record<string, ExpedienteCompleto> = {
         "Presentación: Adicional por título terciario",
         presentacion(
           [
-            ["Título obtenido", "Técnico Superior en Seguridad Vial"],
+            ["Tipo de título", "Terciario"],
+            ["Duración de la carrera (años)", "3"],
             ["Institución", "Instituto Superior de Educación Vial"],
             ["Fecha de egreso", "15/07/2026"],
           ],
@@ -604,7 +605,7 @@ export const EXPEDIENTES: Record<string, ExpedienteCompleto> = {
         tipo: "dictamen",
         titulo: "Dictamen",
         contenido:
-          "**DICTAMEN N.º [COMPLETAR: número de dictamen]**\nRef.: Expte. N.º CH-2026-000003 — Adicional por título terciario\n\n**I. ANTECEDENTES**\nEl agente Jorge Ruiz, Legajo N.º 08812, solicita el pago del adicional por título de Técnico Superior en Seguridad Vial (nivel terciario). A fs. 2 obran el certificado analítico y el diploma; a fs. 3 el Área Bonificaciones deja constancia de que verificó la autenticidad del título y de que no hay antecedentes en Civitas.\n\n**II. ANÁLISIS**\nLa documentación acredita el título invocado. El porcentaje del adicional para el nivel terciario es [COMPLETAR: porcentaje según la normativa].\n\n**III. CONCLUSIÓN**\nEsta Asesoría entiende que corresponde hacer lugar a lo solicitado a partir de agosto de 2026.",
+          "**DICTAMEN N.º [COMPLETAR: número de dictamen]**\nRef.: Expte. N.º CH-2026-000003 — Adicional por título terciario\n\n**I. ANTECEDENTES**\nEl agente Jorge Ruiz, Legajo N.º 08812, dependiente de la Subsecretaría de Tránsito y Transporte, con prestación de servicios en la Dirección de Tránsito, solicita el pago del adicional por título terciario de [COMPLETAR: nombre del título según el diploma]. A fs. 2 obran el certificado analítico y el diploma; a fs. 3 el Área Bonificaciones deja constancia de que verificó la autenticidad del título y de que no hay antecedentes en Civitas.\n\n**II. ANÁLISIS**\nLa documentación acredita el título invocado. El porcentaje del adicional para el nivel terciario es [COMPLETAR: porcentaje según la normativa].\n\n**III. CONCLUSIÓN**\nEsta Asesoría entiende que corresponde hacer lugar a lo solicitado a partir de agosto de 2026.",
         autor: "ines",
         ia: true,
         hace: 3,
@@ -623,7 +624,7 @@ export const EXPEDIENTES: Record<string, ExpedienteCompleto> = {
     codigo: "BONIF-TIT-SEC",
     asunto: "Adicional por título secundario",
     iniciador: "carla",
-    datos: { titulo_obtenido: "Perito Mercantil", institucion: "Colegio Nacional Bartolomé Mitre", fecha_egreso: "2012-12-07" },
+    datos: { nivel_titulo: "Secundario", institucion: "Colegio Nacional Bartolomé Mitre", fecha_egreso: "2012-12-07" },
     estado: "en_tramite",
     prioridad: "normal",
     paso: 4,
@@ -631,7 +632,7 @@ export const EXPEDIENTES: Record<string, ExpedienteCompleto> = {
     creadoHace: 120,
     venceEn: 20,
     fojas: [
-      ["presentacion", "Presentación: Adicional por título secundario", presentacion([["Título obtenido", "Perito Mercantil"], ["Institución", "Colegio Nacional Bartolomé Mitre"]], "Adicional por título secundario"), "carla", 120, null],
+      ["presentacion", "Presentación: Adicional por título secundario", presentacion([["Tipo de título", "Secundario"], ["Institución", "Colegio Nacional Bartolomé Mitre"]], "Adicional por título secundario"), "carla", 120, null],
       ["documento", "Documentación acompañada", adjuntos([["analitico-cnbm.pdf", "Certificado analítico"]]), "carla", 120, null],
       ["pase", "Pase a Asesoría Legal", PASE_TITULO("el Colegio Nacional Bartolomé Mitre"), "sofia", 98, "BONIF"],
       [
@@ -911,7 +912,8 @@ export const EXPEDIENTES: Record<string, ExpedienteCompleto> = {
     asunto: "Adicional por título terciario",
     iniciador: "ana",
     datos: {
-      titulo_obtenido: "Técnica Superior en Gestión de Recursos Humanos",
+      nivel_titulo: "Terciario",
+      duracion: "3",
       institucion: "Instituto Superior del Profesorado de Tucumán",
       localidad_institucion: "San Miguel de Tucumán",
       fecha_egreso: "2026-06-30",
@@ -929,7 +931,8 @@ export const EXPEDIENTES: Record<string, ExpedienteCompleto> = {
         "Presentación: Adicional por título terciario",
         presentacion(
           [
-            ["Título obtenido", "Técnica Superior en Gestión de Recursos Humanos"],
+            ["Tipo de título", "Terciario"],
+            ["Duración de la carrera (años)", "3"],
             ["Establecimiento", "Instituto Superior del Profesorado de Tucumán"],
             ["Localidad", "San Miguel de Tucumán"],
             ["Fecha de egreso", "30/06/2026"],
@@ -1444,13 +1447,13 @@ function novedad(
 }
 
 export const NOVEDADES_DEMO: FilaNovedad[] = [
-  novedad("n-1", "jorge", "20-27444555-6", "BONIF-TIT-UNI", "alta", "2026-10-01", { Título: "Ingeniero Civil", Institución: "Universidad Nacional de Tucumán" }, ["1440/DCH/2026", "2026-10-16"], "CH-2026-000011", "pendiente", 52),
+  novedad("n-1", "jorge", "20-27444555-6", "BONIF-TIT-UNI", "alta", "2026-10-01", { "Tipo de título": "Universitario (incluye licenciaturas)", "Grado o pregrado": "De grado", Institución: "Universidad Nacional de Tucumán" }, ["1440/DCH/2026", "2026-10-16"], "CH-2026-000011", "pendiente", 52),
   novedad("n-2", "carla", "27-29888777-1", "ASIG-NACIMIENTO", "alta", "2026-09-01", { "Hijo/a": "Gómez, Tomás", DNI: "58.112.334", "Fecha de nacimiento": "14/09/2026" }, ["1436/DCH/2026", "2026-10-13"], "CH-2026-000010", "pendiente", 120),
   novedad("n-3", "lucia", "27-31222333-5", "BAJA-DIVORCIO", "baja", "2026-10-01", { Cónyuge: "Paredes, Hernán", DNI: "27.554.901" }, ["1438/DCH/2026", "2026-10-14"], "CH-2026-000012", "pendiente", 30),
-  novedad("n-4", "martin", "20-30555666-8", "BONIF-TIT-TER", "alta", "2026-09-01", { Título: "Técnico Superior en Administración Pública" }, ["1425/DCH/2026", "2026-09-30"], "CH-2026-000009", "cargada", 400, [330, "Lote Civitas 10/2026"]),
+  novedad("n-4", "martin", "20-30555666-8", "BONIF-TIT-TER", "alta", "2026-09-01", { "Tipo de título": "Terciario" }, ["1425/DCH/2026", "2026-09-30"], "CH-2026-000009", "cargada", 400, [330, "Lote Civitas 10/2026"]),
   novedad("n-5", "elena", "27-28999111-0", "ASIG-HIJO", "alta", "2026-09-01", { "Hijo/a": "Ríos, Martina", DNI: "55.321.876" }, ["1421/DCH/2026", "2026-09-24"], "CH-2026-000013", "cargada", 560, [500, "Lote Civitas 09/2026"]),
   {
-    ...novedad("n-ana", "ana", "27-30111222-4", "BONIF-TIT-TER", "alta", "2026-07-01", { Título: "Técnica Superior en Gestión de Recursos Humanos" }, ["1412/DCH/2026", hace(200).slice(0, 10)], "CH-2026-000015", "cargada", 190, [140, "Lote Civitas 10/2026"]),
+    ...novedad("n-ana", "ana", "27-30111222-4", "BONIF-TIT-TER", "alta", "2026-07-01", { "Tipo de título": "Terciario" }, ["1412/DCH/2026", hace(200).slice(0, 10)], "CH-2026-000015", "cargada", 190, [140, "Lote Civitas 10/2026"]),
     expediente: { id: "demo-haberes", numero: "CH-2026-000015" },
   },
   novedad("n-6", "pablo", "20-33444222-7", "ASIG-PRENATAL", "alta", "2026-08-01", { "Fecha probable de parto": "03/12/2026" }, ["1409/DCH/2026", "2026-09-10"], "CH-2026-000014", "cargada", 880, [810, "Lote Civitas 09/2026"]),

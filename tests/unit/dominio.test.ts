@@ -89,21 +89,21 @@ describe("bandeja en curso", () => {
 })
 
 describe("asunto automático (prueba funcional N.º 1)", () => {
-  const titulo = [
-    { clave: "titulo_obtenido", tipo: "texto" as const },
-    { clave: "institucion", tipo: "texto" as const },
+  const familiar = [
+    { clave: "familiar", tipo: "texto" as const },
+    { clave: "dni_familiar", tipo: "texto" as const },
   ]
 
   it("suma el primer dato si es un texto corto", () => {
     assert.equal(
-      asuntoAutomatico("Adicional por título secundario", titulo, { titulo_obtenido: "  Técnico   Constructor " }),
-      "Adicional por título secundario — Técnico Constructor",
+      asuntoAutomatico("Licencia por familiar enfermo", familiar, { familiar: "  Ana   Pérez " }),
+      "Licencia por familiar enfermo — Ana Pérez",
     )
   })
 
   it("sin dato, o si es largo, queda el nombre del trámite", () => {
-    assert.equal(asuntoAutomatico("Adicional por título secundario", titulo, {}), "Adicional por título secundario")
-    assert.equal(asuntoAutomatico("Adicional por título secundario", titulo, { titulo_obtenido: "x".repeat(81) }), "Adicional por título secundario")
+    assert.equal(asuntoAutomatico("Licencia por familiar enfermo", familiar, {}), "Licencia por familiar enfermo")
+    assert.equal(asuntoAutomatico("Licencia por familiar enfermo", familiar, { familiar: "x".repeat(81) }), "Licencia por familiar enfermo")
   })
 
   it("no usa fechas, números, listas ni selecciones", () => {

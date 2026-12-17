@@ -349,11 +349,30 @@ S/D
 // --- Adicional por título ---------------------------------------------
 type NivelTitulo = "Secundario" | "Terciario" | "Universitario"
 
+/**
+ * «Tipo de título» (respuesta del área del 17/12/2026): reemplaza a «Título obtenido» en el formulario. Cada tipo tiene
+ * sus requisitos, su porcentaje y sus modelos, así que la opción define qué trámite se inicia.
+ */
+const TIPO_DE_TITULO = campo("nivel_titulo", "Tipo de título", "seleccion", {
+  opciones: ["Secundario", "Terciario", "Universitario (incluye licenciaturas)"],
+  tramites: {
+    Secundario: "BONIF-TIT-SEC",
+    Terciario: "BONIF-TIT-TER",
+    "Universitario (incluye licenciaturas)": "BONIF-TIT-UNI",
+  },
+  ayuda: "Define qué documentación te pedimos",
+})
+
+// El nombre del título («Perito Mercantil») ya no lo escribe el agente, pero los modelos del área lo citan: se completa
+// una vez, en el dictamen, con el diploma a la vista; la resolución lo toma de ahí.
+const INSTRUCCIONES_NOMBRE_TITULO =
+  "{{titulo_obtenido}} es el nombre del título tal como figura en el diploma o en el certificado analítico (por ejemplo, «Perito Mercantil»). El formulario no lo pide: tomalo del dictamen o de otra foja del expediente que lo nombre; si no está, escribí [COMPLETAR: nombre del título según el diploma]. Nunca pongas en su lugar el tipo de título ni lo deduzcas del establecimiento."
+
 /** Qué documento acredita el título, según el nivel (modelos del área). */
 const DOCUMENTO_TITULO: Record<NivelTitulo, string> = {
-  Secundario: "certificado analítico de estudios secundarios de {{titulo_obtenido}}",
-  Terciario: "certificado analítico y del diploma de {{titulo_obtenido}}",
-  Universitario: "diploma universitario de {{titulo_obtenido}}",
+  Secundario: "certificado analítico de estudios secundarios",
+  Terciario: "certificado analítico y del diploma de estudios terciarios",
+  Universitario: "diploma universitario",
 }
 
 function resolucionTitulo(nivel: NivelTitulo, porcentaje: string, conDuracion: boolean) {
@@ -385,7 +404,7 @@ function dictamenTitulo(nivel: NivelTitulo, porcentaje: string, conDuracion: boo
   const n = nivel.toLowerCase()
   return `${encabezadoDictamen("PAGO ADICIONAL POR TÍTULO")}
 
-Vienen a dictamen los presentes autos por medio de los cuales el/la agente {{agente}}, AF {{legajo}}, dependiente de {{dependencia}}, solicita el pago del adicional por título ${n} de "{{titulo_obtenido}}", expedido por {{institucion}}.
+Vienen a dictamen los presentes autos por medio de los cuales el/la agente {{agente}}, AF {{legajo}}, dependiente de {{dependencia}}, con prestación de servicios en {{reparticion}}, solicita el pago del adicional por título ${n} de "{{titulo_obtenido}}", expedido por {{institucion}}.
 
 Se acompaña la siguiente documentación:
 A fs. {{fs}}, solicitud de pago del adicional por título.
@@ -397,7 +416,7 @@ Las normas legales vigentes que regulan la materia de títulos y su pago, que re
 
 El/la peticionante ha cumplido con los requisitos legales necesarios para acreditar título ${n}${conDuracion ? " de {{duracion}} años de duración" : ""}.
 
-Por lo expuesto, sugiero DISPONER EL PAGO DEL ${porcentaje} en concepto de adicional por título ${n} de {{titulo_obtenido}}, al/a la agente {{agente}}, AF {{legajo}}, dependiente de {{dependencia}}, a partir de {{mes_anio_efecto}}.
+Por lo expuesto, sugiero DISPONER EL PAGO DEL ${porcentaje} en concepto de adicional por título ${n}, al/a la agente {{agente}}, AF {{legajo}}, dependiente de {{dependencia}}, a partir de {{mes_anio_efecto}}.
 
 Tal es mi dictamen.`
 }
@@ -445,7 +464,7 @@ function dictamenAsignacion(op: { asignacion: string; documentacion: string[]; a
   const fn = marcadoresAltas(op)
   return `${encabezadoDictamen("PAGO DE ASIGNACIÓN FAMILIAR")}
 
-Vienen las presentes actuaciones a este servicio jurídico, por medio de las cuales el/la agente {{agente}}, afiliado/a N.º {{legajo}}, dependiente de {{dependencia}}, inicia expediente por pago de asignación familiar ${op.asignacion}${fn}.
+Vienen las presentes actuaciones a este servicio jurídico, por medio de las cuales el/la agente {{agente}}, afiliado/a N.º {{legajo}}, dependiente de {{dependencia}}, con prestación de servicios en {{reparticion}}, inicia expediente por pago de asignación familiar ${op.asignacion}${fn}.
 
 Documentación obrante en el expediente y normativa aplicable.-
 A fs. {{fs}}, obra la solicitud de pago de asignación familiar;
@@ -622,7 +641,7 @@ const titulo = (op: {
     // Formulario 17: el área lo elimina y los datos del agente salen del legajo de Civitas (acá, del perfil). Quedan
     // los del título, que Civitas no tiene. El domicilio y el lugar de trabajo también salen de Civitas (respuesta del 26/11).
     formulario: [
-      campo("titulo_obtenido", "Título obtenido", "texto", { ayuda: "Tal como figura en el diploma" }),
+      TIPO_DE_TITULO,
       ...(conDuracion ? [campo("duracion", "Duración de la carrera (años)", "numero", { ayuda: "Según el plan de estudios" })] : []),
       ...(op.camposExtra ?? []),
       campo("institucion", "Establecimiento que lo expide", "texto"),
@@ -657,13 +676,13 @@ const titulo = (op: {
         tipo: "dictamen",
         nombre: `Dictamen sobre adicional por título ${n}`,
         cuerpo: dictamenTitulo(op.nivel, op.porcentaje, conDuracion),
-        instrucciones: `${INSTRUCCIONES_DICTAMEN} El adicional rige a partir del mes de la solicitud (fecha del expediente). Si se acompaña un título de posgrado, no se paga: indicá que deberá registrarse en los antecedentes laborales del/de la agente y agregarse la copia al legajo. ${op.instruccionesPorcentaje}`,
+        instrucciones: `${INSTRUCCIONES_DICTAMEN} El adicional rige a partir del mes de la solicitud (fecha del expediente). Si se acompaña un título de posgrado, no se paga: indicá que deberá registrarse en los antecedentes laborales del/de la agente y agregarse la copia al legajo. ${INSTRUCCIONES_NOMBRE_TITULO} ${op.instruccionesPorcentaje}`,
       },
       {
         tipo: "resolucion",
         nombre: `Resolución de adicional por título ${n}`,
         cuerpo: resolucionTitulo(op.nivel, op.porcentaje, conDuracion),
-        instrucciones: `${INSTRUCCIONES_COMUNES} El adicional rige a partir del mes de la solicitud salvo que el dictamen diga otra cosa. ${op.instruccionesPorcentaje}${conDuracion ? ` ${INSTRUCCIONES_MINIMO}` : ""}`,
+        instrucciones: `${INSTRUCCIONES_COMUNES} El adicional rige a partir del mes de la solicitud salvo que el dictamen diga otra cosa. ${INSTRUCCIONES_NOMBRE_TITULO} ${op.instruccionesPorcentaje}${conDuracion ? ` ${INSTRUCCIONES_MINIMO}` : ""}`,
       },
     ],
   }
@@ -950,12 +969,12 @@ export const TRAMITES_BONIFICACIONES: TramiteSemilla[] = [
     conDiploma: true,
     porcentaje: "{{porcentaje}}",
     // Respuesta del área (01/12/2026): el porcentaje sale del tipo de título y de la duración (Ordenanza N.º 3537/04).
-    camposExtra: [campo("tipo_titulo", "Tipo de título", "seleccion", { opciones: ["De grado", "De pregrado"], ayuda: "Figura en el diploma o en el plan de estudios" })],
+    camposExtra: [campo("tipo_titulo", "Grado o pregrado", "seleccion", { opciones: ["De grado", "De pregrado"], ayuda: "Las licenciaturas son de grado. Figura en el diploma o en el plan de estudios" })],
     controlDuracion: "Controlar la duración de la carrera y si el título es de grado o de pregrado: definen el porcentaje",
     normativa:
       "Porcentajes de la Ordenanza N.º 3537/04, art. 1º, sobre la asignación de la categoría de revista: títulos de grado de 4, 5 o más años, 50 % (mínimo: 50 % de la categoría 13); de pregrado de 4 años, 40 % (mínimo: 40 % de la categoría 13); universitarios de 3 años, 30 % (mínimo: 30 % de la categoría 13). Los títulos anteriores a 2012 (el registro SIU-CIN empieza ese año) se verifican por correo electrónico o en forma presencial ante la institución.",
     instruccionesPorcentaje:
-      "{{porcentaje}} sale de la Ordenanza N.º 3537/04, art. 1º, con el tipo de título y la duración del formulario: de grado de 4 años o más, «50 %»; de pregrado de 4 años, «40 %»; universitario de 3 años, «30 %». Si no encaja en ninguno (por ejemplo, de menos de 3 años), no aconsejes hacer lugar y marcá [REVISAR: porcentaje según la Ordenanza N.º 3537/04].",
+      "{{porcentaje}} sale de la Ordenanza N.º 3537/04, art. 1º, con «Grado o pregrado» y la duración del formulario: de grado de 4 años o más, «50 %»; de pregrado de 4 años, «40 %»; universitario de 3 años, «30 %». Si no encaja en ninguno (por ejemplo, de menos de 3 años), no aconsejes hacer lugar y marcá [REVISAR: porcentaje según la Ordenanza N.º 3537/04].",
   }),
 
   // Bajas por hijo/a (004, 006 y 007): cortan todo lo de ese hijo/a y la familia numerosa se analiza en cada caso
@@ -1479,7 +1498,7 @@ Por lo expuesto y en ejercicio de la competencia que le acuerda el Decreto N.º 
         nombre: "Dictamen sobre la actualización del CUD",
         cuerpo: `${encabezadoDictamen("RECEPCIÓN DEL CERTIFICADO ÚNICO DE DISCAPACIDAD ACTUALIZADO")}
 
-Vienen las presentes actuaciones a este servicio jurídico, por medio de las cuales el/la agente {{agente}}, afiliado/a N.º {{legajo}}, dependiente de {{dependencia}}, solicita la recepción del Certificado Único de Discapacidad actualizado de su hijo/a, para la continuidad del pago de la asignación familiar por hijo/a con discapacidad.
+Vienen las presentes actuaciones a este servicio jurídico, por medio de las cuales el/la agente {{agente}}, afiliado/a N.º {{legajo}}, dependiente de {{dependencia}}, con prestación de servicios en {{reparticion}}, solicita la recepción del Certificado Único de Discapacidad actualizado de su hijo/a, para la continuidad del pago de la asignación familiar por hijo/a con discapacidad.
 
 I. Documentación obrante en el expediente y normativa aplicable.-
 A fs. {{fs}}, obra la solicitud de continuidad del pago de la asignación familiar por hijo/a con discapacidad.
@@ -2266,7 +2285,7 @@ Atentamente.-`,
         nombre: "Dictamen sobre licencia especial por familiar con discapacidad",
         cuerpo: `${encabezadoDictamen("LICENCIA ESPECIAL POR FAMILIAR CON DISCAPACIDAD")}
 
-Vienen las presentes actuaciones a este servicio jurídico, por medio de las cuales el/la agente {{agente}}, afiliado/a N.º {{legajo}}, dependiente de {{dependencia}}, solicita licencia especial por {{vinculo}} con discapacidad, {{familiar}}, DNI {{dni_familiar}}.
+Vienen las presentes actuaciones a este servicio jurídico, por medio de las cuales el/la agente {{agente}}, afiliado/a N.º {{legajo}}, dependiente de {{dependencia}}, con prestación de servicios en {{reparticion}}, solicita licencia especial por {{vinculo}} con discapacidad, {{familiar}}, DNI {{dni_familiar}}.
 
 Documentación obrante en el expediente y normativa aplicable.-
 A fs. {{fs}}, obra la solicitud del/de la agente;
@@ -2755,7 +2774,7 @@ const NORMATIVA_RECONSIDERACION =
 function dictamenReconsideracion() {
   return `${encabezadoDictamen("RECURSO DE RECONSIDERACIÓN")}
 
-Vienen los presentes autos, por los cuales el/la agente {{agente}}, afiliado/a N.º {{legajo}}, dependiente de {{dependencia}}, interpone Recurso de Reconsideración en fecha {{fecha_expediente}} en contra de la Resolución N.º {{resolucion_recurrida}}, dictada en el Expediente N.º {{expediente_origen}} ({{tramite_origen}}).
+Vienen los presentes autos, por los cuales el/la agente {{agente}}, afiliado/a N.º {{legajo}}, dependiente de {{dependencia}}, con prestación de servicios en {{reparticion}}, interpone Recurso de Reconsideración en fecha {{fecha_expediente}} en contra de la Resolución N.º {{resolucion_recurrida}}, dictada en el Expediente N.º {{expediente_origen}} ({{tramite_origen}}).
 
 I. Documentación obrante en el expediente y normativa aplicable.-
 {{documentacion}}

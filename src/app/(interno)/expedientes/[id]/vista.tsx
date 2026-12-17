@@ -18,7 +18,7 @@ import { VinculoRecurso } from "@/components/expediente/reconsideracion"
 import type { ControlesHechos } from "@/components/expediente/tarea-paso"
 import type { Sentido } from "@/lib/relevamiento"
 import type { Enum, Json } from "@/lib/database.types"
-import { ESTADOS_ACTIVOS, fechaCorta, fechaHora, haceCuanto, leerDatos, leerFormulario, leerRequisitos, ROLES } from "@/lib/dominio"
+import { ESTADOS_ACTIVOS, fechaCorta, fechaHora, haceCuanto, leerDatos, leerFormulario, leerRequisitos, ROLES, valoresDelTramite } from "@/lib/dominio"
 import type { ExpedienteCompleto } from "@/lib/expedientes"
 import type { DatosCertificado } from "@/lib/certificado"
 import { propuestaNovedad, sinRegistrar } from "@/lib/novedades"
@@ -60,7 +60,8 @@ export function VistaExpediente({ datos: d, iniciador, certificado = null, usuar
   const pasoActual = pasos.find((p) => p.orden === e.paso_actual)
   const siguiente = pasos.find((p) => p.orden > e.paso_actual)
   const campos = leerFormulario(tipo.formulario)
-  const valores = leerDatos(e.datos)
+  // El tipo de título sale del trámite: los expedientes anteriores al desplegable (17/12/2026) no lo traen en los datos.
+  const valores = { ...valoresDelTramite(campos, tipo.codigo), ...leerDatos(e.datos) }
   const etiquetas = {
     ...Object.fromEntries(leerRequisitos(tipo.requisitos).map((r) => [r.clave, r.nombre])),
     [CLAVE_CERTIFICADO_INGRESOS]: "Certificado de ingresos",

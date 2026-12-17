@@ -14,8 +14,8 @@ export type TipoCampo = "texto" | "texto_largo" | "numero" | "fecha" | "seleccio
 
 /**
  * El asunto del expediente lo arma el sistema (prueba funcional N.º 1 de Capital Humano, 14/12/2026: se saca el campo
- * manual): el nombre del trámite y, si el primer dato del formulario es un texto corto, ese dato («Adicional por título
- * secundario — Técnico Constructor»). El número, la fecha y el agente con su legajo ya están en la carátula y la bandeja.
+ * manual): el nombre del trámite y, si el primer dato del formulario es un texto corto, ese dato («Licencia por familiar
+ * enfermo — Ana Pérez»). El número, la fecha y el agente con su legajo ya están en la carátula y la bandeja.
  */
 export function asuntoAutomatico(nombre: string, campos: Pick<CampoFormulario, "clave" | "tipo">[], valores: Record<string, string>): string {
   const primero = campos[0]
@@ -45,6 +45,8 @@ export type CampoFormulario = {
   obligatorio?: boolean
   opciones?: string[]
   ayuda?: string
+  /** La opción define qué trámite se inicia (opción → código): elegir otra pasa a ese formulario. */
+  tramites?: Record<string, string>
 }
 
 export type Requisito = {
@@ -67,7 +69,23 @@ export function leerFormulario(valor: Json): CampoFormulario[] {
     obligatorio: c.obligatorio === true,
     opciones: Array.isArray(c.opciones) ? c.opciones.map(String) : undefined,
     ayuda: typeof c.ayuda === "string" ? c.ayuda : undefined,
+    ...(esObjeto(c.tramites ?? null) && { tramites: Object.fromEntries(Object.entries(c.tramites as Record<string, Json>).map(([o, codigo]) => [o, String(codigo)])) }),
   }))
+}
+
+/** Los campos que definen el trámite, con la opción que le corresponde a este código: no se eligen, vienen puestos. */
+export function valoresDelTramite(campos: Pick<CampoFormulario, "clave" | "tramites">[], codigo: string): Record<string, string> {
+  return Object.fromEntries(
+    campos.flatMap((c) => {
+      const opcion = Object.entries(c.tramites ?? {}).find(([, destino]) => destino === codigo)?.[0]
+      return opcion ? [[c.clave, opcion]] : []
+    }),
+  )
+}
+
+/** Solo lo que pide este formulario (y sus anexos, como la lista de hijos/as): al cambiar de trámite puede quedar algo del anterior. */
+export function datosDelFormulario(campos: Pick<CampoFormulario, "clave">[], valores: Record<string, string>): Record<string, string> {
+  return Object.fromEntries(Object.entries(valores).filter(([k]) => campos.some((c) => k === c.clave || k.startsWith(`${c.clave}_`))))
 }
 
 export function leerRequisitos(valor: Json): Requisito[] {

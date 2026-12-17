@@ -1,6 +1,6 @@
 "use client"
 
-import { useEffect, useRef, useState } from "react"
+import { useEffect, useRef, useState, useTransition } from "react"
 import { useRouter } from "next/navigation"
 import { toast } from "sonner"
 import { ArrowLeft, ArrowRight, Check, CloudCheck, FileCheck2, Loader2, Pencil, Plus, Send, X } from "lucide-react"
@@ -14,7 +14,7 @@ import { SelectorArchivo } from "@/components/expediente/selector-archivo"
 import { subirDocumentos } from "@/components/expediente/subir-documentos"
 import { MapaRecorrido } from "@/components/mapa-recorrido"
 import { Referencias } from "@/components/recorrido"
-import { asuntoAutomatico, type CampoFormulario, type Requisito } from "@/lib/dominio"
+import { asuntoAutomatico, datosDelFormulario, valoresDelTramite, type CampoFormulario, type Requisito } from "@/lib/dominio"
 import { distanciaKm, guardarPuntos, leerPuntos, MAX_PUNTOS, resumenRecorrido, type Punto } from "@/lib/recorrido"
 import { guardarHijos, hijoVacio, leerHijos, MAX_HIJOS, resumenHijos, type Hijo } from "@/lib/hijos"
 import { cn } from "@/lib/utils"
@@ -22,6 +22,8 @@ import { iniciarTramite } from "../../acciones"
 
 type Paso = { orden: number; nombre: string; area: string }
 type Envio = "editando" | "creando" | "subiendo" | "listo"
+
+const claveDeBorrador = (codigo: string) => `tramita:borrador:${codigo}`
 
 function mostrarValor(c: CampoFormulario, v: string) {
   if (!v) return "—"
@@ -54,14 +56,17 @@ export function FormularioTramite({
   demo?: boolean
 }) {
   const router = useRouter()
-  const claveBorrador = `tramita:borrador:${codigo}`
+  const claveBorrador = claveDeBorrador(codigo)
   const etapas = [
     { clave: "datos", titulo: "Tus datos" },
     ...(requisitos.length ? [{ clave: "documentos", titulo: "Documentación" }] : []),
     { clave: "revision", titulo: "Revisá y enviá" },
   ] as const
   const [etapa, setEtapa] = useState(0)
-  const [valores, setValores] = useState<Record<string, string>>({})
+  // Lo que ya define el trámite (el tipo de título) viene elegido; cambiarlo pasa al formulario que corresponde.
+  const [propios] = useState(() => valoresDelTramite(campos, codigo))
+  const [valores, setValores] = useState<Record<string, string>>(propios)
+  const [cambiando, iniciarCambio] = useTransition()
   const [archivos, setArchivos] = useState<Record<string, File | null>>({})
   const [errores, setErrores] = useState<Record<string, string>>({})
   const [declaracion, setDeclaracion] = useState(false)
@@ -80,27 +85,29 @@ export function FormularioTramite({
       try {
         const crudo = localStorage.getItem(claveBorrador)
         if (crudo) {
-          const b = JSON.parse(crudo) as { valores?: Record<string, string> }
-          if (b.valores && Object.values(b.valores).some(Boolean)) {
-            setValores(b.valores)
-            toast.info("Recuperamos lo que habías cargado", {
-              action: {
-                label: "Empezar de cero",
-                onClick: () => {
-                  setValores({})
-                  try {
-                    localStorage.removeItem(claveBorrador)
-                  } catch {}
+          const b = JSON.parse(crudo) as { valores?: Record<string, string>; cambio?: boolean }
+          if (b.valores && Object.entries(b.valores).some(([k, v]) => v && !(k in propios))) {
+            setValores({ ...b.valores, ...propios })
+            // Si viene de elegir otra opción en el formulario anterior, no hay nada que avisar: es lo que estaba cargando.
+            if (!b.cambio)
+              toast.info("Recuperamos lo que habías cargado", {
+                action: {
+                  label: "Empezar de cero",
+                  onClick: () => {
+                    setValores(propios)
+                    try {
+                      localStorage.removeItem(claveBorrador)
+                    } catch {}
+                  },
                 },
-              },
-            })
+              })
           }
         }
       } catch {}
       restaurado.current = true
     }, 0)
     return () => clearTimeout(t)
-  }, [claveBorrador])
+  }, [claveBorrador, propios])
 
   // Autoguardado local (sin archivos).
   useEffect(() => {
@@ -113,6 +120,17 @@ export function FormularioTramite({
     }, 600)
     return () => clearTimeout(t)
   }, [valores, claveBorrador, ocupado])
+
+  /** Elegir otra opción de un campo que define el trámite: pasa a ese formulario y se lleva lo ya cargado. */
+  function cambiarTramite(destino: string) {
+    if (destino === codigo) return
+    restaurado.current = false // no volver a guardar el borrador de este trámite
+    try {
+      localStorage.setItem(claveDeBorrador(destino), JSON.stringify({ valores, cambio: true }))
+      localStorage.removeItem(claveBorrador)
+    } catch {}
+    iniciarCambio(() => router.replace(`${base}/mis-tramites/nuevo/${destino}`, { scroll: false }))
+  }
 
   function irA(i: number) {
     setEtapa(i)
@@ -181,7 +199,7 @@ export function FormularioTramite({
       return
     }
 
-    const resultado = await iniciarTramite({ codigo, asunto: tituloTramite, datos: valores })
+    const resultado = await iniciarTramite({ codigo, asunto: tituloTramite, datos: datosDelFormulario(campos, valores) })
     if (!resultado.ok) {
       setEnvio("editando")
       toast.error(resultado.error)
@@ -264,7 +282,7 @@ export function FormularioTramite({
           {actual.clave === "datos" && (
             <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
               {campos.map((c) => (
-                <div key={c.clave} className={cn("grid gap-2", (c.tipo === "texto_largo" || c.tipo === "recorrido" || c.tipo === "hijos") && "sm:col-span-2")}>
+                <div key={c.clave} className={cn("grid content-start gap-2", (c.tipo === "texto_largo" || c.tipo === "recorrido" || c.tipo === "hijos") && "sm:col-span-2")}>
                   <Label htmlFor={c.clave}>
                     {c.etiqueta} {c.obligatorio && <span className="text-destructive">*</span>}
                   </Label>
@@ -301,7 +319,9 @@ export function FormularioTramite({
                       campo={c}
                       valor={valores[c.clave] ?? ""}
                       invalido={Boolean(errores[c.clave])}
+                      deshabilitado={cambiando}
                       alCambiar={(v) => {
+                        if (c.tramites?.[v]) return cambiarTramite(c.tramites[v])
                         setValores((s) => ({ ...s, [c.clave]: v }))
                         if (errores[c.clave]) setErrores((x) => ({ ...x, [c.clave]: "" }))
                       }}
@@ -310,6 +330,10 @@ export function FormularioTramite({
                   {errores[c.clave] ? (
                     <p className="text-xs text-destructive" role="alert">
                       {errores[c.clave]}
+                    </p>
+                  ) : cambiando && c.tramites ? (
+                    <p className="inline-flex items-center gap-1.5 text-xs text-muted-foreground" role="status">
+                      <Loader2 className="size-3.5 animate-spin" /> Cambiando el formulario…
                     </p>
                   ) : (
                     c.ayuda && <p className="text-xs text-muted-foreground">{c.ayuda}</p>
@@ -396,7 +420,7 @@ export function FormularioTramite({
               <span />
             )}
             {actual.clave !== "revision" ? (
-              <Button type="button" onClick={continuar} size="lg" className="h-10">
+              <Button type="button" onClick={continuar} size="lg" className="h-10" disabled={cambiando}>
                 Continuar <ArrowRight data-icon="inline-end" />
               </Button>
             ) : (
@@ -567,11 +591,13 @@ function Campo({
   campo,
   valor,
   invalido,
+  deshabilitado = false,
   alCambiar,
 }: {
   campo: CampoFormulario
   valor: string
   invalido: boolean
+  deshabilitado?: boolean
   alCambiar: (v: string) => void
 }) {
   if (campo.tipo === "texto_largo") {
@@ -579,7 +605,8 @@ function Campo({
   }
   if (campo.tipo === "seleccion") {
     const opciones = campo.opciones ?? []
-    if (opciones.length <= 4) {
+    // Lo que define el trámite va en un desplegable: cambia el formulario entero y conviene que no se toque sin querer.
+    if (opciones.length <= 4 && !campo.tramites) {
       return (
         <div
           id={campo.clave}
@@ -609,7 +636,7 @@ function Campo({
       )
     }
     return (
-      <Select value={valor} onValueChange={alCambiar}>
+      <Select value={valor} onValueChange={alCambiar} disabled={deshabilitado}>
         <SelectTrigger id={campo.clave} aria-invalid={invalido} className="h-10 w-full">
           <SelectValue placeholder="Elegí una opción" />
         </SelectTrigger>

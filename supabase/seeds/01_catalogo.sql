@@ -54,7 +54,7 @@ values
   'Bonificaciones por título', 'school',
   'Ordenanza N.º 3537/04, art. 1º (porcentajes sobre la asignación de la categoría de revista), y Decretos N.º 82/77, 23/81, 204/91, 1320/01 y 143/79 (art. 5º), según el formulario y los modelos del Área Bonificaciones. Pueden pedirlo los agentes de planta permanente y los contratados. Porcentaje: 17,5 % de la asignación de la categoría de revista (Ordenanza N.º 3537/04, art. 1º, inc. d).',
   '[{"clave":"certificado_analitico","nombre":"Certificado analítico","descripcion":"Copia certificada","obligatorio":true}]'::jsonb,
-  '[{"clave":"titulo_obtenido","etiqueta":"Título obtenido","tipo":"texto","obligatorio":true,"ayuda":"Tal como figura en el diploma"},{"clave":"institucion","etiqueta":"Establecimiento que lo expide","tipo":"texto","obligatorio":true},{"clave":"localidad_institucion","etiqueta":"Localidad del establecimiento","tipo":"texto","obligatorio":true},{"clave":"domicilio_institucion","etiqueta":"Domicilio del establecimiento","tipo":"texto","obligatorio":false},{"clave":"mail_institucion","etiqueta":"Mail del establecimiento","tipo":"texto","obligatorio":false,"ayuda":"Sirve para pedir la verificación del título"},{"clave":"fecha_egreso","etiqueta":"Fecha de egreso","tipo":"fecha","obligatorio":false},{"clave":"observaciones","etiqueta":"Observaciones","tipo":"texto_largo","obligatorio":false}]'::jsonb,
+  '[{"clave":"nivel_titulo","etiqueta":"Tipo de título","tipo":"seleccion","obligatorio":true,"opciones":["Secundario","Terciario","Universitario (incluye licenciaturas)"],"tramites":{"Secundario":"BONIF-TIT-SEC","Terciario":"BONIF-TIT-TER","Universitario (incluye licenciaturas)":"BONIF-TIT-UNI"},"ayuda":"Define qué documentación te pedimos"},{"clave":"institucion","etiqueta":"Establecimiento que lo expide","tipo":"texto","obligatorio":true},{"clave":"localidad_institucion","etiqueta":"Localidad del establecimiento","tipo":"texto","obligatorio":true},{"clave":"domicilio_institucion","etiqueta":"Domicilio del establecimiento","tipo":"texto","obligatorio":false},{"clave":"mail_institucion","etiqueta":"Mail del establecimiento","tipo":"texto","obligatorio":false,"ayuda":"Sirve para pedir la verificación del título"},{"clave":"fecha_egreso","etiqueta":"Fecha de egreso","tipo":"fecha","obligatorio":false},{"clave":"observaciones","etiqueta":"Observaciones","tipo":"texto_largo","obligatorio":false}]'::jsonb,
   10, 68, 'normal', false, true,
   '001', 'Área Bonificaciones', 8, array['certificado_analitico']::text[],
   false, 'RECON-BONIF', '{}'::text[], false, null, null
@@ -65,7 +65,7 @@ values
   'Bonificaciones por título', 'book-open',
   'Ordenanza N.º 3537/04, art. 1º (porcentajes sobre la asignación de la categoría de revista), y Decretos N.º 82/77, 23/81, 204/91, 1320/01 y 143/79 (art. 5º), según el formulario y los modelos del Área Bonificaciones. Pueden pedirlo los agentes de planta permanente y los contratados. Porcentaje: 30 % de la asignación de la categoría de revista, con un mínimo equivalente al 30 % de la categoría 13 (Ordenanza N.º 3537/04, art. 1º, inc. c: estudios superiores de nivel terciario). Según el Área Bonificaciones, la carrera tiene que durar al menos 3 años.',
   '[{"clave":"certificado_analitico","nombre":"Certificado analítico","descripcion":"Copia certificada","obligatorio":true},{"clave":"diploma","nombre":"Diploma autenticado","descripcion":"Copia certificada, anverso y reverso","obligatorio":true}]'::jsonb,
-  '[{"clave":"titulo_obtenido","etiqueta":"Título obtenido","tipo":"texto","obligatorio":true,"ayuda":"Tal como figura en el diploma"},{"clave":"duracion","etiqueta":"Duración de la carrera (años)","tipo":"numero","obligatorio":true,"ayuda":"Según el plan de estudios"},{"clave":"institucion","etiqueta":"Establecimiento que lo expide","tipo":"texto","obligatorio":true},{"clave":"localidad_institucion","etiqueta":"Localidad del establecimiento","tipo":"texto","obligatorio":true},{"clave":"domicilio_institucion","etiqueta":"Domicilio del establecimiento","tipo":"texto","obligatorio":false},{"clave":"mail_institucion","etiqueta":"Mail del establecimiento","tipo":"texto","obligatorio":false,"ayuda":"Sirve para pedir la verificación del título"},{"clave":"fecha_egreso","etiqueta":"Fecha de egreso","tipo":"fecha","obligatorio":false},{"clave":"observaciones","etiqueta":"Observaciones","tipo":"texto_largo","obligatorio":false}]'::jsonb,
+  '[{"clave":"nivel_titulo","etiqueta":"Tipo de título","tipo":"seleccion","obligatorio":true,"opciones":["Secundario","Terciario","Universitario (incluye licenciaturas)"],"tramites":{"Secundario":"BONIF-TIT-SEC","Terciario":"BONIF-TIT-TER","Universitario (incluye licenciaturas)":"BONIF-TIT-UNI"},"ayuda":"Define qué documentación te pedimos"},{"clave":"duracion","etiqueta":"Duración de la carrera (años)","tipo":"numero","obligatorio":true,"ayuda":"Según el plan de estudios"},{"clave":"institucion","etiqueta":"Establecimiento que lo expide","tipo":"texto","obligatorio":true},{"clave":"localidad_institucion","etiqueta":"Localidad del establecimiento","tipo":"texto","obligatorio":true},{"clave":"domicilio_institucion","etiqueta":"Domicilio del establecimiento","tipo":"texto","obligatorio":false},{"clave":"mail_institucion","etiqueta":"Mail del establecimiento","tipo":"texto","obligatorio":false,"ayuda":"Sirve para pedir la verificación del título"},{"clave":"fecha_egreso","etiqueta":"Fecha de egreso","tipo":"fecha","obligatorio":false},{"clave":"observaciones","etiqueta":"Observaciones","tipo":"texto_largo","obligatorio":false}]'::jsonb,
   10, 68, 'normal', false, true,
   '002', 'Área Bonificaciones', 8, array['certificado_analitico', 'diploma']::text[],
   false, 'RECON-BONIF', '{}'::text[], false, null, null
@@ -76,7 +76,7 @@ values
   'Bonificaciones por título', 'graduation-cap',
   'Ordenanza N.º 3537/04, art. 1º (porcentajes sobre la asignación de la categoría de revista), y Decretos N.º 82/77, 23/81, 204/91, 1320/01 y 143/79 (art. 5º), según el formulario y los modelos del Área Bonificaciones. Pueden pedirlo los agentes de planta permanente y los contratados. Porcentajes de la Ordenanza N.º 3537/04, art. 1º, sobre la asignación de la categoría de revista: títulos de grado de 4, 5 o más años, 50 % (mínimo: 50 % de la categoría 13); de pregrado de 4 años, 40 % (mínimo: 40 % de la categoría 13); universitarios de 3 años, 30 % (mínimo: 30 % de la categoría 13). Los títulos anteriores a 2012 (el registro SIU-CIN empieza ese año) se verifican por correo electrónico o en forma presencial ante la institución.',
   '[{"clave":"diploma","nombre":"Diploma autenticado","descripcion":"Copia certificada, anverso y reverso","obligatorio":true}]'::jsonb,
-  '[{"clave":"titulo_obtenido","etiqueta":"Título obtenido","tipo":"texto","obligatorio":true,"ayuda":"Tal como figura en el diploma"},{"clave":"duracion","etiqueta":"Duración de la carrera (años)","tipo":"numero","obligatorio":true,"ayuda":"Según el plan de estudios"},{"clave":"tipo_titulo","etiqueta":"Tipo de título","tipo":"seleccion","obligatorio":true,"opciones":["De grado","De pregrado"],"ayuda":"Figura en el diploma o en el plan de estudios"},{"clave":"institucion","etiqueta":"Establecimiento que lo expide","tipo":"texto","obligatorio":true},{"clave":"localidad_institucion","etiqueta":"Localidad del establecimiento","tipo":"texto","obligatorio":true},{"clave":"domicilio_institucion","etiqueta":"Domicilio del establecimiento","tipo":"texto","obligatorio":false},{"clave":"mail_institucion","etiqueta":"Mail del establecimiento","tipo":"texto","obligatorio":false,"ayuda":"Sirve para pedir la verificación del título"},{"clave":"fecha_egreso","etiqueta":"Fecha de egreso","tipo":"fecha","obligatorio":false},{"clave":"observaciones","etiqueta":"Observaciones","tipo":"texto_largo","obligatorio":false}]'::jsonb,
+  '[{"clave":"nivel_titulo","etiqueta":"Tipo de título","tipo":"seleccion","obligatorio":true,"opciones":["Secundario","Terciario","Universitario (incluye licenciaturas)"],"tramites":{"Secundario":"BONIF-TIT-SEC","Terciario":"BONIF-TIT-TER","Universitario (incluye licenciaturas)":"BONIF-TIT-UNI"},"ayuda":"Define qué documentación te pedimos"},{"clave":"duracion","etiqueta":"Duración de la carrera (años)","tipo":"numero","obligatorio":true,"ayuda":"Según el plan de estudios"},{"clave":"tipo_titulo","etiqueta":"Grado o pregrado","tipo":"seleccion","obligatorio":true,"opciones":["De grado","De pregrado"],"ayuda":"Las licenciaturas son de grado. Figura en el diploma o en el plan de estudios"},{"clave":"institucion","etiqueta":"Establecimiento que lo expide","tipo":"texto","obligatorio":true},{"clave":"localidad_institucion","etiqueta":"Localidad del establecimiento","tipo":"texto","obligatorio":true},{"clave":"domicilio_institucion","etiqueta":"Domicilio del establecimiento","tipo":"texto","obligatorio":false},{"clave":"mail_institucion","etiqueta":"Mail del establecimiento","tipo":"texto","obligatorio":false,"ayuda":"Sirve para pedir la verificación del título"},{"clave":"fecha_egreso","etiqueta":"Fecha de egreso","tipo":"fecha","obligatorio":false},{"clave":"observaciones","etiqueta":"Observaciones","tipo":"texto_largo","obligatorio":false}]'::jsonb,
   10, 68, 'normal', false, true,
   '003', 'Área Bonificaciones', 8, array['diploma']::text[],
   false, 'RECON-BONIF', '{}'::text[], false, null, null
@@ -1008,11 +1008,11 @@ S/D
 
 **DICTAMEN**
 
-Vienen a dictamen los presentes autos por medio de los cuales el/la agente {{agente}}, AF {{legajo}}, dependiente de {{dependencia}}, solicita el pago del adicional por título secundario de "{{titulo_obtenido}}", expedido por {{institucion}}.
+Vienen a dictamen los presentes autos por medio de los cuales el/la agente {{agente}}, AF {{legajo}}, dependiente de {{dependencia}}, con prestación de servicios en {{reparticion}}, solicita el pago del adicional por título secundario de "{{titulo_obtenido}}", expedido por {{institucion}}.
 
 Se acompaña la siguiente documentación:
 A fs. {{fs}}, solicitud de pago del adicional por título.
-A fs. {{fs}}, copia certificada del certificado analítico de estudios secundarios de {{titulo_obtenido}}.
+A fs. {{fs}}, copia certificada del certificado analítico de estudios secundarios.
 A fs. {{fs}}, verificación del título realizada por {{verificador}}, en fecha {{fecha_verificacion}}.
 Según los antecedentes laborales y la situación de revista del/de la agente consultados en el sistema Civitas, revista con fecha de alta el {{fecha_alta}}, {{vinculo_laboral}}.
 
@@ -1020,10 +1020,10 @@ Las normas legales vigentes que regulan la materia de títulos y su pago, que re
 
 El/la peticionante ha cumplido con los requisitos legales necesarios para acreditar título secundario.
 
-Por lo expuesto, sugiero DISPONER EL PAGO DEL 17,5 % en concepto de adicional por título secundario de {{titulo_obtenido}}, al/a la agente {{agente}}, AF {{legajo}}, dependiente de {{dependencia}}, a partir de {{mes_anio_efecto}}.
+Por lo expuesto, sugiero DISPONER EL PAGO DEL 17,5 % en concepto de adicional por título secundario, al/a la agente {{agente}}, AF {{legajo}}, dependiente de {{dependencia}}, a partir de {{mes_anio_efecto}}.
 
 Tal es mi dictamen.',
-  'El dictamen no lleva número. {{fecha}} es la fecha de hoy. Las referencias "A fs." tomalas de la numeración de fojas del expediente; la planta, el vínculo y la fecha de alta salen de la consulta de Civitas (si no están en el expediente, [COMPLETAR]). Si la documentación no alcanza para hacer lugar, no lo aconsejes: señalá qué falta. Concordá el género (el/la agente) con los datos del agente. El adicional rige a partir del mes de la solicitud (fecha del expediente). Si se acompaña un título de posgrado, no se paga: indicá que deberá registrarse en los antecedentes laborales del/de la agente y agregarse la copia al legajo. El porcentaje es 17,5 % de la categoría de revista.'
+  'El dictamen no lleva número. {{fecha}} es la fecha de hoy. Las referencias "A fs." tomalas de la numeración de fojas del expediente; la planta, el vínculo y la fecha de alta salen de la consulta de Civitas (si no están en el expediente, [COMPLETAR]). Si la documentación no alcanza para hacer lugar, no lo aconsejes: señalá qué falta. Concordá el género (el/la agente) con los datos del agente. El adicional rige a partir del mes de la solicitud (fecha del expediente). Si se acompaña un título de posgrado, no se paga: indicá que deberá registrarse en los antecedentes laborales del/de la agente y agregarse la copia al legajo. {{titulo_obtenido}} es el nombre del título tal como figura en el diploma o en el certificado analítico (por ejemplo, «Perito Mercantil»). El formulario no lo pide: tomalo del dictamen o de otra foja del expediente que lo nombre; si no está, escribí [COMPLETAR: nombre del título según el diploma]. Nunca pongas en su lugar el tipo de título ni lo deduzcas del establecimiento. El porcentaje es 17,5 % de la categoría de revista.'
 ),
 (
   'BONIF-TIT-SEC', 'resolucion', 'Resolución de adicional por título secundario',
@@ -1036,7 +1036,7 @@ El Expediente N.º {{numero_expediente}}, de fecha {{fecha_expediente}}, por el 
 
 **CONSIDERANDO:**
 Que a fs. {{fs}}, obra solicitud de pago del adicional por título efectuada por el/la agente;
-Que a fs. {{fs}}, obra copia certificada del certificado analítico de estudios secundarios de {{titulo_obtenido}} a favor del/de la agente, expedido por {{institucion}};
+Que a fs. {{fs}}, obra copia certificada del certificado analítico de estudios secundarios a favor del/de la agente, expedido por {{institucion}};
 Que a fs. {{fs}}, el Área Bonificaciones de esta Dirección deja constancia de la verificación de su autenticidad;
 Que se consultaron en el sistema Civitas la foja de servicios y la situación de revista del/de la agente;
 Que a fs. {{fs}}, obra dictamen de Asesoría Legal de la Dirección de Capital Humano, aconsejando hacer lugar al pago del adicional por Título Secundario;
@@ -1051,7 +1051,7 @@ Por lo expuesto, y en virtud de lo establecido por los Decretos N.º 82/77, 23/8
 **Artículo 2º:** Registrar la presente Resolución en el Registro de Resoluciones de la Dirección de Capital Humano.
 
 **Artículo 3º:** Notificar al/a la agente por medio del sistema de expedientes electrónicos, con constancia de fecha en el expediente. Notificado/a, archívese.',
-  'Las referencias "a fs." tomalas de la numeración de fojas del expediente. Si el sentido indicado es NO hacer lugar, el Artículo 1º dice "No hacer lugar al pedido..." con los fundamentos del dictamen, y se omite el porcentaje o la fecha de efecto. Concordá el género (el/la agente) con los datos del agente. El adicional rige a partir del mes de la solicitud salvo que el dictamen diga otra cosa. El porcentaje es 17,5 % de la categoría de revista.'
+  'Las referencias "a fs." tomalas de la numeración de fojas del expediente. Si el sentido indicado es NO hacer lugar, el Artículo 1º dice "No hacer lugar al pedido..." con los fundamentos del dictamen, y se omite el porcentaje o la fecha de efecto. Concordá el género (el/la agente) con los datos del agente. El adicional rige a partir del mes de la solicitud salvo que el dictamen diga otra cosa. {{titulo_obtenido}} es el nombre del título tal como figura en el diploma o en el certificado analítico (por ejemplo, «Perito Mercantil»). El formulario no lo pide: tomalo del dictamen o de otra foja del expediente que lo nombre; si no está, escribí [COMPLETAR: nombre del título según el diploma]. Nunca pongas en su lugar el tipo de título ni lo deduzcas del establecimiento. El porcentaje es 17,5 % de la categoría de revista.'
 ),
 (
   'BONIF-TIT-TER', 'dictamen', 'Dictamen sobre adicional por título terciario',
@@ -1069,11 +1069,11 @@ S/D
 
 **DICTAMEN**
 
-Vienen a dictamen los presentes autos por medio de los cuales el/la agente {{agente}}, AF {{legajo}}, dependiente de {{dependencia}}, solicita el pago del adicional por título terciario de "{{titulo_obtenido}}", expedido por {{institucion}}.
+Vienen a dictamen los presentes autos por medio de los cuales el/la agente {{agente}}, AF {{legajo}}, dependiente de {{dependencia}}, con prestación de servicios en {{reparticion}}, solicita el pago del adicional por título terciario de "{{titulo_obtenido}}", expedido por {{institucion}}.
 
 Se acompaña la siguiente documentación:
 A fs. {{fs}}, solicitud de pago del adicional por título.
-A fs. {{fs}}, copia certificada del certificado analítico y del diploma de {{titulo_obtenido}}.
+A fs. {{fs}}, copia certificada del certificado analítico y del diploma de estudios terciarios.
 A fs. {{fs}}, verificación del título realizada por {{verificador}}, en fecha {{fecha_verificacion}}.
 Según los antecedentes laborales y la situación de revista del/de la agente consultados en el sistema Civitas, revista con fecha de alta el {{fecha_alta}}, {{vinculo_laboral}}.
 
@@ -1081,10 +1081,10 @@ Las normas legales vigentes que regulan la materia de títulos y su pago, que re
 
 El/la peticionante ha cumplido con los requisitos legales necesarios para acreditar título terciario de {{duracion}} años de duración.
 
-Por lo expuesto, sugiero DISPONER EL PAGO DEL 30 % en concepto de adicional por título terciario de {{titulo_obtenido}}, al/a la agente {{agente}}, AF {{legajo}}, dependiente de {{dependencia}}, a partir de {{mes_anio_efecto}}.
+Por lo expuesto, sugiero DISPONER EL PAGO DEL 30 % en concepto de adicional por título terciario, al/a la agente {{agente}}, AF {{legajo}}, dependiente de {{dependencia}}, a partir de {{mes_anio_efecto}}.
 
 Tal es mi dictamen.',
-  'El dictamen no lleva número. {{fecha}} es la fecha de hoy. Las referencias "A fs." tomalas de la numeración de fojas del expediente; la planta, el vínculo y la fecha de alta salen de la consulta de Civitas (si no están en el expediente, [COMPLETAR]). Si la documentación no alcanza para hacer lugar, no lo aconsejes: señalá qué falta. Concordá el género (el/la agente) con los datos del agente. El adicional rige a partir del mes de la solicitud (fecha del expediente). Si se acompaña un título de posgrado, no se paga: indicá que deberá registrarse en los antecedentes laborales del/de la agente y agregarse la copia al legajo. El porcentaje es 30 % de la categoría de revista. Corresponde si la carrera dura al menos 3 años: si dura menos, no aconsejes hacer lugar y marcá [REVISAR: duración mínima de 3 años].'
+  'El dictamen no lleva número. {{fecha}} es la fecha de hoy. Las referencias "A fs." tomalas de la numeración de fojas del expediente; la planta, el vínculo y la fecha de alta salen de la consulta de Civitas (si no están en el expediente, [COMPLETAR]). Si la documentación no alcanza para hacer lugar, no lo aconsejes: señalá qué falta. Concordá el género (el/la agente) con los datos del agente. El adicional rige a partir del mes de la solicitud (fecha del expediente). Si se acompaña un título de posgrado, no se paga: indicá que deberá registrarse en los antecedentes laborales del/de la agente y agregarse la copia al legajo. {{titulo_obtenido}} es el nombre del título tal como figura en el diploma o en el certificado analítico (por ejemplo, «Perito Mercantil»). El formulario no lo pide: tomalo del dictamen o de otra foja del expediente que lo nombre; si no está, escribí [COMPLETAR: nombre del título según el diploma]. Nunca pongas en su lugar el tipo de título ni lo deduzcas del establecimiento. El porcentaje es 30 % de la categoría de revista. Corresponde si la carrera dura al menos 3 años: si dura menos, no aconsejes hacer lugar y marcá [REVISAR: duración mínima de 3 años].'
 ),
 (
   'BONIF-TIT-TER', 'resolucion', 'Resolución de adicional por título terciario',
@@ -1097,7 +1097,7 @@ El Expediente N.º {{numero_expediente}}, de fecha {{fecha_expediente}}, por el 
 
 **CONSIDERANDO:**
 Que a fs. {{fs}}, obra solicitud de pago del adicional por título efectuada por el/la agente;
-Que a fs. {{fs}}, obra copia certificada del certificado analítico y del diploma de {{titulo_obtenido}} a favor del/de la agente, expedido por {{institucion}};
+Que a fs. {{fs}}, obra copia certificada del certificado analítico y del diploma de estudios terciarios a favor del/de la agente, expedido por {{institucion}};
 Que a fs. {{fs}}, el Área Bonificaciones de esta Dirección deja constancia de la verificación de su autenticidad;
 Que se consultaron en el sistema Civitas la foja de servicios y la situación de revista del/de la agente;
 Que a fs. {{fs}}, obra dictamen de Asesoría Legal de la Dirección de Capital Humano, aconsejando hacer lugar al pago del adicional por Título Terciario;
@@ -1112,7 +1112,7 @@ Por lo expuesto, y en virtud de lo establecido por los Decretos N.º 82/77, 23/8
 **Artículo 2º:** Registrar la presente Resolución en el Registro de Resoluciones de la Dirección de Capital Humano.
 
 **Artículo 3º:** Notificar al/a la agente por medio del sistema de expedientes electrónicos, con constancia de fecha en el expediente. Notificado/a, archívese.',
-  'Las referencias "a fs." tomalas de la numeración de fojas del expediente. Si el sentido indicado es NO hacer lugar, el Artículo 1º dice "No hacer lugar al pedido..." con los fundamentos del dictamen, y se omite el porcentaje o la fecha de efecto. Concordá el género (el/la agente) con los datos del agente. El adicional rige a partir del mes de la solicitud salvo que el dictamen diga otra cosa. El porcentaje es 30 % de la categoría de revista. Corresponde si la carrera dura al menos 3 años: si dura menos, no aconsejes hacer lugar y marcá [REVISAR: duración mínima de 3 años]. {{minimo_categoria}} es «, con un mínimo equivalente al [porcentaje] de la categoría 13» si la categoría de revista del/de la agente es menor que la 13 (Ordenanza N.º 3537/04, art. 1º); si es la 13 o mayor, queda vacío; si la categoría no surge del expediente, [REVISAR: mínimo sobre la categoría 13].'
+  'Las referencias "a fs." tomalas de la numeración de fojas del expediente. Si el sentido indicado es NO hacer lugar, el Artículo 1º dice "No hacer lugar al pedido..." con los fundamentos del dictamen, y se omite el porcentaje o la fecha de efecto. Concordá el género (el/la agente) con los datos del agente. El adicional rige a partir del mes de la solicitud salvo que el dictamen diga otra cosa. {{titulo_obtenido}} es el nombre del título tal como figura en el diploma o en el certificado analítico (por ejemplo, «Perito Mercantil»). El formulario no lo pide: tomalo del dictamen o de otra foja del expediente que lo nombre; si no está, escribí [COMPLETAR: nombre del título según el diploma]. Nunca pongas en su lugar el tipo de título ni lo deduzcas del establecimiento. El porcentaje es 30 % de la categoría de revista. Corresponde si la carrera dura al menos 3 años: si dura menos, no aconsejes hacer lugar y marcá [REVISAR: duración mínima de 3 años]. {{minimo_categoria}} es «, con un mínimo equivalente al [porcentaje] de la categoría 13» si la categoría de revista del/de la agente es menor que la 13 (Ordenanza N.º 3537/04, art. 1º); si es la 13 o mayor, queda vacío; si la categoría no surge del expediente, [REVISAR: mínimo sobre la categoría 13].'
 ),
 (
   'BONIF-TIT-UNI', 'dictamen', 'Dictamen sobre adicional por título universitario',
@@ -1130,11 +1130,11 @@ S/D
 
 **DICTAMEN**
 
-Vienen a dictamen los presentes autos por medio de los cuales el/la agente {{agente}}, AF {{legajo}}, dependiente de {{dependencia}}, solicita el pago del adicional por título universitario de "{{titulo_obtenido}}", expedido por {{institucion}}.
+Vienen a dictamen los presentes autos por medio de los cuales el/la agente {{agente}}, AF {{legajo}}, dependiente de {{dependencia}}, con prestación de servicios en {{reparticion}}, solicita el pago del adicional por título universitario de "{{titulo_obtenido}}", expedido por {{institucion}}.
 
 Se acompaña la siguiente documentación:
 A fs. {{fs}}, solicitud de pago del adicional por título.
-A fs. {{fs}}, copia certificada del diploma universitario de {{titulo_obtenido}}.
+A fs. {{fs}}, copia certificada del diploma universitario.
 A fs. {{fs}}, verificación del título realizada por {{verificador}}, en fecha {{fecha_verificacion}}.
 Según los antecedentes laborales y la situación de revista del/de la agente consultados en el sistema Civitas, revista con fecha de alta el {{fecha_alta}}, {{vinculo_laboral}}.
 
@@ -1142,10 +1142,10 @@ Las normas legales vigentes que regulan la materia de títulos y su pago, que re
 
 El/la peticionante ha cumplido con los requisitos legales necesarios para acreditar título universitario de {{duracion}} años de duración.
 
-Por lo expuesto, sugiero DISPONER EL PAGO DEL {{porcentaje}} en concepto de adicional por título universitario de {{titulo_obtenido}}, al/a la agente {{agente}}, AF {{legajo}}, dependiente de {{dependencia}}, a partir de {{mes_anio_efecto}}.
+Por lo expuesto, sugiero DISPONER EL PAGO DEL {{porcentaje}} en concepto de adicional por título universitario, al/a la agente {{agente}}, AF {{legajo}}, dependiente de {{dependencia}}, a partir de {{mes_anio_efecto}}.
 
 Tal es mi dictamen.',
-  'El dictamen no lleva número. {{fecha}} es la fecha de hoy. Las referencias "A fs." tomalas de la numeración de fojas del expediente; la planta, el vínculo y la fecha de alta salen de la consulta de Civitas (si no están en el expediente, [COMPLETAR]). Si la documentación no alcanza para hacer lugar, no lo aconsejes: señalá qué falta. Concordá el género (el/la agente) con los datos del agente. El adicional rige a partir del mes de la solicitud (fecha del expediente). Si se acompaña un título de posgrado, no se paga: indicá que deberá registrarse en los antecedentes laborales del/de la agente y agregarse la copia al legajo. {{porcentaje}} sale de la Ordenanza N.º 3537/04, art. 1º, con el tipo de título y la duración del formulario: de grado de 4 años o más, «50 %»; de pregrado de 4 años, «40 %»; universitario de 3 años, «30 %». Si no encaja en ninguno (por ejemplo, de menos de 3 años), no aconsejes hacer lugar y marcá [REVISAR: porcentaje según la Ordenanza N.º 3537/04].'
+  'El dictamen no lleva número. {{fecha}} es la fecha de hoy. Las referencias "A fs." tomalas de la numeración de fojas del expediente; la planta, el vínculo y la fecha de alta salen de la consulta de Civitas (si no están en el expediente, [COMPLETAR]). Si la documentación no alcanza para hacer lugar, no lo aconsejes: señalá qué falta. Concordá el género (el/la agente) con los datos del agente. El adicional rige a partir del mes de la solicitud (fecha del expediente). Si se acompaña un título de posgrado, no se paga: indicá que deberá registrarse en los antecedentes laborales del/de la agente y agregarse la copia al legajo. {{titulo_obtenido}} es el nombre del título tal como figura en el diploma o en el certificado analítico (por ejemplo, «Perito Mercantil»). El formulario no lo pide: tomalo del dictamen o de otra foja del expediente que lo nombre; si no está, escribí [COMPLETAR: nombre del título según el diploma]. Nunca pongas en su lugar el tipo de título ni lo deduzcas del establecimiento. {{porcentaje}} sale de la Ordenanza N.º 3537/04, art. 1º, con «Grado o pregrado» y la duración del formulario: de grado de 4 años o más, «50 %»; de pregrado de 4 años, «40 %»; universitario de 3 años, «30 %». Si no encaja en ninguno (por ejemplo, de menos de 3 años), no aconsejes hacer lugar y marcá [REVISAR: porcentaje según la Ordenanza N.º 3537/04].'
 ),
 (
   'BONIF-TIT-UNI', 'resolucion', 'Resolución de adicional por título universitario',
@@ -1158,7 +1158,7 @@ El Expediente N.º {{numero_expediente}}, de fecha {{fecha_expediente}}, por el 
 
 **CONSIDERANDO:**
 Que a fs. {{fs}}, obra solicitud de pago del adicional por título efectuada por el/la agente;
-Que a fs. {{fs}}, obra copia certificada del diploma universitario de {{titulo_obtenido}} a favor del/de la agente, expedido por {{institucion}};
+Que a fs. {{fs}}, obra copia certificada del diploma universitario a favor del/de la agente, expedido por {{institucion}};
 Que a fs. {{fs}}, el Área Bonificaciones de esta Dirección deja constancia de la verificación de su autenticidad;
 Que se consultaron en el sistema Civitas la foja de servicios y la situación de revista del/de la agente;
 Que a fs. {{fs}}, obra dictamen de Asesoría Legal de la Dirección de Capital Humano, aconsejando hacer lugar al pago del adicional por Título Universitario;
@@ -1173,7 +1173,7 @@ Por lo expuesto, y en virtud de lo establecido por los Decretos N.º 82/77, 23/8
 **Artículo 2º:** Registrar la presente Resolución en el Registro de Resoluciones de la Dirección de Capital Humano.
 
 **Artículo 3º:** Notificar al/a la agente por medio del sistema de expedientes electrónicos, con constancia de fecha en el expediente. Notificado/a, archívese.',
-  'Las referencias "a fs." tomalas de la numeración de fojas del expediente. Si el sentido indicado es NO hacer lugar, el Artículo 1º dice "No hacer lugar al pedido..." con los fundamentos del dictamen, y se omite el porcentaje o la fecha de efecto. Concordá el género (el/la agente) con los datos del agente. El adicional rige a partir del mes de la solicitud salvo que el dictamen diga otra cosa. {{porcentaje}} sale de la Ordenanza N.º 3537/04, art. 1º, con el tipo de título y la duración del formulario: de grado de 4 años o más, «50 %»; de pregrado de 4 años, «40 %»; universitario de 3 años, «30 %». Si no encaja en ninguno (por ejemplo, de menos de 3 años), no aconsejes hacer lugar y marcá [REVISAR: porcentaje según la Ordenanza N.º 3537/04]. {{minimo_categoria}} es «, con un mínimo equivalente al [porcentaje] de la categoría 13» si la categoría de revista del/de la agente es menor que la 13 (Ordenanza N.º 3537/04, art. 1º); si es la 13 o mayor, queda vacío; si la categoría no surge del expediente, [REVISAR: mínimo sobre la categoría 13].'
+  'Las referencias "a fs." tomalas de la numeración de fojas del expediente. Si el sentido indicado es NO hacer lugar, el Artículo 1º dice "No hacer lugar al pedido..." con los fundamentos del dictamen, y se omite el porcentaje o la fecha de efecto. Concordá el género (el/la agente) con los datos del agente. El adicional rige a partir del mes de la solicitud salvo que el dictamen diga otra cosa. {{titulo_obtenido}} es el nombre del título tal como figura en el diploma o en el certificado analítico (por ejemplo, «Perito Mercantil»). El formulario no lo pide: tomalo del dictamen o de otra foja del expediente que lo nombre; si no está, escribí [COMPLETAR: nombre del título según el diploma]. Nunca pongas en su lugar el tipo de título ni lo deduzcas del establecimiento. {{porcentaje}} sale de la Ordenanza N.º 3537/04, art. 1º, con «Grado o pregrado» y la duración del formulario: de grado de 4 años o más, «50 %»; de pregrado de 4 años, «40 %»; universitario de 3 años, «30 %». Si no encaja en ninguno (por ejemplo, de menos de 3 años), no aconsejes hacer lugar y marcá [REVISAR: porcentaje según la Ordenanza N.º 3537/04]. {{minimo_categoria}} es «, con un mínimo equivalente al [porcentaje] de la categoría 13» si la categoría de revista del/de la agente es menor que la 13 (Ordenanza N.º 3537/04, art. 1º); si es la 13 o mayor, queda vacío; si la categoría no surge del expediente, [REVISAR: mínimo sobre la categoría 13].'
 ),
 (
   'BAJA-ESTUDIOS', 'resolucion', 'Resolución de baja de asignación por hijo/a (interrupción de estudios)',
@@ -1336,7 +1336,16 @@ Por ello y en uso de las facultades conferidas en el Anexo III del Decreto N.º 
 
 **Artículo 3º:** Notificar al/a la agente por medio del sistema de expedientes electrónicos, con constancia de fecha en el expediente. Notificado/a, archívese.',
   'Las referencias "a fs." tomalas de la numeración de fojas del expediente. Si el sentido indicado es NO hacer lugar, el Artículo 1º dice "No hacer lugar al pedido..." con los fundamentos del dictamen, y se omite el porcentaje o la fecha de efecto. Concordá el género (el/la agente) con los datos del agente. En {{hijos}} poné, para cada hijo/a, "[apellido y nombre], DNI [dni], nacido/a el [fecha], con asistencia a [grado o año] [nivel]", unidos con "y". {{nivel_escolaridad}} es el nivel: "inicial", "primaria", "media" o "superior" (si hay varios, unidos con comas y "y"). Al final del Artículo 1º agregá "a partir de [mes y año]": marzo del ciclo lectivo si el hijo/a ya estaba declarado/a con la asignación por hijo/a vigente, o el mes en que se declaró si fue después (según el dictamen o Civitas; si no surge, [REVISAR: desde qué mes se liquida]).'
-),
+)
+) as p(codigo, tipo, nombre, cuerpo, instrucciones)
+join public.tipos_tramite t on t.codigo = p.codigo;
+
+-- (corte)
+
+-- Modelos, 2 de 4
+insert into public.plantillas (tipo_tramite_id, tipo_documento, nombre, cuerpo, instrucciones_ia)
+select t.id, p.tipo::public.tipo_actuacion, p.nombre, p.cuerpo, p.instrucciones
+from (values
 (
   'ASIG-FAM-NUM', 'dictamen', 'Dictamen sobre asignación por familia numerosa',
   'Municipalidad de San Miguel de Tucumán · Dirección de Capital Humano · Asesoría Legal
@@ -1353,7 +1362,7 @@ S/D
 
 **DICTAMEN**
 
-Vienen las presentes actuaciones a este servicio jurídico, por medio de las cuales el/la agente {{agente}}, afiliado/a N.º {{legajo}}, dependiente de {{dependencia}}, inicia expediente por pago de asignación familiar por familia numerosa.
+Vienen las presentes actuaciones a este servicio jurídico, por medio de las cuales el/la agente {{agente}}, afiliado/a N.º {{legajo}}, dependiente de {{dependencia}}, con prestación de servicios en {{reparticion}}, inicia expediente por pago de asignación familiar por familia numerosa.
 
 Documentación obrante en el expediente y normativa aplicable.-
 A fs. {{fs}}, obra la solicitud de pago de asignación familiar;
@@ -1372,16 +1381,7 @@ Por ello, y conforme a lo considerado, se aconseja HACER LUGAR al/a la agente {{
 
 Tal es mi dictamen.',
   'El dictamen no lleva número. {{fecha}} es la fecha de hoy. Las referencias "A fs." tomalas de la numeración de fojas del expediente; la planta, el vínculo y la fecha de alta salen de la consulta de Civitas (si no están en el expediente, [COMPLETAR]). Si la documentación no alcanza para hacer lugar, no lo aconsejes: señalá qué falta. Concordá el género (el/la agente) con los datos del agente. Los hijos/as salen del campo "Hijos/as" del formulario. {{hijos}}: cada uno como "[apellido y nombre], DNI [dni], nacido/a el [fecha]", separados por punto y coma y con "y" antes del último. Si son varios, pasá a plural las frases que los nombran ("las actas de nacimiento ... correspondientes a", "sus hijos/as"). {{en_relacion_a}}: ", respecto de su hijo/a {{hijos}}" (con varios, ", respecto de sus hijos/as {{hijos}}"). Los artículos de la Ordenanza N.º 546/75 y del Decreto N.º 584/75 del modelo corresponden al pago por nacimiento y por hijo/a: para esta asignación escribí [COMPLETAR: artículos aplicables de la Ordenanza N.º 546/75 y del Decreto N.º 584/75]. Sin modelo propio de dictamen.'
-)
-) as p(codigo, tipo, nombre, cuerpo, instrucciones)
-join public.tipos_tramite t on t.codigo = p.codigo;
-
--- (corte)
-
--- Modelos, 2 de 4
-insert into public.plantillas (tipo_tramite_id, tipo_documento, nombre, cuerpo, instrucciones_ia)
-select t.id, p.tipo::public.tipo_actuacion, p.nombre, p.cuerpo, p.instrucciones
-from (values
+),
 (
   'ASIG-FAM-NUM', 'resolucion', 'Resolución de asignación por familia numerosa',
   'RESOLUCIÓN N.º {{numero_resolucion}}
@@ -1425,7 +1425,7 @@ S/D
 
 **DICTAMEN**
 
-Vienen las presentes actuaciones a este servicio jurídico, por medio de las cuales el/la agente {{agente}}, afiliado/a N.º {{legajo}}, dependiente de {{dependencia}}, inicia expediente por pago de asignación familiar por hijo/a{{y_familia_numerosa}}.
+Vienen las presentes actuaciones a este servicio jurídico, por medio de las cuales el/la agente {{agente}}, afiliado/a N.º {{legajo}}, dependiente de {{dependencia}}, con prestación de servicios en {{reparticion}}, inicia expediente por pago de asignación familiar por hijo/a{{y_familia_numerosa}}.
 
 Documentación obrante en el expediente y normativa aplicable.-
 A fs. {{fs}}, obra la solicitud de pago de asignación familiar;
@@ -1494,7 +1494,7 @@ S/D
 
 **DICTAMEN**
 
-Vienen las presentes actuaciones a este servicio jurídico, por medio de las cuales el/la agente {{agente}}, afiliado/a N.º {{legajo}}, dependiente de {{dependencia}}, inicia expediente por pago de asignación familiar por hijo/a con discapacidad.
+Vienen las presentes actuaciones a este servicio jurídico, por medio de las cuales el/la agente {{agente}}, afiliado/a N.º {{legajo}}, dependiente de {{dependencia}}, con prestación de servicios en {{reparticion}}, inicia expediente por pago de asignación familiar por hijo/a con discapacidad.
 
 Documentación obrante en el expediente y normativa aplicable.-
 A fs. {{fs}}, obra la solicitud de pago de asignación familiar;
@@ -1562,7 +1562,7 @@ S/D
 
 **DICTAMEN**
 
-Vienen las presentes actuaciones a este servicio jurídico, por medio de las cuales el/la agente {{agente}}, afiliado/a N.º {{legajo}}, dependiente de {{dependencia}}, solicita la recepción del Certificado Único de Discapacidad actualizado de su hijo/a, para la continuidad del pago de la asignación familiar por hijo/a con discapacidad.
+Vienen las presentes actuaciones a este servicio jurídico, por medio de las cuales el/la agente {{agente}}, afiliado/a N.º {{legajo}}, dependiente de {{dependencia}}, con prestación de servicios en {{reparticion}}, solicita la recepción del Certificado Único de Discapacidad actualizado de su hijo/a, para la continuidad del pago de la asignación familiar por hijo/a con discapacidad.
 
 I. Documentación obrante en el expediente y normativa aplicable.-
 A fs. {{fs}}, obra la solicitud de continuidad del pago de la asignación familiar por hijo/a con discapacidad.
@@ -1623,7 +1623,7 @@ S/D
 
 **DICTAMEN**
 
-Vienen las presentes actuaciones a este servicio jurídico, por medio de las cuales el/la agente {{agente}}, afiliado/a N.º {{legajo}}, dependiente de {{dependencia}}, inicia expediente por pago de asignación familiar por matrimonio.
+Vienen las presentes actuaciones a este servicio jurídico, por medio de las cuales el/la agente {{agente}}, afiliado/a N.º {{legajo}}, dependiente de {{dependencia}}, con prestación de servicios en {{reparticion}}, inicia expediente por pago de asignación familiar por matrimonio.
 
 Documentación obrante en el expediente y normativa aplicable.-
 A fs. {{fs}}, obra la solicitud de pago de asignación familiar;
@@ -1685,7 +1685,7 @@ S/D
 
 **DICTAMEN**
 
-Vienen las presentes actuaciones a este servicio jurídico, por medio de las cuales el/la agente {{agente}}, afiliado/a N.º {{legajo}}, dependiente de {{dependencia}}, inicia expediente por pago de asignación familiar por nacimiento{{y_por_hijo}}{{y_familia_numerosa}}.
+Vienen las presentes actuaciones a este servicio jurídico, por medio de las cuales el/la agente {{agente}}, afiliado/a N.º {{legajo}}, dependiente de {{dependencia}}, con prestación de servicios en {{reparticion}}, inicia expediente por pago de asignación familiar por nacimiento{{y_por_hijo}}{{y_familia_numerosa}}.
 
 Documentación obrante en el expediente y normativa aplicable.-
 A fs. {{fs}}, obra la solicitud de pago de asignación familiar;
@@ -1768,7 +1768,7 @@ S/D
 
 **DICTAMEN**
 
-Vienen las presentes actuaciones a este servicio jurídico, por medio de las cuales el/la agente {{agente}}, afiliado/a N.º {{legajo}}, dependiente de {{dependencia}}, inicia expediente por pago de asignación familiar prenatal.
+Vienen las presentes actuaciones a este servicio jurídico, por medio de las cuales el/la agente {{agente}}, afiliado/a N.º {{legajo}}, dependiente de {{dependencia}}, con prestación de servicios en {{reparticion}}, inicia expediente por pago de asignación familiar prenatal.
 
 Documentación obrante en el expediente y normativa aplicable.-
 A fs. {{fs}}, obra la solicitud de pago de asignación familiar;
@@ -1831,7 +1831,7 @@ S/D
 
 **DICTAMEN**
 
-Vienen las presentes actuaciones a este servicio jurídico, por medio de las cuales el/la agente {{agente}}, afiliado/a N.º {{legajo}}, dependiente de {{dependencia}}, inicia expediente por pago de asignación familiar prenatal.
+Vienen las presentes actuaciones a este servicio jurídico, por medio de las cuales el/la agente {{agente}}, afiliado/a N.º {{legajo}}, dependiente de {{dependencia}}, con prestación de servicios en {{reparticion}}, inicia expediente por pago de asignación familiar prenatal.
 
 Documentación obrante en el expediente y normativa aplicable.-
 A fs. {{fs}}, obra la solicitud de pago de asignación familiar;
@@ -1897,7 +1897,7 @@ S/D
 
 **DICTAMEN**
 
-Vienen las presentes actuaciones a este servicio jurídico, por medio de las cuales el/la agente {{agente}}, afiliado/a N.º {{legajo}}, dependiente de {{dependencia}}, inicia expediente por pago de asignación familiar por cónyuge.
+Vienen las presentes actuaciones a este servicio jurídico, por medio de las cuales el/la agente {{agente}}, afiliado/a N.º {{legajo}}, dependiente de {{dependencia}}, con prestación de servicios en {{reparticion}}, inicia expediente por pago de asignación familiar por cónyuge.
 
 Documentación obrante en el expediente y normativa aplicable.-
 A fs. {{fs}}, obra la solicitud de pago de asignación familiar;
@@ -2112,7 +2112,7 @@ S/D
 
 **DICTAMEN**
 
-Vienen las presentes actuaciones a este servicio jurídico, por medio de las cuales el/la agente {{agente}}, afiliado/a N.º {{legajo}}, dependiente de {{dependencia}}, solicita licencia especial por {{vinculo}} con discapacidad, {{familiar}}, DNI {{dni_familiar}}.
+Vienen las presentes actuaciones a este servicio jurídico, por medio de las cuales el/la agente {{agente}}, afiliado/a N.º {{legajo}}, dependiente de {{dependencia}}, con prestación de servicios en {{reparticion}}, solicita licencia especial por {{vinculo}} con discapacidad, {{familiar}}, DNI {{dni_familiar}}.
 
 Documentación obrante en el expediente y normativa aplicable.-
 A fs. {{fs}}, obra la solicitud del/de la agente;
@@ -2289,7 +2289,7 @@ S/D
 
 **DICTAMEN**
 
-Vienen los presentes autos, por los cuales el/la agente {{agente}}, afiliado/a N.º {{legajo}}, dependiente de {{dependencia}}, interpone Recurso de Reconsideración en fecha {{fecha_expediente}} en contra de la Resolución N.º {{resolucion_recurrida}}, dictada en el Expediente N.º {{expediente_origen}} ({{tramite_origen}}).
+Vienen los presentes autos, por los cuales el/la agente {{agente}}, afiliado/a N.º {{legajo}}, dependiente de {{dependencia}}, con prestación de servicios en {{reparticion}}, interpone Recurso de Reconsideración en fecha {{fecha_expediente}} en contra de la Resolución N.º {{resolucion_recurrida}}, dictada en el Expediente N.º {{expediente_origen}} ({{tramite_origen}}).
 
 I. Documentación obrante en el expediente y normativa aplicable.-
 {{documentacion}}
@@ -2350,7 +2350,7 @@ S/D
 
 **DICTAMEN**
 
-Vienen los presentes autos, por los cuales el/la agente {{agente}}, afiliado/a N.º {{legajo}}, dependiente de {{dependencia}}, interpone Recurso de Reconsideración en fecha {{fecha_expediente}} en contra de la Resolución N.º {{resolucion_recurrida}}, dictada en el Expediente N.º {{expediente_origen}} ({{tramite_origen}}).
+Vienen los presentes autos, por los cuales el/la agente {{agente}}, afiliado/a N.º {{legajo}}, dependiente de {{dependencia}}, con prestación de servicios en {{reparticion}}, interpone Recurso de Reconsideración en fecha {{fecha_expediente}} en contra de la Resolución N.º {{resolucion_recurrida}}, dictada en el Expediente N.º {{expediente_origen}} ({{tramite_origen}}).
 
 I. Documentación obrante en el expediente y normativa aplicable.-
 {{documentacion}}

@@ -13,7 +13,7 @@ import { NovedadHaberes } from "@/components/expediente/novedad-haberes"
 import { VerRecorrido } from "@/components/recorrido"
 import { VinculoRecurso } from "@/components/expediente/reconsideracion"
 import { CLAVE_CERTIFICADO_INGRESOS } from "@/lib/certificado"
-import { ESTADOS_ACTIVOS, estadoVisible, fechaCorta, leerDatos, leerFormulario, leerRequisitos } from "@/lib/dominio"
+import { ESTADOS_ACTIVOS, estadoVisible, fechaCorta, leerDatos, leerFormulario, leerRequisitos, valoresDelTramite } from "@/lib/dominio"
 import type { ExpedienteCompleto } from "@/lib/expedientes"
 import { cn } from "@/lib/utils"
 import { AdjuntarDocumentacion } from "./adjuntar"
@@ -40,7 +40,8 @@ export function VistaSeguimiento({
 }) {
   const { expediente: e, tipo, area, pasos, fojas, documentos, nombres } = datos
   const campos = leerFormulario(tipo.formulario)
-  const valores = leerDatos(e.datos)
+  // El tipo de título sale del trámite: los expedientes anteriores al desplegable (17/12/2026) no lo traen en los datos.
+  const valores = { ...valoresDelTramite(campos, tipo.codigo), ...leerDatos(e.datos) }
   const requisitos = leerRequisitos(tipo.requisitos)
   const etiquetas = { ...Object.fromEntries(requisitos.map((r) => [r.clave, r.nombre])), [CLAVE_CERTIFICADO_INGRESOS]: "Certificado de ingresos" }
   const ultimaObservacion = [...fojas].reverse().find((f) => f.tipo === "observacion")

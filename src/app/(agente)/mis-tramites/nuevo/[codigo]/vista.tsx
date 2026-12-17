@@ -86,6 +86,7 @@ export function VistaFormularioNuevo({ tipo, agente, base = "", demo = false }: 
       )}
 
       <FormularioTramite
+        key={tipo.codigo}
         codigo={tipo.codigo}
         nombre={tipo.nombre}
         campos={tipo.campos}

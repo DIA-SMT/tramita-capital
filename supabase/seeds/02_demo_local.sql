@@ -122,7 +122,7 @@ begin
   -- 3) Adicional por título terciario esperando dictamen (circuito del relevamiento)
   perform set_config('request.jwt.claims', json_build_object('sub', c_jorge, 'role', 'authenticated')::text, false);
   v_exp := public.crear_expediente('BONIF-TIT-TER', 'Adicional por título terciario',
-    '{"titulo_obtenido":"Técnico Superior en Seguridad Vial","duracion":"3","institucion":"Instituto Superior de Educación Vial","localidad_institucion":"San Miguel de Tucumán","fecha_egreso":"2026-07-15"}');
+    '{"nivel_titulo":"Terciario","duracion":"3","institucion":"Instituto Superior de Educación Vial","localidad_institucion":"San Miguel de Tucumán","fecha_egreso":"2026-07-15"}');
   perform set_config('request.jwt.claims', json_build_object('sub', c_bonif, 'role', 'authenticated')::text, false);
   perform public.pasar_expediente(v_exp.id, null, null, 'Documentación controlada y título verificado. Pase a Asesoría Legal para dictamen.');
   update public.expedientes set created_at = now() - interval '3 days' where id = v_exp.id;

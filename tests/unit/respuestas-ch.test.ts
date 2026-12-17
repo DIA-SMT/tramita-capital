@@ -2,6 +2,7 @@
 // Asesoría se llama «Asesoría Legal» y los trámites de la agente embarazada y la maternidad no se ofrecen a los hombres.
 import { describe, it } from "node:test"
 import assert from "node:assert/strict"
+import { asuntoAutomatico, datosDelFormulario, leerFormulario, valoresDelTramite } from "@/lib/dominio"
 import { CATALOGO_SEMILLA } from "@/lib/semilla/catalogo"
 import { esSexo, SEXO_ETIQUETA, tramiteDisponible } from "@/lib/sexo"
 
@@ -73,7 +74,7 @@ describe("respuestas del 30/11 y del 01/12", () => {
     return p
   }
 
-  it("títulos: el terciario paga 30 % y el universitario pide el tipo de título (Ordenanza N.º 3537/04)", () => {
+  it("títulos: el terciario paga 30 % y el universitario pide si es de grado o de pregrado (Ordenanza N.º 3537/04)", () => {
     assert.match(modelo("BONIF-TIT-TER", "resolucion").cuerpo, /con porcentaje del 30 % de la categoría de revista\{\{minimo_categoria\}\}/)
     assert.doesNotMatch(tramite("BONIF-TIT-TER").normativa, /COMPLETAR/)
     assert.doesNotMatch(tramite("BONIF-TIT-UNI").normativa, /COMPLETAR/)
@@ -212,5 +213,54 @@ describe("respuestas del 03/12", () => {
     assert.ok(t.formulario.find((c) => c.clave === "etapa")?.opciones?.some((o) => o.startsWith("Guarda")))
     assert.equal(t.solo_sexo, undefined)
     assert.match(t.descripcion, /150 días corridos/)
+  })
+})
+
+// Respuesta a las consultas de la prueba funcional N.º 1 (17/12/2026).
+describe("respuestas del 17/12: tipo de título y datos del agente en el dictamen", () => {
+  const TITULOS = { "BONIF-TIT-SEC": "Secundario", "BONIF-TIT-TER": "Terciario", "BONIF-TIT-UNI": "Universitario (incluye licenciaturas)" }
+
+  it("«Tipo de título» reemplaza a «Título obtenido» y cada opción lleva a su trámite", () => {
+    for (const [codigo, opcion] of Object.entries(TITULOS)) {
+      // Como lo lee la app desde la base (JSON): el destino de cada opción no se puede perder en el camino.
+      const campos = leerFormulario(JSON.parse(JSON.stringify(tramite(codigo).formulario)))
+      assert.equal(campos[0].etiqueta, "Tipo de título", codigo)
+      assert.deepEqual(campos[0].opciones, Object.values(TITULOS), codigo)
+      assert.ok(!campos.some((c) => c.clave === "titulo_obtenido"), codigo)
+      assert.deepEqual(valoresDelTramite(campos, codigo), { nivel_titulo: opcion }, codigo)
+      assert.equal(asuntoAutomatico(tramite(codigo).nombre, campos, { nivel_titulo: opcion }), tramite(codigo).nombre, codigo)
+      for (const destino of Object.values(campos[0].tramites ?? {})) assert.ok(tramite(destino), destino)
+    }
+  })
+
+  it("el universitario sigue preguntando si es de grado o de pregrado, sin repetir la etiqueta", () => {
+    const formulario = tramite("BONIF-TIT-UNI").formulario
+    assert.equal(formulario.find((c) => c.clave === "tipo_titulo")?.etiqueta, "Grado o pregrado")
+    for (const codigo of Object.keys(TITULOS)) assert.equal(tramite(codigo).formulario.filter((c) => c.etiqueta === "Tipo de título").length, 1, codigo)
+  })
+
+  it("el nombre del título se completa una sola vez en el dictamen y la resolución lo cita", () => {
+    for (const codigo of Object.keys(TITULOS)) {
+      const de = (tipo: string) => tramite(codigo).plantillas.find((p) => p.tipo === tipo)!
+      assert.equal(de("dictamen").cuerpo.split("{{titulo_obtenido}}").length - 1, 1, codigo)
+      assert.match(de("resolucion").cuerpo, /adicional por Título \S+ de \{\{titulo_obtenido\}\}/, codigo)
+      for (const tipo of ["dictamen", "resolucion"]) assert.match(de(tipo).instrucciones, /\[COMPLETAR: nombre del título según el diploma\]/, codigo)
+    }
+  })
+
+  it("todos los dictámenes llevan la repartición de dependencia y el lugar de trabajo", () => {
+    const dictamenes = CATALOGO_SEMILLA.flatMap((t) => t.plantillas.filter((p) => p.tipo === "dictamen").map((p) => ({ codigo: t.codigo, cuerpo: p.cuerpo })))
+    assert.ok(dictamenes.length > 10)
+    for (const d of dictamenes) assert.match(d.cuerpo, /dependiente de \{\{dependencia\}\}, con prestación de servicios en \{\{reparticion\}\}/, d.codigo)
+  })
+
+  it("al cambiar de tipo no viaja lo que pedía el formulario anterior", () => {
+    const campos = tramite("BONIF-TIT-SEC").formulario
+    assert.deepEqual(datosDelFormulario(campos, { nivel_titulo: "Secundario", institucion: "Escuela", duracion: "5", tipo_titulo: "De grado" }), {
+      nivel_titulo: "Secundario",
+      institucion: "Escuela",
+    })
+    // Los anexos de un campo (la lista de hijos/as) sí van.
+    assert.deepEqual(datosDelFormulario([{ clave: "hijos" }], { hijos: "Juan", hijos_lista: "[]", otro: "x" }), { hijos: "Juan", hijos_lista: "[]" })
   })
 })

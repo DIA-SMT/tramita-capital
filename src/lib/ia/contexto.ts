@@ -1,7 +1,7 @@
 import "server-only"
 import type { SupabaseClient } from "@supabase/supabase-js"
 import type { Database, Enum } from "@/lib/database.types"
-import { fechaCorta, leerDatos, leerFormulario, nombreCompleto, TIPOS_ACTUACION } from "@/lib/dominio"
+import { fechaCorta, leerDatos, leerFormulario, nombreCompleto, TIPOS_ACTUACION, valoresDelTramite } from "@/lib/dominio"
 import { escaparDatos } from "@/lib/ia/cliente"
 import { esSexo, SEXO_ETIQUETA } from "@/lib/sexo"
 
@@ -48,7 +48,8 @@ export async function contextoExpediente(supabase: Cliente, expedienteId: string
     .maybeSingle()
 
   const campos = leerFormulario(exp.tipo.formulario)
-  const datos = leerDatos(exp.datos)
+  // El tipo de título sale del trámite: los expedientes anteriores al desplegable (17/12/2026) no lo traen en los datos.
+  const datos = { ...valoresDelTramite(campos, exp.tipo.codigo), ...leerDatos(exp.datos) }
   const plantilla = plantillas?.[0] ?? null
 
   const lineasDatos = campos.map((c) => `- ${escaparDatos(c.etiqueta)}: ${escaparDatos(datos[c.clave]) || "(sin dato)"}`)
