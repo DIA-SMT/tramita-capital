@@ -31,7 +31,7 @@ select throws_ok(format($$select public.observar_expediente(%L, '', %L::jsonb)$$
   jsonb_build_array(jsonb_build_object('documento_id', :'doc', 'etiqueta', 'Título', 'motivo', ' '))), '22023', null,
   'Cada documento observado lleva su motivo');
 select is((select estado::text from public.observar_expediente(:'exp', 'Revisá lo que falta.',
-  jsonb_build_array(jsonb_build_object('documento_id', :'doc', 'etiqueta', 'Título', 'motivo', 'No es legible.'))))),
+  jsonb_build_array(jsonb_build_object('documento_id', :'doc', 'etiqueta', 'Título', 'motivo', 'No es legible.')))),
   'observado', 'Con un documento y su motivo, el expediente queda observado');
 reset role;
 
