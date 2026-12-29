@@ -33,6 +33,7 @@ begin
       ('liquidacion@smt.gob.ar',          'Liquidación',     'de Prueba', '90010', '20-90000010-1', 'Dirección de Capital Humano'),
       ('higiene@smt.gob.ar',              'Higiene y Seg.',  'de Prueba', '90011', '20-90000011-1', 'Dirección de Capital Humano'),
       ('registro@smt.gob.ar',             'Registro',        'de Prueba', '90012', '20-90000012-1', 'Dirección de Capital Humano'),
+      ('revisor@smt.gob.ar',              'Revisión',        'de Prueba', '90014', '20-90000014-1', 'Dirección de Capital Humano'),
       ('admin@smt.gob.ar',                'Administración',  'de Prueba', '90013', '20-90000013-1', 'Dirección de IA')
     ) as t(email, nombre, apellido, legajo, cuil, reparticion)
   loop
@@ -89,7 +90,9 @@ from (values
   ('despacho@smt.gob.ar',            'DESP',   'operador',     false),
   ('liquidacion@smt.gob.ar',         'LIQ',    'operador',     false),
   ('higiene@smt.gob.ar',             'HYS',    'operador',     false),
-  ('registro@smt.gob.ar',            'REG',    'operador',     false)
+  ('registro@smt.gob.ar',            'REG',    'operador',     false),
+  -- Rol revisor (sugerencia 3.2): consulta y seguimiento, con los reservados; sin pasos, no modifica nada.
+  ('revisor@smt.gob.ar',             'REV',    'operador',     true)
 ) as m(email, area, rol, reservados)
 join public.perfiles p on p.email = m.email
 join public.areas a on a.codigo = m.area

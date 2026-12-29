@@ -14,10 +14,12 @@ const Archivos = z
       nombre_archivo: z.string().min(1).max(200),
       requisito_clave: z.string().max(80).optional(),
       etiqueta: z.string().max(200).optional(),
+      // El documento observado que este reemplaza (migración 002400).
+      reemplaza: z.uuid().optional(),
     }),
   )
   .min(1)
-  .max(12)
+  .max(30)
 
 export type ArchivoSubido = z.infer<typeof Archivos>[number]
 export type Resultado = { ok: true } | { ok: false; error: string }

@@ -63,6 +63,11 @@ export function datosMenu(usuario: UsuarioActual) {
 export const gestionaNovedades = (u: UsuarioActual) => u.esAdmin || u.membresias.some((m) => ["BONIF", "LIQ", "DIR"].includes(m.area.codigo))
 /** Datos de Civitas («Liquida SÍ», ingreso, revista; migraciones 001900 y 002000): Registro, Liquidación o Administración. */
 export const gestionaCivitas = (u: UsuarioActual) => u.esAdmin || u.membresias.some((m) => ["REG", "LIQ"].includes(m.area.codigo))
+/**
+ * Seguimiento de todos los expedientes e informes (sugerencias 3.1 y 3.2, 28/12/2026): la Dirección y el rol revisor
+ * (área «Revisión», sin pasos: consulta sin modificar). Qué ve cada uno lo decide RLS (los reservados, con `ve_reservados`).
+ */
+export const veSeguimiento = (u: UsuarioActual) => u.esAdmin || u.membresias.some((m) => ["DIR", "REV"].includes(m.area.codigo))
 /** Bonificaciones y Liquidación las cargan en Civitas. */
 export const cargaNovedades = (u: UsuarioActual) => u.esAdmin || u.membresias.some((m) => ["BONIF", "LIQ"].includes(m.area.codigo))
 

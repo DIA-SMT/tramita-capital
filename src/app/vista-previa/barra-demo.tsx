@@ -16,6 +16,7 @@ const ROLES = [
   { valor: "liquidacion", etiqueta: "Raúl · Liquidación de Haberes" },
   { valor: "higiene", etiqueta: "Gabriel · Higiene y Seguridad" },
   { valor: "registro", etiqueta: "Rosa · Departamento de Registro" },
+  { valor: "revisor", etiqueta: "Nora · Revisión" },
 ]
 
 /** Barra flotante de la vista previa: indica que los datos son de ejemplo y permite cambiar de rol. */

@@ -307,7 +307,7 @@ const COLUMNAS = [
 ]
 
 /** Valor seguro para una celda: sin saltos de línea ni fórmulas (inyección en planillas). */
-function celda(valor: string | null | undefined) {
+export function celda(valor: string | null | undefined) {
   let s = (valor ?? "").replace(/\r?\n/g, " ").trim()
   if (/^[=+\-@\t]/.test(s)) s = `'${s}`
   return /[";]/.test(s) ? `"${s.replaceAll('"', '""')}"` : s

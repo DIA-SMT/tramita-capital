@@ -2,7 +2,7 @@
 
 import { headers } from "next/headers"
 import * as z from "zod"
-import type { Enum } from "@/lib/database.types"
+import type { Enum, Json } from "@/lib/database.types"
 import { crearClienteServidor } from "@/lib/supabase/servidor"
 import { avisarArea, avisarSinFallar, luego } from "@/lib/avisos"
 import { DOCUMENTOS_REDACTABLES } from "@/lib/ia/redaccion"
@@ -10,6 +10,7 @@ import { CLAVE_FIRMA, seFirmo } from "@/lib/firma"
 import { Crudo, Dispositivo, Tinta } from "@/lib/firma-esquema"
 import { hastaDeLinea, periodo } from "@/lib/novedades"
 import { leerEmision } from "@/lib/certificado"
+import { MAXIMO_MOTIVO_AGENTE, motivoParaAgente } from "@/lib/dominio"
 import { clienteAdmin } from "@/lib/supabase/admin"
 
 export type Resultado = { ok: true } | { ok: false; error: string }
@@ -92,19 +93,40 @@ export async function pasarExpediente(entrada: {
   return { ok: true }
 }
 
-export async function observarExpediente(expedienteId: string, motivo: string): Promise<Resultado> {
+const Observados = z
+  .array(z.object({ documento_id: Id, etiqueta: z.string().trim().max(200), motivo: z.string().trim().min(1, "Decí qué corregir en cada documento").max(1000) }))
+  .max(30)
+
+/**
+ * Observa el expediente: un motivo general y, si hace falta, cada documento mal cargado con su motivo (sugerencia 2.2,
+ * migración 002400). El aviso al agente lleva la lista para que sepa qué corregir sin entrar.
+ */
+export async function observarExpediente(
+  expedienteId: string,
+  motivo: string,
+  documentos: z.input<typeof Observados> = [],
+): Promise<Resultado> {
   const id = Id.safeParse(expedienteId)
+  const docs = Observados.safeParse(documentos)
   if (!id.success) return { ok: false, error: "Expediente inválido" }
+  if (!docs.success) return { ok: false, error: docs.error.issues[0]?.message ?? "Revisá los documentos observados" }
+  if (!motivo.trim() && docs.data.length === 0) return { ok: false, error: "Indicá qué debe corregir el agente" }
   const supabase = await crearClienteServidor()
-  const { data: exp, error } = await supabase.rpc("observar_expediente", { p_expediente: id.data, p_motivo: motivo.slice(0, 4000) })
+  const { data: exp, error } = await supabase.rpc("observar_expediente", {
+    p_expediente: id.data,
+    p_motivo: motivo.trim().slice(0, 4000),
+    // Sin documentos no viaja: así la observación general funciona igual con la base de antes de la migración 002400.
+    ...(docs.data.length ? { p_documentos: docs.data } : {}),
+  })
   if (error || !exp) return fallo(error, "No se pudo observar el expediente")
+  const cuerpo = [motivo.trim(), ...docs.data.map((d) => `${d.etiqueta}: ${d.motivo}`)].filter(Boolean).join(" · ")
 
   luego(() =>
     avisarSinFallar({
       perfilId: exp.iniciador_id,
       expedienteId: exp.id,
       titulo: `Tu trámite ${exp.numero} necesita una corrección`,
-      cuerpo: motivo,
+      cuerpo,
       ruta: `/mis-tramites/${exp.id}`,
     }),
   )
@@ -139,7 +161,16 @@ const Borrador = z.object({
   iaGeneracionId: Id.nullish(),
   // Resoluciones y dictámenes: define el resultado del expediente al firmar.
   sentido: z.enum(["hace_lugar", "rechaza"]).optional(),
+  // Resolución que no hace lugar: el motivo en pocas palabras que ve el agente (sugerencia 2.1).
+  motivoAgente: z.string().trim().max(MAXIMO_MOTIVO_AGENTE).optional(),
 })
+
+/** Los datos del borrador: el sentido y, si la resolución no hace lugar, el motivo para el agente. */
+function datosBorrador(d: z.infer<typeof Borrador>) {
+  if (!d.sentido) return null
+  const motivo = d.tipo === "resolucion" && d.sentido === "rechaza" ? d.motivoAgente?.trim() : ""
+  return { sentido: d.sentido, ...(motivo ? { motivo_agente: motivo } : {}) }
+}
 
 export async function guardarBorrador(entrada: z.input<typeof Borrador>): Promise<Resultado & { id?: string }> {
   const datos = Borrador.safeParse(entrada)
@@ -150,10 +181,14 @@ export async function guardarBorrador(entrada: z.input<typeof Borrador>): Promis
   if (!autor) return { ok: false, error: "Sesión vencida" }
 
   const d = datos.data
+  if (d.tipo === "resolucion" && d.sentido === "rechaza" && !d.motivoAgente?.trim()) {
+    return { ok: false, error: "Escribí el motivo para el agente: lo ve en su trámite cuando no se hace lugar" }
+  }
+  const extra = datosBorrador(d)
   if (d.id) {
     const { error } = await supabase
       .from("actuaciones")
-      .update({ titulo: d.titulo, contenido: d.contenido, tipo: d.tipo as Enum<"tipo_actuacion">, ...(d.sentido ? { datos: { sentido: d.sentido } } : {}) })
+      .update({ titulo: d.titulo, contenido: d.contenido, tipo: d.tipo as Enum<"tipo_actuacion">, ...(extra ? { datos: extra } : {}) })
       .eq("id", d.id)
     return error ? fallo(error, "No se pudo guardar") : { ok: true, id: d.id }
   }
@@ -168,7 +203,7 @@ export async function guardarBorrador(entrada: z.input<typeof Borrador>): Promis
       autor_id: autor,
       generada_por_ia: Boolean(d.iaGeneracionId),
       ia_generacion_id: d.iaGeneracionId ?? null,
-      ...(d.sentido ? { datos: { sentido: d.sentido } } : {}),
+      ...(extra ? { datos: extra } : {}),
     })
     .select("id")
     .single()
@@ -183,8 +218,9 @@ export async function eliminarBorrador(actuacionId: string): Promise<Resultado> 
   return error ? fallo(error, "No se pudo eliminar") : { ok: true }
 }
 
-/** Aviso al agente cuando se firma la resolución de su trámite. */
-function avisarResolucion(supabase: Awaited<ReturnType<typeof crearClienteServidor>>, act: { expediente_id: string; titulo: string }) {
+/** Aviso al agente cuando se firma la resolución de su trámite. Si no hizo lugar, lleva el motivo en pocas palabras. */
+function avisarResolucion(supabase: Awaited<ReturnType<typeof crearClienteServidor>>, act: { expediente_id: string; titulo: string; datos: Json }) {
+  const motivo = motivoParaAgente(act.datos)
   luego(async () => {
     const { data: exp } = await supabase.from("expedientes").select("id, numero, iniciador_id").eq("id", act.expediente_id).single()
     if (exp) {
@@ -192,7 +228,7 @@ function avisarResolucion(supabase: Awaited<ReturnType<typeof crearClienteServid
         perfilId: exp.iniciador_id,
         expedienteId: exp.id,
         titulo: `Se resolvió tu trámite ${exp.numero}`,
-        cuerpo: act.titulo,
+        cuerpo: motivo ? `No se hizo lugar: ${motivo}` : act.titulo,
         ruta: `/mis-tramites/${exp.id}`,
       })
     }

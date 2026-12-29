@@ -77,15 +77,33 @@ function enDocumentos(nombre: string, p: Presente) {
 export type Sentido = "hace_lugar" | "rechaza"
 
 /**
+ * Cómo presentó el agente la documentación que lo permite (sugerencias 4.2 y 4.3 de Capital Humano, 28/12/2026): lo que
+ * lleva en persona y lo que reemplazó por otros documentos (por nombre de requisito).
+ */
+export type FormaDocumentacion = {
+  presencial: string[]
+  alternativa: { nombre: string; enSuLugar: string[] }[]
+}
+
+const coincide = (a: string, b: string) => {
+  const x = normalizar(a)
+  const y = normalizar(b)
+  return x.length > 0 && y.length > 0 && (x.includes(y) || y.includes(x))
+}
+
+/**
  * En los pasos posteriores a la firma, si cada control corresponde según cómo resolvió la resolución. Si no hizo lugar,
  * no hay nada que registrar: ni novedad a Liquidación, ni carga en Civitas o en el sistema de escolaridad. Siguen
  * «Tomar conocimiento del número y la fecha de la resolución» y lo que el circuito prevé para el rechazo («Si no se hace
  * lugar…»), que a su vez no corresponde si hizo lugar. Sin sentido (antes de la firma) corresponde todo. Caso del
  * 04/12/2026: un adicional por título rechazado no se podía cerrar porque el último paso pedía la novedad.
  */
-export function controlCorresponde(control: string, sentido: Sentido | null | undefined): boolean {
-  if (!sentido) return true
+export function controlCorresponde(control: string, sentido: Sentido | null | undefined, forma?: FormaDocumentacion | null): boolean {
   const n = normalizar(control)
+  // «Si el agente presenta en persona…» (sugerencia 4.2): solo si eligió llevar algo en persona. Mientras no se tilda, no
+  // se puede pasar.
+  if (n.startsWith("SI EL AGENTE PRESENTA EN PERSONA")) return (forma?.presencial.length ?? 0) > 0
+  if (!sentido) return true
   if (n.startsWith("SI NO SE HACE LUGAR")) return sentido === "rechaza"
   return sentido === "hace_lugar" || n.startsWith("TOMAR CONOCIMIENTO")
 }
@@ -93,6 +111,17 @@ export function controlCorresponde(control: string, sentido: Sentido | null | un
 /** Si el documento que genera el paso corresponde: la novedad a Liquidación, solo si la resolución hizo lugar. */
 export function documentoCorresponde(nombre: string, sentido: Sentido | null | undefined): boolean {
   return sentido !== "rechaza" || formaDeGenerar(nombre).tipo !== "novedad"
+}
+
+/**
+ * Lo que el paso tiene que revisar, teniendo en cuenta cómo presentó el agente: lo que lleva en persona no está en el
+ * expediente (lo controla el «Si el agente presenta en persona…»), y lo reemplazado está si están sus alternativas.
+ */
+export function revisarDocumento(nombre: string, p: Presente, forma?: FormaDocumentacion | null): { ok: boolean; nota?: string } {
+  if (forma?.presencial.some((r) => coincide(nombre, r))) return { ok: true, nota: "Lo presenta en persona" }
+  const alt = forma?.alternativa.find((r) => coincide(nombre, r.nombre))
+  if (alt) return { ok: alt.enSuLugar.every((r) => estaPresente(r, p)), nota: `En su lugar: ${alt.enSuLugar.join(" y ")}` }
+  return { ok: estaPresente(nombre, p) }
 }
 
 /** ¿El documento que el paso debe revisar ya está en el expediente (aunque sea en borrador)? */

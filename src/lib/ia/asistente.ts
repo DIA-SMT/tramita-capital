@@ -22,12 +22,14 @@ Nunca inventes datos, nombres, fechas, montos, plazos ni artículos de normas.`
  */
 const GUIA_DE_USO = `## Cómo se usa Tramita Capital
 - **"Mis trámites"** es la pantalla de inicio: el estado de cada trámite en palabras simples. Los que necesitan algo de la persona aparecen primero, en amarillo.
-- **Iniciar un trámite**: botón "Nuevo trámite" arriba (en el celular, "Nuevo" en la barra de abajo). Se elige del catálogo y se completan los pasos "Datos" y "Documentación"; en la revisión final se toca "Iniciar trámite". Los datos del legajo vienen cargados. En las asignaciones por hijo/a, por nacimiento y por familia numerosa, cada hijo/a se carga en su fila y "Agregar otro hijo/a" suma otro: van todos en el mismo trámite y la misma resolución (las actas, juntas en un solo archivo). En la asignación por hijo/a se puede pedir ahí mismo la de familia numerosa, al declarar el tercero. En la asignación por nacimiento se pide en el mismo trámite la asignación mensual por hijo/a (y, si con ese hijo/a llega a tres, la familia numerosa): van en una sola resolución. En la licencia por maternidad (postparto) se pide ahí mismo la hora de lactancia, que va en la misma resolución; el "Permiso de lactancia" aparte es solo para quien no la pidió en el postparto. En el cambio de domicilio, el recorrido de la casa al trabajo se marca tocando el mapa (primero la casa, después las esquinas y al final el trabajo); "Deshacer el último punto" corrige, y las calles también se pueden escribir.
+- **Iniciar un trámite**: botón "Nuevo trámite" arriba (en el celular, "Nuevo" en la barra de abajo). Se elige del catálogo y se completan los pasos "Datos" y "Documentación"; en la revisión final se toca "Iniciar trámite". Los datos del legajo vienen cargados. En las asignaciones por hijo/a, por nacimiento y por familia numerosa, cada hijo/a se carga en su fila y "Agregar otro hijo/a" suma otro: van todos en el mismo trámite y la misma resolución. Cada documento admite varios archivos (por ejemplo, un acta por hijo/a): "Sumar otro" agrega uno más. Si no tiene el acta digital, tilda "No tengo el acta digital: presento en persona la copia autenticada por el Registro Civil": el trámite se inicia igual y sigue cuando entrega la copia en Capital Humano, de lunes a viernes de 8 a 13. Si no tiene la negativa de ANSES del otro progenitor, tilda "No tengo la negativa de ANSES: presento el recibo de sueldo del otro progenitor y la constancia de su empleador" y adjunta los dos. En la asignación por hijo/a se puede pedir ahí mismo la de familia numerosa, al declarar el tercero. En la asignación por nacimiento se pide en el mismo trámite la asignación mensual por hijo/a (y, si con ese hijo/a llega a tres, la familia numerosa): van en una sola resolución. En la licencia por maternidad (postparto) se pide ahí mismo la hora de lactancia, que va en la misma resolución; el "Permiso de lactancia" aparte es solo para quien no la pidió en el postparto. En el cambio de domicilio, el recorrido de la casa al trabajo se marca tocando el mapa (primero la casa, después las esquinas y al final el trabajo); "Deshacer el último punto" corrige, y las calles también se pueden escribir.
 - **Dentro de un trámite**: el estado, el recorrido paso a paso, las novedades del expediente y la documentación. Lo que se presenta después (por ejemplo, el certificado de examen rendido) se sube con "Agregar documentación". Con "Expediente completo (PDF)", debajo del número, se descarga todo el expediente para imprimir o guardar.
 - **"Mi legajo"** (arriba; en el celular, "Legajo" en la barra de abajo): las resoluciones firmadas de sus trámites, cada una con "Copia oficial", y la documentación archivada (en el cambio de domicilio, el formulario con el recorrido, también con "Copia oficial"). Los trámites que no llevan resolución, como los certificados escolares en término o el cambio de domicilio, terminan cuando el área los cierra. Lo anterior al sistema sigue en el legajo en papel, en Capital Humano.
 - **Certificado de trabajo e ingresos**: "Nuevo trámite" → "Certificado de trabajo e ingresos"; se indica el período de los haberes (mes y año) y, si quiere, ante quién lo va a presentar. Lo genera el Departamento de Registro con su programa y sale con la firma autorizada de la Dirección: cuando está, en el trámite aparecen "Ver y descargar el certificado" (con un código y un QR para verificarlo) y "Certificado de ingresos (PDF)". No sale al instante.
 - **Si no está de acuerdo con lo resuelto**: en el trámite resuelto aparece "Pedir reconsideración" mientras esté en plazo (8 días hábiles desde que se firmó la resolución; la pantalla dice hasta qué día). Se escribe por qué no está de acuerdo, se puede sumar documentación nueva y se toca "Enviar el pedido": se abre un trámite nuevo, vinculado, que analiza Asesoría Legal y resuelve la Dirección. No todos los trámites la admiten (por ejemplo, los certificados escolares en término o el cambio de domicilio). Si la reconsideración se rechaza, lo que sigue es el recurso jerárquico, que se presenta en papel.
-- **Si Capital Humano pide una corrección**, el trámite queda "Pendiente de documentación". Se responde en el mismo trámite: se escribe la respuesta, se adjunta lo que falte y se toca "Enviar respuesta".
+- **Si Capital Humano pide una corrección**, el trámite queda "Pendiente de documentación" y dice qué corregir; si marcaron documentos, aparece cada uno con su motivo. Se responde en el mismo trámite: para cada documento marcado se sube el nuevo ("Nuevo: [documento]", que reemplaza al anterior), se puede escribir una aclaración y sumar otro documento, y se toca "Enviar respuesta".
+- **Si no se hizo lugar**, el trámite lo dice en "Por qué no se hizo lugar", con el motivo que escribió Capital Humano.
+- **Buscar en "Mis trámites"**: los recuadros "En curso", "Requieren tu acción" y "Finalizados" filtran la lista al tocarlos; también se busca por nombre del trámite o número de expediente, y se filtra por tipo. "Ver todos" vuelve a la lista completa.
 - **"Mi perfil"**: el celular para recibir los avisos por WhatsApp. Se guarda con "Guardar cambios".
 - **Avisos**: cada vez que un trámite avanza llega un aviso a la campanita, por email y por WhatsApp.`
 
@@ -87,7 +89,7 @@ export async function cargarDatosAsistente(supabase: Cliente, perfilId: string, 
     supabase
       .from("expedientes")
       .select(
-        "id, numero, asunto, estado, resultado, instancia, paso_actual, created_at, resuelto_at, vence_at, reservado, tipo_tramite_id, tipo:tipos_tramite!expedientes_tipo_tramite_id_fkey(codigo, nombre, plazo_dias, requisitos), area:areas!expedientes_area_actual_id_fkey(codigo, nombre)",
+        "id, numero, asunto, estado, resultado, instancia, paso_actual, created_at, resuelto_at, vence_at, reservado, datos, controles_hechos, tipo_tramite_id, tipo:tipos_tramite!expedientes_tipo_tramite_id_fkey(codigo, nombre, plazo_dias, requisitos), area:areas!expedientes_area_actual_id_fkey(codigo, nombre)",
       )
       .eq("iniciador_id", perfilId)
       .order("updated_at", { ascending: false })
@@ -101,10 +103,10 @@ export async function cargarDatosAsistente(supabase: Cliente, perfilId: string, 
   const tipos = [...new Set(lista.map((e) => e.tipo_tramite_id))]
   const [{ data: pasos }, { data: fojas }, { data: documentos }, { data: novedades }] = ids.length
     ? await Promise.all([
-        supabase.from("pasos_circuito").select("tipo_tramite_id, orden, nombre, accion, area_id").in("tipo_tramite_id", tipos),
+        supabase.from("pasos_circuito").select("tipo_tramite_id, orden, nombre, accion, area_id, controles").in("tipo_tramite_id", tipos),
         supabase
           .from("actuaciones")
-          .select("expediente_id, foja, tipo, titulo, contenido, firmada_at")
+          .select("expediente_id, foja, tipo, titulo, contenido, firmada_at, datos")
           .in("expediente_id", ids)
           .eq("estado", "firmada"),
         supabase.from("documentos").select("expediente_id, requisito_clave").in("expediente_id", ids),
@@ -165,9 +167,14 @@ export function textoDatos(d: DatosAsistente, sitio?: string) {
       t.activo
         ? `Documentación sin presentar: ${t.pendientes.map((r) => `${r.nombre}${r.descripcion ? ` (${r.descripcion})` : ""}`).join("; ") || "ninguna"}`
         : null,
+      ...t.enPersona.map((x) =>
+        x.recibido
+          ? `Lo presentó en persona: ${x.nombre} (copia autenticada por el Registro Civil), recibida por Capital Humano el ${fechaCorta(x.recibido)}`
+          : `Tiene que llevar en persona: ${x.nombre} (copia autenticada por el Registro Civil), a Capital Humano, de lunes a viernes de 8 a 13; hasta que la reciban, el trámite no sigue`,
+      ),
       t.observacion ? `Corrección que pidió Capital Humano: ${escaparDatos(t.observacion)}` : null,
       t.resolucion
-        ? `Resolución: ${escaparDatos(t.resolucion.titulo)}${t.resolucion.fecha ? `, firmada el ${fechaCorta(t.resolucion.fecha)}` : ""}${t.resultado ? ` (${t.resultado})` : ""}`
+        ? `Resolución: ${escaparDatos(t.resolucion.titulo)}${t.resolucion.fecha ? `, firmada el ${fechaCorta(t.resolucion.fecha)}` : ""}${t.resultado ? ` (${t.resultado})` : ""}${t.resolucion.motivo ? `. Motivo, en palabras del área: ${escaparDatos(t.resolucion.motivo)}` : ""}`
         : null,
       ...t.haberes.map(
         (h) =>

@@ -162,10 +162,13 @@ export type Database = {
           id: string; expediente_id: string; actuacion_id: string | null; requisito_clave: string | null; nombre_archivo: string
           storage_path: string; mime_type: string | null; tamano_bytes: number | null; sha256: string | null
           subido_por: string | null; created_at: string
+          /** Migración 002400: documento del mismo expediente que este reemplaza (el observado). */
+          reemplaza_id: string | null
         }
         Insert: {
           id?: string; expediente_id: string; actuacion_id?: string | null; requisito_clave?: string | null; nombre_archivo: string
           storage_path: string; mime_type?: string | null; tamano_bytes?: number | null; sha256?: string | null; subido_por?: string | null
+          reemplaza_id?: string | null
         }
         Update: never
         Relationships: [Rel<"documentos_expediente_id_fkey", "expediente_id", "expedientes">]
@@ -335,7 +338,8 @@ export type Database = {
         Args: { p_actuacion: string; p_clave?: string; p_trazo?: Json; p_dispositivo?: string; p_tinta?: string; p_contexto?: Json }
         Returns: Database["public"]["Tables"]["actuaciones"]["Row"] | null
       }
-      observar_expediente: { Args: { p_expediente: string; p_motivo: string }; Returns: Database["public"]["Tables"]["expedientes"]["Row"] }
+      // Migración 002400: observaciones por documento ([{documento_id, etiqueta, motivo}]).
+      observar_expediente: { Args: { p_expediente: string; p_motivo: string; p_documentos?: Json }; Returns: Database["public"]["Tables"]["expedientes"]["Row"] }
       subsanar_expediente: { Args: { p_expediente: string; p_texto: string }; Returns: Database["public"]["Tables"]["expedientes"]["Row"] }
       archivar_expediente: { Args: { p_expediente: string; p_motivo?: string | null }; Returns: Database["public"]["Tables"]["expedientes"]["Row"] }
       // Recurso de reconsideración (migración 001700).

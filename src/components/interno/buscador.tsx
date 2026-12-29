@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react"
 import { useRouter } from "next/navigation"
 import { useTheme } from "next-themes"
-import { BarChart3, BookOpenText, Database, FilePlus2, FileSearch, FileText, Inbox, LifeBuoy, Moon, Search, Settings2, Stamp, Sun, UserRound } from "lucide-react"
+import { BarChart3, BookOpenText, Database, Eye, FilePlus2, FileSearch, FileText, Inbox, LifeBuoy, Moon, Search, Settings2, Stamp, Sun, UserRound } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import {
   CommandDialog,
@@ -30,11 +30,13 @@ export function Buscador({
   paraFirmar = false,
   responsable = false,
   civitas = false,
+  seguimiento = false,
 }: {
   base?: string
   paraFirmar?: boolean
   responsable?: boolean
   civitas?: boolean
+  seguimiento?: boolean
 }) {
   const router = useRouter()
   const { resolvedTheme, setTheme } = useTheme()
@@ -96,14 +98,11 @@ export function Buscador({
     { valor: "bandeja de trabajo", ruta: "/bandeja", icono: Inbox, texto: "Bandeja de trabajo" },
     { valor: "asignados a mi", ruta: "/bandeja?vista=mios", icono: Inbox, texto: "Asignados a mí" },
     ...(paraFirmar ? [{ valor: "para firmar resoluciones firma", ruta: "/firmar", icono: Stamp, texto: "Para firmar" }] : []),
+    ...(seguimiento ? [{ valor: "seguimiento expedientes informe estados departamentos alertas plazo", ruta: "/seguimiento", icono: Eye, texto: "Seguimiento" }] : []),
     { valor: "registro de resoluciones protocolo libro numero", ruta: "/resoluciones", icono: BookOpenText, texto: "Registro de resoluciones" },
     ...(civitas ? [{ valor: "datos de civitas importar planilla liquida legajo", ruta: "/datos-civitas", icono: Database, texto: "Datos de Civitas" }] : []),
-    ...(responsable
-      ? [
-          { valor: "tablero de impacto metricas informe", ruta: "/tablero", icono: BarChart3, texto: "Tablero de impacto" },
-          { valor: "tramites y circuitos parametrizacion", ruta: "/parametrizacion", icono: Settings2, texto: "Trámites y circuitos" },
-        ]
-      : []),
+    ...(responsable || seguimiento ? [{ valor: "tablero de impacto metricas informe", ruta: "/tablero", icono: BarChart3, texto: "Tablero de impacto" }] : []),
+    ...(responsable ? [{ valor: "tramites y circuitos parametrizacion", ruta: "/parametrizacion", icono: Settings2, texto: "Trámites y circuitos" }] : []),
     { valor: "ayuda del papel al sistema como se hace", ruta: "/ayuda", icono: LifeBuoy, texto: "Del papel al sistema (ayuda)" },
     { valor: "mis tramites personales", ruta: "/mis-tramites", icono: FileText, texto: "Mis trámites personales" },
     { valor: "iniciar nuevo tramite propio", ruta: "/mis-tramites/nuevo", icono: FilePlus2, texto: "Iniciar un trámite propio" },

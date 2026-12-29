@@ -3,7 +3,7 @@
 import { clienteNavegador } from "@/lib/supabase/navegador"
 import { adjuntarDocumentos, type ArchivoSubido } from "@/lib/acciones/documentos"
 
-export type ArchivoPendiente = { file: File; requisito_clave?: string; etiqueta?: string }
+export type ArchivoPendiente = { file: File; requisito_clave?: string; etiqueta?: string; /** Documento observado que reemplaza. */ reemplaza?: string }
 
 /**
  * Sube los archivos directo a Supabase Storage (sin pasar por el servidor de la app,
@@ -25,7 +25,7 @@ export async function subirDocumentos(
       .from("expedientes")
       .upload(ruta, a.file, { contentType: a.file.type || undefined, upsert: false })
     if (error) throw new Error(`No se pudo subir ${a.file.name}: ${error.message}`)
-    subidos.push({ storage_path: ruta, nombre_archivo: a.file.name, requisito_clave: a.requisito_clave, etiqueta: a.etiqueta })
+    subidos.push({ storage_path: ruta, nombre_archivo: a.file.name, requisito_clave: a.requisito_clave, etiqueta: a.etiqueta, ...(a.reemplaza ? { reemplaza: a.reemplaza } : {}) })
     alAvanzar?.(i + 1, archivos.length)
   }
 

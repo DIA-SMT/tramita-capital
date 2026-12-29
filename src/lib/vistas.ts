@@ -36,6 +36,8 @@ export type FilaBandeja = Pick<
   seguimiento?: { enAreaDesde: string | null; pasadoAt: string | null }
   /** Cuándo el agente respondió la observación, si el área todavía no lo pasó (`rectificadoDesde`). */
   rectificadoAt?: string | null
+  /** El agente lleva algo en persona (el acta, sugerencia 4.2) y la oficina todavía no lo recibió. */
+  enPersonaPendiente?: boolean
 }
 
 export type ResumenMetricas = {

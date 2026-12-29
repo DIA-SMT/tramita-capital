@@ -6,16 +6,20 @@ import { toast } from "sonner"
 import { Loader2, Paperclip } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
-import { SelectorArchivo } from "@/components/expediente/selector-archivo"
+import { SelectorArchivos } from "@/components/expediente/selector-archivo"
 import { subirDocumentos } from "@/components/expediente/subir-documentos"
-import type { Requisito } from "@/lib/dominio"
+import { todosLosRequisitos, type Requisito } from "@/lib/dominio"
 
-/** Permite sumar documentación mientras el trámite está en curso (p. ej. el certificado de examen rendido). */
-export function AdjuntarDocumentacion({ expedienteId, requisitos, demo = false }: { expedienteId: string; requisitos: Requisito[]; demo?: boolean }) {
+/**
+ * Permite sumar documentación mientras el trámite está en curso (p. ej. el certificado de examen rendido). Ofrece
+ * también los documentos de las alternativas y admite varios archivos para el mismo documento (sugerencia 4.1).
+ */
+export function AdjuntarDocumentacion({ expedienteId, requisitos: propios, demo = false }: { expedienteId: string; requisitos: Requisito[]; demo?: boolean }) {
   const router = useRouter()
+  const requisitos = todosLosRequisitos(propios)
   const [abierto, setAbierto] = useState(false)
   const [requisito, setRequisito] = useState(requisitos[0]?.clave ?? "otro")
-  const [archivo, setArchivo] = useState<File | null>(null)
+  const [archivos, setArchivos] = useState<File[]>([])
   const [enviando, setEnviando] = useState(false)
 
   if (!abierto) {
@@ -27,7 +31,7 @@ export function AdjuntarDocumentacion({ expedienteId, requisitos, demo = false }
   }
 
   async function enviar() {
-    if (!archivo) return
+    if (archivos.length === 0) return
     setEnviando(true)
     if (demo) {
       await new Promise((r) => setTimeout(r, 600))
@@ -38,11 +42,12 @@ export function AdjuntarDocumentacion({ expedienteId, requisitos, demo = false }
     }
     try {
       const r = requisitos.find((x) => x.clave === requisito)
-      await subirDocumentos(expedienteId, [
-        { file: archivo, requisito_clave: r?.clave, etiqueta: r?.nombre ?? "Documentación adicional" },
-      ])
-      toast.success("Documento agregado al expediente")
-      setArchivo(null)
+      await subirDocumentos(
+        expedienteId,
+        archivos.map((file) => ({ file, requisito_clave: r?.clave, etiqueta: r?.nombre ?? "Documentación adicional" })),
+      )
+      toast.success(archivos.length === 1 ? "Documento agregado al expediente" : "Documentos agregados al expediente")
+      setArchivos([])
       setAbierto(false)
       router.refresh()
     } catch (e) {
@@ -67,9 +72,9 @@ export function AdjuntarDocumentacion({ expedienteId, requisitos, demo = false }
           <SelectItem value="otro">Otro documento</SelectItem>
         </SelectContent>
       </Select>
-      <SelectorArchivo titulo="Archivo" archivo={archivo} alCambiar={(f) => setArchivo(f)} />
+      <SelectorArchivos titulo="Archivos" archivos={archivos} alCambiar={(lista) => setArchivos(lista)} />
       <div className="flex gap-2">
-        <Button size="sm" onClick={enviar} disabled={!archivo || enviando}>
+        <Button size="sm" onClick={enviar} disabled={archivos.length === 0 || enviando}>
           {enviando && <Loader2 className="animate-spin" />} Adjuntar
         </Button>
         <Button size="sm" variant="ghost" onClick={() => setAbierto(false)} disabled={enviando}>

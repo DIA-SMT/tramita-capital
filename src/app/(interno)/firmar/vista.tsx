@@ -11,7 +11,7 @@ import type { ControlesHechos } from "@/components/expediente/tarea-paso"
 import { Markdown } from "@/components/markdown"
 import { Membrete } from "@/components/marca"
 import type { Json } from "@/lib/database.types"
-import { fechaCorta, haceCuanto, leerDatos, leerRequisitos, TIPOS_ACTUACION } from "@/lib/dominio"
+import { fechaCorta, haceCuanto, leerDatos, leerRequisitos, motivoParaAgente, TIPOS_ACTUACION, todosLosRequisitos } from "@/lib/dominio"
 import type { ExpedienteCompleto } from "@/lib/expedientes"
 import { cn } from "@/lib/utils"
 import type { ItemFirma } from "@/lib/vistas"
@@ -203,7 +203,7 @@ function Elegido({
   const devolver = [...ultimoPorArea.values()]
     .sort((a, b) => b.orden - a.orden)
     .map((p) => ({ id: p.area_id, nombre: p.area, detalle: `vuelve al paso ${p.orden}: ${p.nombre}` }))
-  const etiquetas = Object.fromEntries(leerRequisitos(d.tipo.requisitos).map((r) => [r.clave, r.nombre]))
+  const etiquetas = Object.fromEntries(todosLosRequisitos(leerRequisitos(d.tipo.requisitos)).map((r) => [r.clave, r.nombre]))
   const agente = iniciador ? `${iniciador.nombre} ${iniciador.apellido}`.trim() : (d.nombres[e.iniciador_id] ?? "—")
   const rutaExpediente = `${base}/expedientes/${e.id}`
 
@@ -279,6 +279,14 @@ function Elegido({
                   </div>
                 )}
               </article>
+              {sentido === "rechaza" && (
+                <div className="mx-auto mt-3 max-w-[190mm] rounded-xl border border-rose-500/25 bg-rose-500/[0.04] p-3 text-sm">
+                  <p className="text-xs font-medium text-muted-foreground">Motivo que ve el agente en su trámite</p>
+                  <p className="mt-0.5">
+                    {motivoParaAgente((firmadaYa ?? proyecto)?.datos ?? {}) ?? "El proyecto no trae el motivo: el agente verá que la resolución explica los motivos."}
+                  </p>
+                </div>
+              )}
               {proyecto?.generada_por_ia && !firmadaYa && (
                 <p className="mx-auto mt-3 flex max-w-[190mm] items-center gap-1.5 text-xs text-muted-foreground">
                   <Sparkles className="size-3.5" /> Proyecto redactado con asistencia de IA y revisado por {d.nombres[proyecto.autor_id ?? ""] ?? "el área"}.

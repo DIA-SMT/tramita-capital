@@ -4,6 +4,7 @@ import {
   BadgeCheck,
   Banknote,
   BookOpenText,
+  Eye,
   FilePenLine,
   FolderLock,
   FileStack,
@@ -46,6 +47,7 @@ const EQUIVALENCIAS: Equivalencia[] = [
     icono: BadgeCheck,
   },
   { papel: "Buscar el expediente o la carpeta en el armario", sistema: "Buscador por número, asunto, nombre o legajo", donde: "Ctrl + K", icono: Search },
+  { papel: "Preguntar oficina por oficina cómo vienen los expedientes", sistema: "Cuántos hay en cada estado y departamento, y los que pasan el plazo", donde: "Seguimiento (Dirección y Revisión)", icono: Eye, ruta: "/seguimiento" },
 ]
 
 type Tarea = { titulo: string; quien: string; icono: LucideIcon; pasos: string[] }
@@ -59,7 +61,9 @@ const OPERADOR: Tarea = {
     "Abrí el expediente y tocá «Tomar el expediente»: queda a tu cargo.",
     "Arriba ves «Lo que te mandaron»: el pase y lo que agregó el área anterior.",
     "La «Tarea del paso» te dice qué controlar, qué revisar y qué producir. Tildá los controles; cada documento se redacta desde su botón, con un borrador de la IA que revisás vos.",
-    "Cuando está todo, «Pasar a [área]». Si falta algo del agente: «Falta algo del agente: devolvérselo».",
+    "Cuando está todo, «Pasar a [área]». Si falta algo del agente: «Falta algo del agente: devolvérselo». Tildá cada documento mal cargado y decí qué corregir en cada uno: el agente lo reemplaza desde su trámite, y el anterior queda tachado como «Reemplazado» (no va al legajo).",
+    "Si el agente presenta el acta en persona, la Bandeja lo marca «En persona»: cuando te traiga la copia autenticada, tildá «Si el agente presenta en persona…» en la tarea. Hasta entonces el paso no se puede pasar. Si en lugar de la negativa de ANSES adjuntó el recibo de sueldo y la constancia del empleador, la documentación lo dice.",
+    "Si el proyecto de resolución no hace lugar, escribí el «Motivo para el agente», en pocas palabras: lo ve en su trámite y en el aviso.",
     "Los trámites que no llevan resolución (certificados escolares en término, cambio de domicilio) terminan en tu área: en el último paso, «Cerrar el trámite». Lo que hiciste queda como constancia firmada.",
     "En Registro, el certificado de trabajo e ingresos: generalo en «Emisión de Certificados de Ingresos» con el período y ante quién lo pide el agente, adjuntá el PDF con «Adjuntar» y tocá «Emitir certificado»: sale con la firma autorizada de la Dirección y su QR, se cierra y el agente lo descarga desde el suyo.",
     "Registro y Liquidación: una vez por mes, en «Datos de Civitas», subí la planilla que exportás de Civitas y tocá «Actualizar [N] agentes» (revisá antes las filas con errores). Con «Liquida SÍ» al día, los certificados de trabajo salen solos.",
@@ -86,7 +90,7 @@ const FIRMANTE: Tarea = {
     "Una sola vez: registrá tu firma en «Mi firma» (tres muestras y una clave de 6 números).",
     "Certificado de trabajo e ingresos: en «Mi firma», «Autorizar» la firma de estos certificados con tu clave. Desde ahí, cada uno que emite Registro sale con tu firma, sin pasar por tu bandeja. Lo revocás cuando quieras.",
     "En «Para firmar» están las resoluciones listas, una tras otra. No hace falta abrir cada expediente.",
-    "Leé el proyecto (y, si querés, el dictamen y la documentación), marcá los controles, dibujá tu firma y poné tu clave.",
+    "Leé el proyecto (y, si querés, el dictamen y la documentación), marcá los controles, dibujá tu firma y poné tu clave. Si no hace lugar, abajo del artículo está el «Motivo que ve el agente en su trámite».",
     "«Firmar y pasar a [área]»: el número y la fecha se asignan solos, la resolución va al legajo y el expediente sigue su camino.",
     "Si el proyecto hay que corregirlo, «Devolver»: elegís el área (la que hizo el proyecto, o la Asesoría para el dictamen) y escribís qué cambiar. Vuelve sin firmar y, ya corregido, aparece de nuevo en «Para firmar».",
   ],
@@ -101,6 +105,18 @@ const NOVEDADES: Tarea = {
     "Con varios hijos/as (o la familia numerosa) en el mismo expediente, propone una línea por cada uno: la que no corresponda se destilda y se puede registrar después. En el nacimiento con asignación por hijo/a, cada hijo/a lleva un pago único y una línea mensual: el pago único rige solo en el período desde.",
     "En «Novedades de haberes», Liquidación descarga la «Planilla para Civitas».",
     "Después de cargarla en Civitas, «Marcar cargadas»: el agente ve que impactó en sus haberes.",
+  ],
+}
+
+const SEGUIMIENTO: Tarea = {
+  titulo: "Seguir todos los expedientes",
+  quien: "Dirección de Capital Humano y Revisión",
+  icono: Eye,
+  pasos: [
+    "En «Seguimiento» ves cuántos expedientes hay en cada estado y en cada departamento. Tocá un departamento para ver solo lo suyo.",
+    "«Alertas de plazo» muestra los que pasaron el plazo objetivo del trámite o están por pasarlo, con enlace a cada expediente.",
+    "Filtrá por departamento, trámite, estado y período, y «Descargar informe (CSV)» baja el listado para abrirlo en Excel. «Imprimir» lo deja en papel o PDF.",
+    "Revisión ve lo mismo, el «Tablero de impacto» y el «Registro de resoluciones», pero no firma ni modifica nada.",
   ],
 }
 
@@ -125,16 +141,21 @@ export function VistaAyuda({
   dictaminante,
   firmante,
   novedades,
+  seguimiento = false,
   base = "",
 }: {
   operador: boolean
   dictaminante: boolean
   firmante: boolean
   novedades: boolean
+  /** Dirección y Revisión: seguimiento de todos los expedientes (sugerencias 3.1 y 3.2). */
+  seguimiento?: boolean
   base?: string
 }) {
-  const propias = [operador && OPERADOR, dictaminante && DICTAMINANTE, firmante && FIRMANTE, novedades && NOVEDADES].filter((t): t is Tarea => !!t)
-  const otras = [OPERADOR, DICTAMINANTE, FIRMANTE, NOVEDADES].filter((t) => !propias.includes(t))
+  const propias = [seguimiento && SEGUIMIENTO, operador && OPERADOR, dictaminante && DICTAMINANTE, firmante && FIRMANTE, novedades && NOVEDADES].filter(
+    (t): t is Tarea => !!t,
+  )
+  const otras = [OPERADOR, DICTAMINANTE, FIRMANTE, NOVEDADES, SEGUIMIENTO].filter((t) => !propias.includes(t))
 
   return (
     <div className="mx-auto max-w-5xl space-y-10">

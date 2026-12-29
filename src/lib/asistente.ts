@@ -1,7 +1,18 @@
 // Asistente del agente (módulo 6): los datos que consulta, armados igual desde Supabase
 // o desde la demo, y las respuestas simuladas de la vista previa (sin IA ni login).
 import type { Enum, Json } from "@/lib/database.types"
-import { ESTADOS_ACTIVOS, estadoVisible, fechaCorta, leerRequisitos, TIPOS_ACTUACION, type Requisito } from "@/lib/dominio"
+import { recibidoEnPersona } from "@/lib/documentacion"
+import {
+  ESTADOS_ACTIVOS,
+  estadoVisible,
+  fechaCorta,
+  leerOpcionesDocumentacion,
+  leerRequisitos,
+  motivoParaAgente,
+  presentaEnPersona,
+  TIPOS_ACTUACION,
+  type Requisito,
+} from "@/lib/dominio"
 import { MOVIMIENTOS, periodo, type NovedadExpediente } from "@/lib/novedades"
 
 /** Consultas por persona y por día (portal y Migue juntos). */
@@ -27,8 +38,11 @@ export type TramiteAsistente = {
   siguiente: { nombre: string; area: string } | null
   /** Documentación que todavía no presentó (la obligatoria se exige al iniciar). */
   pendientes: Requisito[]
+  /** Lo que dijo que lleva en persona (sugerencia 4.2) y cuándo lo recibió la oficina (null: todavía no). */
+  enPersona: { nombre: string; recibido: string | null }[]
   observacion: string | null
-  resolucion: { titulo: string; fecha: string | null } | null
+  /** `motivo`: si no hizo lugar, el motivo en pocas palabras que escribió el área (sugerencia 2.1). */
+  resolucion: { titulo: string; fecha: string | null; motivo: string | null } | null
   resultado: string | null
   /** Novedades de haberes: qué se informó a Liquidación y si ya está cargado en Civitas. */
   haberes: {
@@ -76,11 +90,14 @@ export type EntradaTramite = {
     resuelto_at: string | null
     vence_at: string | null
     reservado: boolean
+    /** Para saber qué presenta en persona o con documentación alternativa (sugerencias 4.2 y 4.3). */
+    datos?: Json
+    controles_hechos?: Json
   }
   tipo: { codigo: string; nombre: string; plazo_dias: number | null; requisitos: Json }
   area: { codigo: string; nombre: string } | null
-  pasos: { orden: number; nombre: string; accion: Enum<"accion_paso">; area: string }[]
-  fojas: { foja: number | null; tipo: Enum<"tipo_actuacion">; titulo: string; contenido: string | null; firmada_at: string | null }[]
+  pasos: { orden: number; nombre: string; accion: Enum<"accion_paso">; area: string; controles?: string[] }[]
+  fojas: { foja: number | null; tipo: Enum<"tipo_actuacion">; titulo: string; contenido: string | null; firmada_at: string | null; datos?: Json }[]
   documentos: { requisito_clave: string | null }[]
   novedades?: NovedadExpediente[]
 }
@@ -98,6 +115,18 @@ export function armarTramite(t: EntradaTramite, detallado = false): TramiteAsist
   const actual = pasos.find((p) => p.orden === e.paso_actual)
   const siguiente = pasos.find((p) => p.orden > e.paso_actual)
   const presentados = new Set(t.documentos.map((d) => d.requisito_clave))
+  // Lo que lleva en persona no falta adjuntarlo, y lo reemplazado falta solo si falta su alternativa (sugerencias 4.2 y 4.3).
+  const requisitos = leerRequisitos(tipo.requisitos)
+  const opciones = leerOpcionesDocumentacion(e.datos ?? null)
+  const pendientes = requisitos.flatMap((r) => {
+    if (opciones[r.clave] === "presencial" && r.presencial) return []
+    if (opciones[r.clave] === "alternativa" && r.alternativa) return r.alternativa.requisitos.filter((a) => !presentados.has(a.clave))
+    return presentados.has(r.clave) ? [] : [r]
+  })
+  const recibido = recibidoEnPersona(
+    pasos.map((p) => ({ orden: p.orden, controles: p.controles ?? [] })),
+    e.controles_hechos,
+  )
   const observacion = e.estado === "observado" ? fojas.findLast((f) => f.tipo === "observacion") : undefined
   const resolucion = fojas.findLast((f) => f.tipo === "resolucion")
 
@@ -118,9 +147,12 @@ export function armarTramite(t: EntradaTramite, detallado = false): TramiteAsist
     area: activo ? (area?.nombre ?? null) : null,
     paso: activo && actual ? { orden: actual.orden, total: pasos.length, nombre: actual.nombre } : null,
     siguiente: activo && siguiente ? { nombre: siguiente.nombre, area: siguiente.area } : null,
-    pendientes: activo ? leerRequisitos(tipo.requisitos).filter((r) => !presentados.has(r.clave)) : [],
+    pendientes: activo ? pendientes : [],
+    enPersona: activo ? presentaEnPersona(requisitos, opciones).map((r) => ({ nombre: r.nombre, recibido })) : [],
     observacion: observacion?.contenido ?? null,
-    resolucion: resolucion ? { titulo: resolucion.titulo, fecha: resolucion.firmada_at } : null,
+    resolucion: resolucion
+      ? { titulo: resolucion.titulo, fecha: resolucion.firmada_at, motivo: e.resultado === "rechazado" ? motivoParaAgente(resolucion.datos ?? null) : null }
+      : null,
     resultado: e.resultado === "aprobado" ? "se hizo lugar" : e.resultado === "rechazado" ? "no se hizo lugar" : null,
     haberes: (t.novedades ?? [])
       .filter((n) => n.estado !== "anulada")
@@ -195,6 +227,7 @@ export function respuestaDemo(pregunta: string, d: DatosAsistente, base = ""): s
     else if (t.area) partes.push(`Ahora lo tiene ${t.area}${t.paso ? `, en el paso ${t.paso.orden} de ${t.paso.total}: ${t.paso.nombre.toLowerCase()}` : ""}.`)
     if (t.siguiente && !t.observado) partes.push(`Después sigue ${t.siguiente.nombre.toLowerCase()} (${t.siguiente.area}).`)
     if (t.resolucion) partes.push(`La resolución ya está firmada${t.resolucion.fecha ? ` desde el ${fechaCorta(t.resolucion.fecha)}` : ""}${t.resultado ? ` y ${t.resultado}` : ""}: [verla](${enlace(t)}).`)
+    if (t.resolucion?.motivo) partes.push(`El motivo, según Capital Humano: «${t.resolucion.motivo.replace(/\.\s*$/, "")}».`)
     partes.push(`Lleva ${t.lleva}${t.plazoDias ? ` y el objetivo es resolverlo en ${t.plazoDias} días` : ""}.`)
     return partes.join(" ")
   }
@@ -244,6 +277,13 @@ export function respuestaDemo(pregunta: string, d: DatosAsistente, base = ""): s
     for (const t of conDocumentos) {
       const docs = t.pendientes.map((r) => `${r.nombre.toLowerCase()}${r.descripcion ? ` (${r.descripcion.toLowerCase()})` : ""}`)
       partes.push(`- **${t.tipo}** (${t.numero}): ${docs.length === 1 ? "falta" : "faltan"} ${docs.join("; ")}. Lo adjuntás desde [el trámite](${enlace(t)}).`)
+    }
+    for (const t of sobre) {
+      const llevar = t.enPersona.filter((x) => !x.recibido).map((x) => x.nombre.toLowerCase())
+      if (llevar.length)
+        partes.push(
+          `- **${t.tipo}** (${t.numero}): tenés que llevar en persona ${llevar.join(" y ")} (la copia autenticada por el Registro Civil) a Capital Humano, de lunes a viernes de 8 a 13. Hasta que la reciban, el trámite no sigue.`,
+        )
     }
     if (partes.length === 0) return `No tenés nada pendiente${enfocado ? " en este trámite" : ""}: ${enfocado ? detalle(enfocado) : "tus trámites avanzan solos y te avisamos si hace falta algo."}`
     return [`Sí, fijate: ${partes.length === 1 ? "hay una cosa que necesita" : "hay cosas que necesitan"} tu atención.`, partes.join("\n")].join("\n\n")

@@ -3,22 +3,23 @@
 import { useEffect, useRef, useState, useTransition } from "react"
 import { useRouter } from "next/navigation"
 import { toast } from "sonner"
-import { ArrowLeft, ArrowRight, Check, CloudCheck, FileCheck2, Loader2, Pencil, Plus, Send, X } from "lucide-react"
+import { ArrowLeft, ArrowRight, Check, CloudCheck, Loader2, Pencil, Plus, Send, X } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Checkbox } from "@/components/ui/checkbox"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Textarea } from "@/components/ui/textarea"
-import { SelectorArchivo } from "@/components/expediente/selector-archivo"
 import { subirDocumentos } from "@/components/expediente/subir-documentos"
 import { MapaRecorrido } from "@/components/mapa-recorrido"
 import { Referencias } from "@/components/recorrido"
-import { asuntoAutomatico, datosDelFormulario, valoresDelTramite, type CampoFormulario, type Requisito } from "@/lib/dominio"
+import { asuntoAutomatico, CLAVE_OPCIONES_DOCUMENTACION, datosDelFormulario, valoresDelTramite, type CampoFormulario, type Requisito } from "@/lib/dominio"
+import { archivosParaSubir, faltantes, opcionesValidas, type ArchivosPorRequisito, type OpcionesDocumentacion } from "@/lib/documentacion"
 import { distanciaKm, guardarPuntos, leerPuntos, MAX_PUNTOS, resumenRecorrido, type Punto } from "@/lib/recorrido"
 import { guardarHijos, hijoVacio, leerHijos, MAX_HIJOS, resumenHijos, type Hijo } from "@/lib/hijos"
 import { cn } from "@/lib/utils"
 import { iniciarTramite } from "../../acciones"
+import { PasoDocumentacion, ResumenDocumentacion } from "./documentacion"
 
 type Paso = { orden: number; nombre: string; area: string }
 type Envio = "editando" | "creando" | "subiendo" | "listo"
@@ -67,7 +68,8 @@ export function FormularioTramite({
   const [propios] = useState(() => valoresDelTramite(campos, codigo))
   const [valores, setValores] = useState<Record<string, string>>(propios)
   const [cambiando, iniciarCambio] = useTransition()
-  const [archivos, setArchivos] = useState<Record<string, File | null>>({})
+  const [archivos, setArchivos] = useState<ArchivosPorRequisito>({})
+  const [opciones, setOpciones] = useState<OpcionesDocumentacion>({})
   const [errores, setErrores] = useState<Record<string, string>>({})
   const [declaracion, setDeclaracion] = useState(false)
   const [envio, setEnvio] = useState<Envio>("editando")
@@ -155,7 +157,7 @@ export function FormularioTramite({
 
   function validarDocumentos() {
     const e: Record<string, string> = {}
-    for (const r of requisitos) if (r.obligatorio && !archivos[r.clave]) e[`archivo:${r.clave}`] = "Adjuntá este documento"
+    for (const clave of faltantes(requisitos, archivos, opciones)) e[`archivo:${clave}`] = "Adjuntá este documento"
     setErrores((x) => ({ ...Object.fromEntries(Object.entries(x).filter(([k]) => !k.startsWith("archivo:"))), ...e }))
     return Object.keys(e).length === 0
   }
@@ -199,16 +201,20 @@ export function FormularioTramite({
       return
     }
 
-    const resultado = await iniciarTramite({ codigo, asunto: tituloTramite, datos: datosDelFormulario(campos, valores) })
+    // Lo que va en persona o con documentación alternativa queda en los datos: la oficina lo controla en el primer paso.
+    const elegidas = opcionesValidas(requisitos, opciones)
+    const datos = {
+      ...datosDelFormulario(campos, valores),
+      ...(Object.keys(elegidas).length ? { [CLAVE_OPCIONES_DOCUMENTACION]: JSON.stringify(elegidas) } : {}),
+    }
+    const resultado = await iniciarTramite({ codigo, asunto: tituloTramite, datos })
     if (!resultado.ok) {
       setEnvio("editando")
       toast.error(resultado.error)
       return
     }
 
-    const pendientes = requisitos
-      .filter((r) => archivos[r.clave])
-      .map((r) => ({ file: archivos[r.clave]!, requisito_clave: r.clave, etiqueta: r.nombre }))
+    const pendientes = archivosParaSubir(requisitos, archivos, opciones)
 
     if (pendientes.length > 0) {
       setEnvio("subiendo")
@@ -344,25 +350,24 @@ export function FormularioTramite({
           )}
 
           {actual.clave === "documentos" && (
-            <div className="grid gap-3">
-              <p className="-mt-2 mb-1 text-sm text-muted-foreground">
-                Podés sacarle una foto al documento con el celular. PDF o imagen, hasta 20 MB por archivo.
-              </p>
-              {requisitos.map((r) => (
-                <SelectorArchivo
-                  key={r.clave}
-                  titulo={r.nombre}
-                  descripcion={r.descripcion}
-                  obligatorio={r.obligatorio}
-                  archivo={archivos[r.clave] ?? null}
-                  error={errores[`archivo:${r.clave}`]}
-                  alCambiar={(f, error) => {
-                    setArchivos((s) => ({ ...s, [r.clave]: f }))
-                    setErrores((s) => ({ ...s, [`archivo:${r.clave}`]: error ?? "" }))
-                  }}
-                />
-              ))}
-            </div>
+            <PasoDocumentacion
+              requisitos={requisitos}
+              archivos={archivos}
+              opciones={opciones}
+              errores={errores}
+              alCambiarArchivos={(clave, lista, error) => {
+                setArchivos((x) => ({ ...x, [clave]: lista }))
+                setErrores((x) => ({ ...x, [`archivo:${clave}`]: error ?? "" }))
+              }}
+              alCambiarOpcion={(clave, opcion) => {
+                setOpciones((x) => {
+                  const resto = Object.fromEntries(Object.entries(x).filter(([k]) => k !== clave))
+                  return opcion ? { ...resto, [clave]: opcion } : resto
+                })
+                // Cambiar de opción limpia los avisos de «Adjuntá este documento» de ese requisito.
+                setErrores((x) => Object.fromEntries(Object.entries(x).filter(([k]) => !k.startsWith("archivo:"))))
+              }}
+            />
           )}
 
           {actual.clave === "revision" && (
@@ -383,22 +388,7 @@ export function FormularioTramite({
               </Resumen>
               {requisitos.length > 0 && (
                 <Resumen titulo="Documentación" alEditar={() => irA(1)} deshabilitado={ocupado}>
-                  <ul className="space-y-1.5">
-                    {requisitos.map((r) => (
-                      <li key={r.clave} className="flex items-center gap-2 text-sm">
-                        {archivos[r.clave] ? (
-                          <FileCheck2 className="size-4 shrink-0 text-emerald-600" />
-                        ) : (
-                          <span className="size-4 shrink-0 rounded-full border border-dashed" />
-                        )}
-                        <span className="min-w-0 flex-1 truncate">
-                          {r.nombre}
-                          {archivos[r.clave] && <span className="text-muted-foreground"> · {archivos[r.clave]!.name}</span>}
-                        </span>
-                        {!archivos[r.clave] && <span className="text-xs text-muted-foreground">{r.obligatorio ? "Falta" : "Después"}</span>}
-                      </li>
-                    ))}
-                  </ul>
+                  <ResumenDocumentacion requisitos={requisitos} archivos={archivos} opciones={opciones} />
                 </Resumen>
               )}
               <div className="flex items-start gap-2.5 rounded-xl bg-muted/50 p-4">

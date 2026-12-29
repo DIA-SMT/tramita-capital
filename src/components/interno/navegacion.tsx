@@ -2,7 +2,7 @@
 
 import Link from "next/link"
 import { usePathname } from "next/navigation"
-import { Banknote, BarChart3, BookOpenText, Database, FileText, Inbox, LifeBuoy, PenLine, Settings2, Stamp, type LucideIcon } from "lucide-react"
+import { Banknote, BarChart3, BookOpenText, Database, Eye, FileText, Inbox, LifeBuoy, PenLine, Settings2, Stamp, type LucideIcon } from "lucide-react"
 import { cn } from "@/lib/utils"
 
 /** `titulo`: el nombre completo, como ayuda al pasar el mouse cuando la etiqueta es corta. */
@@ -23,6 +23,7 @@ export function Navegacion({
   responsable = false,
   firmaPendiente = false,
   civitas = false,
+  seguimiento = false,
   base = "",
 }: {
   alNavegar?: () => void
@@ -32,6 +33,8 @@ export function Navegacion({
   responsable?: boolean
   firmaPendiente?: boolean
   civitas?: boolean
+  /** Dirección y rol revisor: seguimiento de todos los expedientes, informes y tablero (sugerencias 3.1 y 3.2). */
+  seguimiento?: boolean
   base?: string
 }) {
   const ruta = usePathname()
@@ -55,13 +58,10 @@ export function Navegacion({
     {
       titulo: "Consulta",
       items: [
+        ...(seguimiento ? [{ href: `${base}/seguimiento`, etiqueta: "Seguimiento", titulo: "Seguimiento de todos los expedientes e informes", icono: Eye }] : []),
         { href: `${base}/resoluciones`, etiqueta: "Resoluciones", titulo: "Registro de resoluciones", icono: BookOpenText },
-        ...(responsable
-          ? [
-              { href: `${base}/tablero`, etiqueta: "Tablero de impacto", icono: BarChart3 },
-              { href: `${base}/parametrizacion`, etiqueta: "Trámites y circuitos", icono: Settings2 },
-            ]
-          : []),
+        ...(responsable || seguimiento ? [{ href: `${base}/tablero`, etiqueta: "Tablero de impacto", icono: BarChart3 }] : []),
+        ...(responsable ? [{ href: `${base}/parametrizacion`, etiqueta: "Trámites y circuitos", icono: Settings2 }] : []),
       ],
     },
     {

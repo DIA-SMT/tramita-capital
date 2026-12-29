@@ -5,7 +5,6 @@ import Link from "next/link"
 import { Bell, BellRing } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
-import { ScrollArea } from "@/components/ui/scroll-area"
 import type { Fila } from "@/lib/database.types"
 import { haceCuanto } from "@/lib/dominio"
 import { clienteNavegador } from "@/lib/supabase/navegador"
@@ -85,9 +84,14 @@ export function Campana({ perfilId, rutaBase, demo = false }: { perfilId: string
           )}
         </Button>
       </PopoverTrigger>
-      <PopoverContent align="end" className="w-80 p-0">
-        <div className="border-b px-4 py-3 text-sm font-medium">Avisos</div>
-        <ScrollArea className="max-h-96">
+      {/* La altura se limita a la pantalla disponible y la lista se desplaza adentro (en el celular y en la PC, sugerencia 1.2). */}
+      <PopoverContent
+        align="end"
+        collisionPadding={12}
+        className="max-h-[min(30rem,var(--radix-popover-content-available-height))] w-[min(22rem,calc(100vw-1.5rem))] gap-0 overflow-hidden p-0"
+      >
+        <div className="shrink-0 border-b px-4 py-3 text-sm font-medium">Avisos</div>
+        <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
           {lista.length === 0 ? (
             <p className="px-4 py-8 text-center text-sm text-muted-foreground">No tenés avisos todavía.</p>
           ) : (
@@ -107,7 +111,7 @@ export function Campana({ perfilId, rutaBase, demo = false }: { perfilId: string
               ))}
             </ul>
           )}
-        </ScrollArea>
+        </div>
       </PopoverContent>
     </Popover>
   )

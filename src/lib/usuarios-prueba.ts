@@ -19,6 +19,7 @@ export const USUARIOS_PRUEBA = [
   { email: "despacho@smt.gob.ar", nombre: "Despacho", hace: "Proyecta la licencia por examen", interno: true },
   { email: "higiene@smt.gob.ar", nombre: "Higiene y Seguridad", hace: "Controla el recorrido del cambio de domicilio", interno: true },
   { email: "registro@smt.gob.ar", nombre: "Departamento de Registro", hace: "Emite los certificados de trabajo", interno: true },
+  { email: "revisor@smt.gob.ar", nombre: "Revisión", hace: "Sigue todos los expedientes y saca informes, sin modificar", interno: true },
 ] as const
 
 /** Solo en el servidor: la variable no llega al navegador. */

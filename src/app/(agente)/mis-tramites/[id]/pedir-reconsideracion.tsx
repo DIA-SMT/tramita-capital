@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button"
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog"
 import { Label } from "@/components/ui/label"
 import { Textarea } from "@/components/ui/textarea"
-import { SelectorArchivo } from "@/components/expediente/selector-archivo"
+import { SelectorArchivos } from "@/components/expediente/selector-archivo"
 import { subirDocumentos } from "@/components/expediente/subir-documentos"
 import { fechaDia, type PlazoReconsideracion } from "@/lib/reconsideracion"
 import { pedirReconsideracion } from "../acciones"
@@ -31,7 +31,7 @@ export function PedirReconsideracion({
   const router = useRouter()
   const [abierto, setAbierto] = useState(false)
   const [fundamentos, setFundamentos] = useState("")
-  const [archivo, setArchivo] = useState<File | null>(null)
+  const [archivos, setArchivos] = useState<File[]>([])
   const [enviando, setEnviando] = useState(false)
 
   if (plazo.recurso) return null
@@ -55,9 +55,9 @@ export function PedirReconsideracion({
       }
       const r = await pedirReconsideracion(expedienteId, fundamentos)
       if (!r.ok) return void toast.error(r.error)
-      if (archivo) {
+      if (archivos.length) {
         try {
-          await subirDocumentos(r.id, [{ file: archivo, requisito_clave: "documentacion_nueva", etiqueta: "Documentación nueva" }])
+          await subirDocumentos(r.id, archivos.map((file) => ({ file, requisito_clave: "documentacion_nueva", etiqueta: "Documentación nueva" })))
         } catch {
           toast.error("El pedido se envió, pero no se pudo subir el archivo: agregalo desde el trámite nuevo")
         }
@@ -108,13 +108,13 @@ export function PedirReconsideracion({
                 placeholder="Contá qué no se tuvo en cuenta o qué está mal en la resolución"
               />
             </div>
-            <SelectorArchivo
+            <SelectorArchivos
               titulo="Documentación nueva"
               descripcion="Solo si tenés algo que no presentaste antes"
-              archivo={archivo}
-              alCambiar={(f, error) => {
+              archivos={archivos}
+              alCambiar={(lista, error) => {
                 if (error) toast.error(error)
-                setArchivo(f)
+                setArchivos(lista)
               }}
             />
           </div>

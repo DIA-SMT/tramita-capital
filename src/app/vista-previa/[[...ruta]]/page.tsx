@@ -26,6 +26,8 @@ import { ShellAgente } from "@/components/agente/shell"
 import { ShellInterno } from "@/components/interno/shell"
 import {
   certificadoDemo,
+  SEGUIMIENTO_DEMO,
+  AREAS as AREAS_DEMO,
   EMISION_AUTOMATICA_DEMO,
   IMPORTACIONES_CIVITAS_DEMO,
   asistenteDemo,
@@ -72,6 +74,7 @@ import { VistaExpediente } from "@/app/(interno)/expedientes/[id]/vista"
 import { VistaParametrizacion } from "@/app/(interno)/parametrizacion/vista"
 import { VistaNovedades } from "@/app/(interno)/novedades/vista"
 import { VistaTablero } from "@/app/(interno)/tablero/vista"
+import { VistaSeguimientoExpedientes } from "@/app/(interno)/seguimiento/vista"
 import { VistaMisTramites } from "@/app/(agente)/mis-tramites/vista"
 import { Catalogo } from "@/app/(agente)/mis-tramites/nuevo/catalogo"
 import { EncabezadoCatalogo } from "@/app/(agente)/mis-tramites/nuevo/encabezado"
@@ -157,7 +160,7 @@ export default async function VistaPrevia({ params, searchParams }: PageProps<"/
   }
 
   // --- Espacio interno ---------------------------------------------------
-  if (["bandeja", "expedientes", "tablero", "parametrizacion", "mi-firma", "novedades", "firmar", "resoluciones", "ayuda", "agentes", "datos-civitas"].includes(seccion)) {
+  if (["bandeja", "expedientes", "tablero", "parametrizacion", "mi-firma", "novedades", "firmar", "resoluciones", "ayuda", "agentes", "datos-civitas", "seguimiento"].includes(seccion)) {
     const rol: RolDemo =
       como ??
       (seccion === "expedientes" && id
@@ -166,7 +169,7 @@ export default async function VistaPrevia({ params, searchParams }: PageProps<"/
           ? "liquidacion"
           : seccion === "datos-civitas"
             ? "registro"
-          : seccion === "firmar" || seccion === "resoluciones"
+          : seccion === "firmar" || seccion === "resoluciones" || seccion === "seguimiento"
             ? "direccion"
             : "bonificaciones")
     const areaRol = ROLES_DEMO[rol].area
@@ -244,6 +247,9 @@ export default async function VistaPrevia({ params, searchParams }: PageProps<"/
           demo
         />
       )
+    } else if (seccion === "seguimiento") {
+      const ve = ["DIR", "REV"].includes(areaRol)
+      contenido = <VistaSeguimientoExpedientes filas={ve ? SEGUIMIENTO_DEMO : []} areas={AREAS_DEMO.map((a) => ({ id: a.id, nombre: a.nombre }))} veReservados={ve} sinAcceso={!ve} base={B} />
     } else if (seccion === "resoluciones") {
       contenido = <VistaResoluciones filas={RESOLUCIONES_DEMO} anio={2026} anios={[2026]} veReservados base={B} />
     } else if (seccion === "agentes") {
@@ -254,10 +260,11 @@ export default async function VistaPrevia({ params, searchParams }: PageProps<"/
       const r = ROLES_DEMO[rol]
       contenido = (
         <VistaAyuda
-          operador={r.rol === "operador"}
+          operador={r.rol === "operador" && r.area !== "REV"}
           dictaminante={r.rol === "dictaminante"}
           firmante={rol === "direccion"}
           novedades={["BONIF", "LIQ"].includes(r.area)}
+          seguimiento={["DIR", "REV"].includes(r.area)}
           base={B}
         />
       )
@@ -326,6 +333,7 @@ export default async function VistaPrevia({ params, searchParams }: PageProps<"/
           novedades={novedadesPendientes}
           firmaPendiente={firmaPendiente}
           civitas={["REG", "LIQ"].includes(areaRol)}
+          seguimiento={["DIR", "REV"].includes(areaRol)}
           base={B}
         >
           {contenido}
@@ -421,7 +429,8 @@ function Galeria() {
           titulo: "Certificado de trabajo",
           texto: "Con los datos de Civitas al día, sale al instante, firmado por la Dirección y con QR de verificación.",
         },
-        { href: `${B}/mis-tramites/demo-observado`, icono: FileText, titulo: "Trámite observado", texto: "La corrección pedida y la respuesta con adjunto, en el mismo lugar." },
+        { href: `${B}/mis-tramites/demo-observado`, icono: FileText, titulo: "Trámite observado", texto: "Cada documento a corregir con su motivo, y el reemplazo de cada uno en el mismo lugar." },
+        { href: `${B}/mis-tramites/demo-en-persona`, icono: FileText, titulo: "Acta en persona", texto: "Qué llevar a Capital Humano y cuándo lo recibieron; el recibo y la constancia en lugar de la negativa." },
         { href: `${B}/mis-tramites/demo-resuelto`, icono: Stamp, titulo: "Trámite resuelto", texto: "La resolución firmada y todo el recorrido." },
         { href: `${B}/mi-legajo`, icono: FolderLock, titulo: "Mi legajo", texto: "Las resoluciones de sus trámites con copia oficial y la documentación archivada: sin desglose en papel." },
         { href: `${B}/mis-tramites/demo-haberes/completo`, icono: FileStack, titulo: "Mi expediente completo", texto: "El agente descarga su propio expediente, con carátula, fojas y firmas, en PDF." },
@@ -464,6 +473,12 @@ function Galeria() {
           icono: Stamp,
           titulo: "Varias altas en un expediente",
           texto: "Dos hijos/as y la familia numerosa en una resolución: la novedad propone una línea por cada uno.",
+        },
+        {
+          href: `${B}/expedientes/demo-en-persona?como=bonificaciones`,
+          icono: Stamp,
+          titulo: "Acta en persona y recibo en lugar de la negativa",
+          texto: "El paso no se pasa hasta recibir la copia del acta; el recibo y la constancia reemplazan a la negativa de ANSES.",
         },
         {
           href: `${B}/expedientes/demo-nacimiento?como=bonificaciones`,

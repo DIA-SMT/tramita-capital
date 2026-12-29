@@ -14,6 +14,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { Textarea } from "@/components/ui/textarea"
 import { Markdown, MARCADOR_COMPLETAR } from "@/components/markdown"
 import type { Firmante } from "@/components/expediente/dialogo-firma"
+import { MAXIMO_MOTIVO_AGENTE } from "@/lib/dominio"
 import { cn } from "@/lib/utils"
 import { firmarActuacion, guardarBorrador } from "./acciones"
 
@@ -28,7 +29,7 @@ export const ETIQUETAS_DOCUMENTO: Record<TipoDocumento, string> = {
 }
 
 export type Sentido = "hace_lugar" | "rechaza"
-export type BorradorInicial = { id: string; tipo: TipoDocumento; titulo: string; contenido: string; sentido?: Sentido }
+export type BorradorInicial = { id: string; tipo: TipoDocumento; titulo: string; contenido: string; sentido?: Sentido; motivoAgente?: string }
 
 const MARCADOR = MARCADOR_COMPLETAR
 
@@ -122,6 +123,9 @@ export function Redactor({
   const [titulo, setTitulo] = useState(inicial?.titulo ?? `${tituloSugerido ?? ETIQUETAS_DOCUMENTO[tipoInicial]}: ${nombreTramite}`)
   const [sentido, setSentido] = useState<Sentido>(inicial?.sentido ?? "hace_lugar")
   const conSentido = tipo === "resolucion" || tipo === "dictamen"
+  // Resolución que no hace lugar: el agente ve este motivo en su trámite (sugerencia 2.1 de Capital Humano).
+  const [motivoAgente, setMotivoAgente] = useState(inicial?.motivoAgente ?? "")
+  const pideMotivo = tipo === "resolucion" && sentido === "rechaza"
   const [texto, setTexto] = useState(inicial?.contenido ?? textoSugerido ?? "")
   const [indicaciones, setIndicaciones] = useState("")
   const [generando, setGenerando] = useState(false)
@@ -227,6 +231,11 @@ export function Redactor({
   }
 
   async function guardar(firmar: boolean) {
+    if (pideMotivo && !motivoAgente.trim()) {
+      toast.error("Escribí el motivo para el agente", { description: "Lo ve en su trámite cuando no se hace lugar." })
+      document.getElementById("motivo-agente")?.focus()
+      return
+    }
     setGuardando(firmar ? "firma" : "borrador")
     // Las resoluciones se firman en el diálogo: firma ológrafa dibujada y clave.
     const conDialogo = firmar && Boolean(alFirmarConDialogo) && tipo === "resolucion"
@@ -251,6 +260,7 @@ export function Redactor({
       contenido: texto,
       iaGeneracionId: inicial ? undefined : generacionId,
       sentido: conSentido ? sentido : undefined,
+      motivoAgente: pideMotivo ? motivoAgente.trim() : undefined,
     })
     if (!r.ok || !r.id) {
       setGuardando(null)
@@ -381,6 +391,23 @@ export function Redactor({
                 {tipo === "resolucion" && (
                   <p className="text-xs text-muted-foreground">El número y la fecha se asignan solos al firmar (protocolización automática).</p>
                 )}
+              </div>
+            )}
+            {pideMotivo && (
+              <div className="grid gap-2 rounded-xl border border-rose-500/25 bg-rose-500/[0.04] p-3">
+                <Label htmlFor="motivo-agente">Motivo para el agente</Label>
+                <Textarea
+                  id="motivo-agente"
+                  value={motivoAgente}
+                  onChange={(e) => setMotivoAgente(e.target.value.slice(0, MAXIMO_MOTIVO_AGENTE))}
+                  placeholder="Ej.: el título presentado no está legalizado por la universidad."
+                  rows={3}
+                  disabled={generando}
+                />
+                <p className="text-xs text-muted-foreground">
+                  En pocas palabras y en lenguaje claro. Lo ve en su trámite y en el aviso; la resolución sigue siendo la que vale. {motivoAgente.length}/
+                  {MAXIMO_MOTIVO_AGENTE}
+                </p>
               </div>
             )}
             {tipo !== "nota" && (

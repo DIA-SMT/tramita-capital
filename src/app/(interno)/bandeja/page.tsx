@@ -1,6 +1,7 @@
 import type { Metadata } from "next"
 import type { Enum } from "@/lib/database.types"
-import { ESTADOS_EN_CURSO_AREA, rectificadoDesde } from "@/lib/dominio"
+import { recibidoEnPersona } from "@/lib/documentacion"
+import { ESTADOS_EN_CURSO_AREA, leerOpcionesDocumentacion, rectificadoDesde } from "@/lib/dominio"
 import { colaDeFirmaDe } from "@/lib/firmar"
 import { crearClienteServidor } from "@/lib/supabase/servidor"
 import { requerirInterno } from "@/lib/usuario"
@@ -39,7 +40,7 @@ export default async function Bandeja({ searchParams }: PageProps<"/bandeja">) {
   let consulta = supabase
     .from("expedientes")
     .select(
-      "id, numero, asunto, estado, iniciador_id, prioridad, prioridad_motivo, prioridad_origen, vence_at, created_at, reservado, asignado_a, area_actual_id, tipo:tipos_tramite!expedientes_tipo_tramite_id_fkey(nombre, icono), area:areas!expedientes_area_actual_id_fkey(nombre), iniciador:perfiles!expedientes_iniciador_id_fkey(nombre, apellido, legajo), asignado:perfiles!expedientes_asignado_a_fkey(nombre, apellido)",
+      "id, numero, asunto, estado, iniciador_id, prioridad, prioridad_motivo, prioridad_origen, vence_at, created_at, reservado, asignado_a, area_actual_id, tipo_tramite_id, datos, controles_hechos, tipo:tipos_tramite!expedientes_tipo_tramite_id_fkey(nombre, icono), area:areas!expedientes_area_actual_id_fkey(nombre), iniciador:perfiles!expedientes_iniciador_id_fkey(nombre, apellido, legajo), asignado:perfiles!expedientes_asignado_a_fkey(nombre, apellido)",
     )
     .order("prioridad", { ascending: false })
     .order("vence_at", { ascending: true, nullsFirst: false })
@@ -107,14 +108,35 @@ export default async function Bandeja({ searchParams }: PageProps<"/bandeja">) {
     enLista.map((id) => [id, rectificadoDesde((respuestas ?? []).filter((r) => r.expediente_id === id))] as const),
   )
 
+  // Lo que el agente lleva en persona y la oficina todavía no recibió (sugerencia 4.2): el paso no se puede pasar.
+  const conPresencial = (expedientes ?? []).filter((e) => ESTADOS_EN_CURSO_AREA.includes(e.estado) && Object.values(leerOpcionesDocumentacion(e.datos)).includes("presencial"))
+  const { data: pasosPresencial } = conPresencial.length
+    ? await supabase
+        .from("pasos_circuito")
+        .select("tipo_tramite_id, orden, controles")
+        .in("tipo_tramite_id", [...new Set(conPresencial.map((e) => e.tipo_tramite_id))])
+    : { data: [] }
+  const enPersona = new Set(
+    conPresencial
+      .filter((e) => !recibidoEnPersona((pasosPresencial ?? []).filter((p) => p.tipo_tramite_id === e.tipo_tramite_id), e.controles_hechos))
+      .map((e) => e.id),
+  )
+
   // El perfil completo de un agente solo lo leen las áreas que tienen o tuvieron su trámite: en
   // "Todo Capital Humano" el resto ve solo el nombre.
   const sinPerfil = [...new Set((expedientes ?? []).filter((e) => !e.iniciador).map((e) => e.iniciador_id))]
   const { data: nombres } = sinPerfil.length ? await supabase.rpc("perfiles_basicos", { p_ids: sinPerfil }) : { data: [] }
   const porId = new Map((nombres ?? []).map((n) => [n.id, n]))
-  const lista = (expedientes ?? []).map((e) => {
+  // Los datos del pedido y los controles sirvieron para la marca «En persona»: no viajan al navegador.
+  const QUITAR = new Set(["datos", "controles_hechos", "tipo_tramite_id"])
+  const lista = (expedientes ?? []).map((completo) => {
+    const e = Object.fromEntries(Object.entries(completo).filter(([k]) => !QUITAR.has(k))) as Omit<typeof completo, "datos" | "controles_hechos" | "tipo_tramite_id">
     const n = e.iniciador ? null : porId.get(e.iniciador_id)
-    const fila = { ...(n ? { ...e, iniciador: { nombre: n.nombre, apellido: n.apellido, legajo: null } } : e), rectificadoAt: rectificados.get(e.id) ?? null }
+    const fila = {
+      ...(n ? { ...e, iniciador: { nombre: n.nombre, apellido: n.apellido, legajo: null } } : e),
+      rectificadoAt: rectificados.get(e.id) ?? null,
+      enPersonaPendiente: enPersona.has(e.id),
+    }
     return vista === "pasados" ? { ...fila, seguimiento: seguimiento.get(e.id) } : fila
   })
 

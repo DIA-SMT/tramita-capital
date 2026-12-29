@@ -5,9 +5,12 @@ import { Download, ExternalLink, Eye, FileImage, FileText } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog"
 import type { Fila } from "@/lib/database.types"
-import { fechaCorta } from "@/lib/dominio"
+import { fechaCorta, reemplazados } from "@/lib/dominio"
+import { cn } from "@/lib/utils"
 
-type Documento = Pick<Fila<"documentos">, "id" | "nombre_archivo" | "mime_type" | "tamano_bytes" | "created_at" | "requisito_clave">
+type Documento = Pick<Fila<"documentos">, "id" | "nombre_archivo" | "mime_type" | "tamano_bytes" | "created_at" | "requisito_clave"> & {
+  reemplaza_id?: string | null
+}
 
 function tamano(bytes: number | null) {
   if (!bytes) return ""
@@ -30,6 +33,9 @@ export function ListaDocumentos({
     return <p className="py-6 text-center text-sm text-muted-foreground">Sin documentos adjuntos.</p>
   }
 
+  // Lo reemplazado (por ejemplo, el documento observado que el agente volvió a subir) queda, tachado.
+  const viejos = reemplazados(documentos)
+  const nombrePorId = new Map(documentos.map((d) => [d.id, d.nombre_archivo]))
   const esImagen = abierto?.mime_type?.startsWith("image/")
   const url = abierto ? `/api/documentos/${abierto.id}?ver=1` : ""
 
@@ -38,16 +44,26 @@ export function ListaDocumentos({
       <ul className="grid grid-cols-1 gap-2">
         {documentos.map((d) => {
           const Icono = d.mime_type?.startsWith("image/") ? FileImage : FileText
+          const viejo = viejos.has(d.id)
           return (
-            <li key={d.id} className="group flex items-center gap-3 rounded-xl border bg-card px-3 py-2.5 transition-colors hover:border-primary/40">
+            <li
+              key={d.id}
+              className={cn("group flex items-center gap-3 rounded-xl border bg-card px-3 py-2.5 transition-colors hover:border-primary/40", viejo && "bg-muted/40 opacity-70")}
+            >
               <button type="button" onClick={() => setAbierto(d)} className="flex min-w-0 flex-1 items-center gap-3 text-left">
                 <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-muted text-muted-foreground transition-colors group-hover:bg-primary/10 group-hover:text-primary">
                   <Icono className="size-4" />
                 </span>
                 <span className="min-w-0 flex-1">
-                  <span className="block truncate text-sm font-medium">{d.nombre_archivo}</span>
+                  <span className={cn("block truncate text-sm font-medium", viejo && "line-through decoration-muted-foreground/60")}>{d.nombre_archivo}</span>
                   <span className="block truncate text-xs text-muted-foreground">
-                    {[d.requisito_clave ? (etiquetas[d.requisito_clave] ?? d.requisito_clave) : null, tamano(d.tamano_bytes), fechaCorta(d.created_at)]
+                    {[
+                      viejo ? "Reemplazado" : null,
+                      d.requisito_clave ? (etiquetas[d.requisito_clave] ?? d.requisito_clave) : null,
+                      d.reemplaza_id && nombrePorId.has(d.reemplaza_id) ? `reemplaza a ${nombrePorId.get(d.reemplaza_id)}` : null,
+                      tamano(d.tamano_bytes),
+                      fechaCorta(d.created_at),
+                    ]
                       .filter(Boolean)
                       .join(" · ")}
                   </span>

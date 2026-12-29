@@ -111,6 +111,10 @@ export const AREAS_SEMILLA: AreaSemilla[] = [
     nombre: "Departamento de Registro",
     descripcion: "Certificados de trabajo y datos de Civitas del personal («Liquida SÍ», ingreso, situación de revista y sexo)",
   },
+  // Sugerencia 3.2 de Capital Humano (28/12/2026): el rol revisor consulta y sigue los expedientes como la Dirección, y
+  // saca informes, pero no firma ni modifica. Es un área sin pasos en ningún circuito: como todas las RPC del expediente
+  // piden ser del área que lo tiene, no puede tomar, pasar, observar ni redactar. Con `ve_reservados` ve los reservados.
+  { codigo: "REV", nombre: "Revisión", descripcion: "Consulta y seguimiento de todos los expedientes e informes, sin firmar ni modificar" },
 ]
 
 /**
@@ -283,8 +287,32 @@ const CAMPOS_HIJO = [
 // Uno o más hijos/as en el mismo expediente (migración 001800): el relevamiento pide que, si se presenta por más de un
 // hijo/a, vaya todo en la misma resolución y el mismo expediente. La novedad de haberes lleva una línea por hijo/a.
 const campoHijos = (ayuda: string) => campo("hijos", "Hijos/as", "hijos", { ayuda })
-// Cada requisito admite un archivo: con varios hijos/as, las actas van juntas.
-const ACTAS_EN_UN_ARCHIVO = "Si pedís por varios hijos/as, juntá todas las actas en un solo archivo (PDF)"
+// Cada requisito admite varios archivos (sugerencia 4.1, 28/12/2026): una acta por hijo/a.
+const ACTAS_EN_UN_ARCHIVO = "Una por cada hijo/a del pedido: podés subir un archivo por acta"
+// Sugerencias 4.2 y 4.3 de Capital Humano (28/12/2026), para la asignación por hijo/a. A validar con el área: que valgan
+// también en el nacimiento, el hijo/a con discapacidad y la familia numerosa, que piden los mismos documentos.
+// 4.2: quien no tiene el acta digital presenta en persona la copia autenticada por el Registro Civil. El trámite se
+// inicia igual y el primer control (CONTROL_ACTA_EN_PERSONA) no deja pasar hasta que la oficina la recibe.
+const ACTA_EN_PERSONA = "No tengo el acta digital: presento en persona la copia autenticada por el Registro Civil"
+const actaNacimiento = (descripcion?: string): Requisito => ({ ...req("acta_nacimiento", "Acta de nacimiento del hijo/a", descripcion), presencial: ACTA_EN_PERSONA })
+const CONTROL_ACTA_EN_PERSONA =
+  "Si el agente presenta en persona la copia del acta autenticada por el Registro Civil: recibirla, controlarla y dejar constancia en el expediente"
+// 4.3: en lugar de la negativa de ANSES del otro progenitor, el recibo de sueldo y la constancia de su empleador de que no
+// percibe la asignación, los dos.
+const negativaAnses = (descripcion?: string): Requisito => ({
+  ...req("negativa_anses", "Negativa de ANSES de la madre o del padre", descripcion),
+  alternativa: {
+    opcion: "No tengo la negativa de ANSES: presento el recibo de sueldo del otro progenitor y la constancia de su empleador",
+    requisitos: [
+      req("recibo_sueldo_progenitor", "Recibo de sueldo del otro progenitor", "El último que cobró, completo"),
+      req("constancia_empleador_progenitor", "Constancia del empleador del otro progenitor", "Que no percibe asignaciones familiares por el/la mismo/a hijo/a"),
+    ],
+  },
+})
+const CONTROL_NEGATIVA =
+  "Controlar la negativa de ANSES del otro progenitor o, en su lugar, su recibo de sueldo y la constancia de su empleador de que no percibe la asignación"
+const INSTRUCCIONES_DOCUMENTACION_AGENTE =
+  'Mirá en <documentacion> cómo presentó el/la agente cada documento. Si en lugar de la negativa de ANSES presentó el recibo de sueldo del otro progenitor y la constancia de su empleador, citá esos dos documentos donde el modelo cita la certificación negativa ("recibo de sueldo de {{progenitor}} y constancia de su empleador, donde consta que no percibe asignaciones familiares"), con su foja. Si el acta de nacimiento se presentó en persona, citá la "copia del acta de nacimiento autenticada por el Registro de Estado Civil y Capacidad de las Personas, presentada en Capital Humano" y la foja del pase que deja constancia de la recepción ([COMPLETAR: fs.] si no surge).'
 // En los modelos, {{hijos}} es la lista que sale de ese campo.
 const INSTRUCCIONES_HIJOS =
   'Los hijos/as salen del campo "Hijos/as" del formulario. {{hijos}}: cada uno como "[apellido y nombre], DNI [dni], nacido/a el [fecha]", separados por punto y coma y con "y" antes del último. Si son varios, pasá a plural las frases que los nombran ("las actas de nacimiento ... correspondientes a", "sus hijos/as").'
@@ -1214,9 +1242,9 @@ export const TRAMITES_BONIFICACIONES: TramiteSemilla[] = [
     pasos_actuales: 8,
     oficina: "Área Bonificaciones",
     requisitos: [
-      req("acta_nacimiento", "Acta de nacimiento del hijo/a", ACTAS_EN_UN_ARCHIVO),
-      req("negativa_anses", "Negativa de ANSES de la madre o del padre", "Certifica que el otro progenitor no percibe la asignación"),
-      req("certificado_escolaridad", "Certificado de escolaridad", "Cuando el hijo/a está escolarizado (si son varios, en un solo archivo)", false),
+      actaNacimiento(ACTAS_EN_UN_ARCHIVO),
+      negativaAnses("Certifica que el otro progenitor no percibe la asignación"),
+      req("certificado_escolaridad", "Certificado de escolaridad", "Cuando el hijo/a está escolarizado (uno por cada hijo/a)", false),
     ],
     formulario: [
       campoHijos("Los hijos/as por los que pedís la familia numerosa (desde el tercero)."),
@@ -1233,6 +1261,8 @@ export const TRAMITES_BONIFICACIONES: TramiteSemilla[] = [
           "Consultar en Civitas el grupo familiar: que sea el tercer hijo/a o más, que ninguno de los tres pase los 21 años y que los mayores de 15 perciban escolaridad",
           CIVITAS_ALTA,
           "Actualizar el grupo familiar en Civitas",
+          CONTROL_ACTA_EN_PERSONA,
+          CONTROL_NEGATIVA,
         ],
         [FORMULARIO, "Acta de nacimiento del hijo/a", "Negativa de ANSES de la madre o del padre"],
       ),
@@ -1252,7 +1282,7 @@ export const TRAMITES_BONIFICACIONES: TramiteSemilla[] = [
           analisis:
             "respecto de la asignación por familia numerosa, de la consulta del grupo familiar en Civitas (fs. {{fs}}) surge que el/la agente tiene a su cargo {{cantidad_hijos}} hijos/as, entre ellos/as {{hijos}}, cuyo vínculo acredita con el acta de nacimiento (fs. {{fs}}). La asignación por familia numerosa corresponde desde el tercer hijo/a, siempre que ninguno de los tres sea mayor de 21 años y que los mayores de 15 perciban la asignación por escolaridad.",
         }),
-        instrucciones: `${INSTRUCCIONES_DICTAMEN} ${INSTRUCCIONES_HIJOS} {{en_relacion_a}}: ", respecto de su hijo/a {{hijos}}" (con varios, ", respecto de sus hijos/as {{hijos}}"). ${ARTICULOS_A_CONFIRMAR} Sin modelo propio de dictamen.`,
+        instrucciones: `${INSTRUCCIONES_DICTAMEN} ${INSTRUCCIONES_DOCUMENTACION_AGENTE} ${INSTRUCCIONES_HIJOS} {{en_relacion_a}}: ", respecto de su hijo/a {{hijos}}" (con varios, ", respecto de sus hijos/as {{hijos}}"). ${ARTICULOS_A_CONFIRMAR} Sin modelo propio de dictamen.`,
       },
       {
         tipo: "resolucion",
@@ -1261,7 +1291,7 @@ export const TRAMITES_BONIFICACIONES: TramiteSemilla[] = [
           asignacion: "por familia numerosa",
           acredita: ["la consulta del grupo familiar en el sistema Civitas respecto de los hijos/as del/de la agente"],
         }),
-        instrucciones: `${INSTRUCCIONES_ALTA} ${INSTRUCCIONES_HIJOS} {{en_relacion_a}}: ", en relación a {{hijos}}, en un único concepto liquidado sobre su hijo/a menor declarado/a, hasta que el/la mayor de los/as tres cumpla 21 años o alguno/a sea dado/a de baja". Modelo real del área.`,
+        instrucciones: `${INSTRUCCIONES_ALTA} ${INSTRUCCIONES_DOCUMENTACION_AGENTE} ${INSTRUCCIONES_HIJOS} {{en_relacion_a}}: ", en relación a {{hijos}}, en un único concepto liquidado sobre su hijo/a menor declarado/a, hasta que el/la mayor de los/as tres cumpla 21 años o alguno/a sea dado/a de baja". Modelo real del área.`,
       },
     ],
   },
@@ -1287,9 +1317,9 @@ export const TRAMITES_BONIFICACIONES: TramiteSemilla[] = [
     pasos_actuales: 8,
     oficina: "Área Bonificaciones",
     requisitos: [
-      req("acta_nacimiento", "Acta de nacimiento del hijo/a", ACTAS_EN_UN_ARCHIVO),
-      req("negativa_anses", "Negativa de ANSES de la madre o del padre", "Certifica que el otro progenitor no percibe la asignación"),
-      req("certificado_escolaridad", "Certificado de escolaridad", "Solo por los hijos/as de 15 años o más (si son varios, en un solo archivo)", false),
+      actaNacimiento(ACTAS_EN_UN_ARCHIVO),
+      negativaAnses("Certifica que el otro progenitor no percibe la asignación"),
+      req("certificado_escolaridad", "Certificado de escolaridad", "Solo por los hijos/as de 15 años o más (uno por cada hijo/a)", false),
     ],
     formulario: [
       campoHijos("Cargá todos los hijos/as por los que pedís la asignación: van en el mismo trámite y en la misma resolución."),
@@ -1307,12 +1337,13 @@ export const TRAMITES_BONIFICACIONES: TramiteSemilla[] = [
         "Control de documentación y grupo familiar",
         [
           "Controlar la documentación adjunta: un acta de nacimiento por cada hijo/a del pedido",
-          "Controlar la negativa de ANSES del otro progenitor",
+          CONTROL_NEGATIVA,
           "Por cada hijo/a de 15 años o más, controlar el certificado de escolaridad",
           civitasNoPercibe("cada hijo/a"),
           "Actualizar el grupo familiar en Civitas",
           "Si pide familia numerosa, consultar en Civitas el grupo familiar: que sea el tercer hijo/a o más, que ninguno de los tres pase los 21 años y que los mayores de 15 perciban escolaridad",
           "Si con este pedido el/la agente llega a tres hijos/as y no pidió la familia numerosa, indicarle que puede pedirla",
+          CONTROL_ACTA_EN_PERSONA,
         ],
         [FORMULARIO, "Acta de nacimiento del hijo/a", "Negativa de ANSES de la madre o del padre", "Certificado de escolaridad"],
       ),
@@ -1332,7 +1363,7 @@ export const TRAMITES_BONIFICACIONES: TramiteSemilla[] = [
           analisis: `respecto de la asignación por hijo/a, el/la agente acredita el hecho y el vínculo familiar con {{hijos}} a través del acta de nacimiento (fs. {{fs}}). ${ANALISIS_NEGATIVA}`,
           familiaNumerosa: true,
         }),
-        instrucciones: `${INSTRUCCIONES_DICTAMEN} ${INSTRUCCIONES_HIJOS} {{en_relacion_a}}: ", respecto de su hijo/a {{hijos}}" (con varios, ", respecto de sus hijos/as {{hijos}}"). ${INSTRUCCIONES_FAMILIA_NUMEROSA_DICTAMEN} El pago rige desde el mes de la solicitud (fecha del expediente).`,
+        instrucciones: `${INSTRUCCIONES_DICTAMEN} ${INSTRUCCIONES_DOCUMENTACION_AGENTE} ${INSTRUCCIONES_HIJOS} {{en_relacion_a}}: ", respecto de su hijo/a {{hijos}}" (con varios, ", respecto de sus hijos/as {{hijos}}"). ${INSTRUCCIONES_FAMILIA_NUMEROSA_DICTAMEN} El pago rige desde el mes de la solicitud (fecha del expediente).`,
       },
       {
         tipo: "resolucion",
@@ -1342,7 +1373,7 @@ export const TRAMITES_BONIFICACIONES: TramiteSemilla[] = [
           acredita: ["acta de nacimiento expedida por el Registro de Estado Civil y Capacidad de las Personas, correspondiente a {{hijos}}", NEGATIVA_ANSES],
           familiaNumerosa: true,
         }),
-        instrucciones: `${INSTRUCCIONES_ALTA} ${INSTRUCCIONES_HIJOS} {{en_relacion_a}}: ", en relación a {{hijos}}". ${INSTRUCCIONES_FAMILIA_NUMEROSA_RESOLUCION}`,
+        instrucciones: `${INSTRUCCIONES_ALTA} ${INSTRUCCIONES_DOCUMENTACION_AGENTE} ${INSTRUCCIONES_HIJOS} {{en_relacion_a}}: ", en relación a {{hijos}}". ${INSTRUCCIONES_FAMILIA_NUMEROSA_RESOLUCION}`,
       },
     ],
   },
@@ -1367,8 +1398,8 @@ export const TRAMITES_BONIFICACIONES: TramiteSemilla[] = [
     oficina: "Área Bonificaciones",
     requisitos: [
       req("cud", "Certificado Único de Discapacidad (CUD)", "Vigente, con la consulta de autenticidad"),
-      req("acta_nacimiento", "Acta de nacimiento del hijo/a"),
-      req("negativa_anses", "Negativa de ANSES de la madre o del padre"),
+      actaNacimiento(),
+      negativaAnses(),
     ],
     formulario: [
       ...CAMPOS_HIJO,
@@ -1394,6 +1425,8 @@ export const TRAMITES_BONIFICACIONES: TramiteSemilla[] = [
           "Verificar en Civitas la fecha de vencimiento del CUD, en caso de corresponder",
           "Verificar en Civitas que el hijo/a no genere ya asignación (código A o N en el ítem Asignación) y que no se haya hecho lugar antes a la misma solicitud: si ya la cobra, corresponde la actualización del CUD",
           "Actualizar el grupo familiar en Civitas",
+          CONTROL_ACTA_EN_PERSONA,
+          CONTROL_NEGATIVA,
         ],
         [FORMULARIO, "Acta de nacimiento del hijo/a", "Certificado Único de Discapacidad (CUD)", "Negativa de ANSES de la madre o del padre"],
       ),
@@ -1418,7 +1451,7 @@ export const TRAMITES_BONIFICACIONES: TramiteSemilla[] = [
           articulos: "la Ordenanza N.º 546/75, artículos N.º 2, 8 y 9, y el Decreto Reglamentario N.º 584/75, artículos N.º 7, 8 y 15",
           conclusion: ", con fecha de actualización del certificado único de discapacidad en {{vencimiento_cud}}",
         }),
-        instrucciones: `${INSTRUCCIONES_DICTAMEN} Expediente RESERVADO: no transcribas diagnósticos; referí a "la documentación médica obrante". Usá "hijo/a con discapacidad", nunca "discapacitado". {{en_relacion_a}}: ", con respecto a su hijo/a [apellido y nombre], D.N.I. [dni], nacido/a el [fecha]". {{vencimiento_cud}} va como mes y año (por ejemplo, "12/2030"). Modelo de Asesoría Legal (02/12/2026).`,
+        instrucciones: `${INSTRUCCIONES_DICTAMEN} ${INSTRUCCIONES_DOCUMENTACION_AGENTE} Expediente RESERVADO: no transcribas diagnósticos; referí a "la documentación médica obrante". Usá "hijo/a con discapacidad", nunca "discapacitado". {{en_relacion_a}}: ", con respecto a su hijo/a [apellido y nombre], D.N.I. [dni], nacido/a el [fecha]". {{vencimiento_cud}} va como mes y año (por ejemplo, "12/2030"). Modelo de Asesoría Legal (02/12/2026).`,
       },
       {
         tipo: "resolucion",
@@ -1448,7 +1481,7 @@ Por lo expuesto y en ejercicio de la competencia que le acuerda el Decreto N.º 
 **Artículo 2º:** ${ART_REGISTRO}
 
 **Artículo 3º:** ${ART_NOTIFICACION}`,
-        instrucciones: `${INSTRUCCIONES_ALTA} Expediente RESERVADO: no transcribas diagnósticos; referí a "la documentación médica obrante". Usá "hijo/a con discapacidad", nunca "discapacitado". {{progenitor}} y {{cuil_progenitor}} salen del formulario (el otro progenitor). Modelo del Área Bonificaciones (03/12/2026).`
+        instrucciones: `${INSTRUCCIONES_ALTA} ${INSTRUCCIONES_DOCUMENTACION_AGENTE} Expediente RESERVADO: no transcribas diagnósticos; referí a "la documentación médica obrante". Usá "hijo/a con discapacidad", nunca "discapacitado". {{progenitor}} y {{cuil_progenitor}} salen del formulario (el otro progenitor). Modelo del Área Bonificaciones (03/12/2026).`
       },
     ],
   },
@@ -1621,8 +1654,8 @@ Por lo expuesto y en ejercicio de la competencia que le acuerda el Decreto N.º 
     pasos_actuales: 8,
     oficina: "Área Bonificaciones",
     requisitos: [
-      req("acta_nacimiento", "Acta de nacimiento del hijo/a", ACTAS_EN_UN_ARCHIVO),
-      req("negativa_anses", "Negativa de ANSES de la madre o del padre", "Certifica que el otro progenitor no percibe la asignación"),
+      actaNacimiento(ACTAS_EN_UN_ARCHIVO),
+      negativaAnses("Certifica que el otro progenitor no percibe la asignación"),
       req(
         "no_percepcion_empleador",
         "Certificado de no percepción de salario familiar del empleador",
@@ -1656,13 +1689,14 @@ Por lo expuesto y en ejercicio de la competencia que le acuerda el Decreto N.º 
         "Control de documentación y grupo familiar",
         [
           "Controlar la documentación adjunta: un acta de nacimiento por cada hijo/a del pedido",
-          "Controlar la negativa de ANSES del otro progenitor",
+          CONTROL_NEGATIVA,
           CIVITAS_ALTA,
           `Si pide también la asignación por hijo/a: ${civitasNoPercibe("cada hijo/a").replace(/^Verificar/, "verificar")}`,
           "Actualizar el grupo familiar en Civitas (si el hijo/a no estaba declarado/a, se declara en este trámite; no hace falta que el/la cónyuge esté declarado/a)",
           "Si pide familia numerosa, consultar en Civitas el grupo familiar: que sea el tercer hijo/a o más, que ninguno de los tres pase los 21 años y que los mayores de 15 perciban escolaridad",
           "Si con este nacimiento el/la agente llega a tres hijos/as y no pidió la familia numerosa, indicarle que puede pedirla",
           "Si se acompaña CUD, indicar al/a la agente que inicie también la asignación por hijo/a con discapacidad",
+          CONTROL_ACTA_EN_PERSONA,
         ],
         [FORMULARIO, "Acta de nacimiento del hijo/a", "Negativa de ANSES de la madre o del padre"],
       ),
@@ -1688,7 +1722,7 @@ Por lo expuesto y en ejercicio de la competencia que le acuerda el Decreto N.º 
           porHijo: true,
           familiaNumerosa: true,
         }),
-        instrucciones: `${INSTRUCCIONES_DICTAMEN} ${INSTRUCCIONES_HIJOS} {{en_relacion_a}}: ", respecto de su hijo/a {{hijos}}" (con varios, ", respecto de sus hijos/as {{hijos}}"); en un parto múltiple corresponde un pago único por cada hijo/a. Si la antigüedad o el plazo no surgen del expediente, no los afirmes: marcá [REVISAR: antigüedad y plazo del art. 6º Ord. N.º 546/75]. Si se acompaña CUD, mencionalo sin transcribir diagnóstico. ${INSTRUCCIONES_POR_HIJO_DICTAMEN} ${INSTRUCCIONES_FAMILIA_NUMEROSA_DICTAMEN}`,
+        instrucciones: `${INSTRUCCIONES_DICTAMEN} ${INSTRUCCIONES_DOCUMENTACION_AGENTE} ${INSTRUCCIONES_HIJOS} {{en_relacion_a}}: ", respecto de su hijo/a {{hijos}}" (con varios, ", respecto de sus hijos/as {{hijos}}"); en un parto múltiple corresponde un pago único por cada hijo/a. Si la antigüedad o el plazo no surgen del expediente, no los afirmes: marcá [REVISAR: antigüedad y plazo del art. 6º Ord. N.º 546/75]. Si se acompaña CUD, mencionalo sin transcribir diagnóstico. ${INSTRUCCIONES_POR_HIJO_DICTAMEN} ${INSTRUCCIONES_FAMILIA_NUMEROSA_DICTAMEN}`,
       },
       {
         tipo: "resolucion",
@@ -1700,7 +1734,7 @@ Por lo expuesto y en ejercicio de la competencia que le acuerda el Decreto N.º 
           porHijo: true,
           familiaNumerosa: true,
         }),
-        instrucciones: `${INSTRUCCIONES_ALTA} ${INSTRUCCIONES_HIJOS} Es pago único (uno por cada hijo/a). {{en_relacion_a}}: ", en relación a {{hijos}}". Si se acompaña CUD, mencionalo sin transcribir diagnóstico. ${INSTRUCCIONES_POR_HIJO_RESOLUCION}`,
+        instrucciones: `${INSTRUCCIONES_ALTA} ${INSTRUCCIONES_DOCUMENTACION_AGENTE} ${INSTRUCCIONES_HIJOS} Es pago único (uno por cada hijo/a). {{en_relacion_a}}: ", en relación a {{hijos}}". Si se acompaña CUD, mencionalo sin transcribir diagnóstico. ${INSTRUCCIONES_POR_HIJO_RESOLUCION}`,
       },
     ],
   },

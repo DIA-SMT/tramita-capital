@@ -54,6 +54,83 @@ export type Requisito = {
   nombre: string
   descripcion?: string
   obligatorio?: boolean
+  /**
+   * Se puede presentar en persona (sugerencia 4.2 de Capital Humano, 28/12/2026): el texto de la opción que tilda el
+   * agente, por ejemplo si no puede descargar el acta digital. El trámite se inicia igual y la oficina no lo pasa hasta
+   * recibir el papel (control del primer paso que empieza con «Si el agente presenta en persona»).
+   */
+  presencial?: string
+  /**
+   * Documentación alternativa (sugerencia 4.3): en lugar de este requisito, los de la lista, todos juntos. Por ejemplo,
+   * el recibo de sueldo y la constancia del empleador en lugar de la negativa de ANSES.
+   */
+  alternativa?: { opcion: string; requisitos: Requisito[] }
+}
+
+/**
+ * Documento que la oficina observó con su motivo (sugerencia 2.2, migración 002400): va en `datos.documentos` de la
+ * foja de observación. El agente lo reemplaza subiendo otro que dice a cuál reemplaza.
+ */
+export type DocumentoObservado = { documento_id: string; requisito_clave: string | null; etiqueta: string; nombre_archivo: string; motivo: string }
+
+export function leerObservados(datos: Json | undefined): DocumentoObservado[] {
+  const lista = esObjeto(datos ?? null) ? (datos as { [k: string]: Json | undefined }).documentos : null
+  if (!Array.isArray(lista)) return []
+  return lista.filter(esObjeto).flatMap((d) =>
+    typeof d.documento_id === "string" && typeof d.motivo === "string"
+      ? [
+          {
+            documento_id: d.documento_id,
+            requisito_clave: typeof d.requisito_clave === "string" ? d.requisito_clave : null,
+            etiqueta: String(d.etiqueta ?? d.nombre_archivo ?? "Documento"),
+            nombre_archivo: String(d.nombre_archivo ?? ""),
+            motivo: d.motivo,
+          },
+        ]
+      : [],
+  )
+}
+
+/** El motivo general de una observación, sin la lista de documentos que la base le agrega al texto. */
+export function motivoGeneral(contenido: string | null | undefined): string {
+  return (contenido ?? "").split(/\n*Documentos a corregir:\n/)[0].trim()
+}
+
+/** Los documentos que otro reemplazó (siguen en el expediente, pero no valen ni van al legajo). */
+export function reemplazados(documentos: { reemplaza_id?: string | null }[]): Set<string> {
+  return new Set(documentos.flatMap((d) => (d.reemplaza_id ? [d.reemplaza_id] : [])))
+}
+
+/** Cómo cumple el agente un requisito que lo permite: en persona o con la documentación alternativa. */
+export type OpcionRequisito = "presencial" | "alternativa"
+/** En los datos del expediente: `{ "<clave del requisito>": "presencial" | "alternativa" }`, como texto JSON. */
+export const CLAVE_OPCIONES_DOCUMENTACION = "opciones_documentacion"
+
+export function leerOpcionesDocumentacion(datos: Json | Record<string, string>): Record<string, OpcionRequisito> {
+  const crudo = (datos as Record<string, unknown> | null)?.[CLAVE_OPCIONES_DOCUMENTACION]
+  if (typeof crudo !== "string" || !crudo) return {}
+  try {
+    const o: unknown = JSON.parse(crudo)
+    if (!o || typeof o !== "object" || Array.isArray(o)) return {}
+    return Object.fromEntries(Object.entries(o).filter((e): e is [string, OpcionRequisito] => e[1] === "presencial" || e[1] === "alternativa"))
+  } catch {
+    return {}
+  }
+}
+
+/** Los requisitos con los de sus alternativas, para nombrar cualquier documento del expediente. */
+export function todosLosRequisitos(requisitos: Requisito[]): Requisito[] {
+  return requisitos.flatMap((r) => [r, ...(r.alternativa?.requisitos ?? [])])
+}
+
+/** Lo que el agente dijo que presenta en persona, por nombre (para la oficina, el agente y la IA). */
+export function presentaEnPersona(requisitos: Requisito[], opciones: Record<string, OpcionRequisito>): Requisito[] {
+  return requisitos.filter((r) => r.presencial && opciones[r.clave] === "presencial")
+}
+
+/** Los requisitos que el agente reemplazó por su documentación alternativa. */
+export function conAlternativa(requisitos: Requisito[], opciones: Record<string, OpcionRequisito>): Requisito[] {
+  return requisitos.filter((r) => r.alternativa && opciones[r.clave] === "alternativa")
 }
 
 function esObjeto(v: Json): v is { [k: string]: Json | undefined } {
@@ -88,19 +165,36 @@ export function datosDelFormulario(campos: Pick<CampoFormulario, "clave">[], val
   return Object.fromEntries(Object.entries(valores).filter(([k]) => campos.some((c) => k === c.clave || k.startsWith(`${c.clave}_`))))
 }
 
-export function leerRequisitos(valor: Json): Requisito[] {
+export function leerRequisitos(valor: Json | undefined): Requisito[] {
   if (!Array.isArray(valor)) return []
-  return valor.filter(esObjeto).map((r) => ({
-    clave: String(r.clave ?? ""),
-    nombre: String(r.nombre ?? r.clave ?? ""),
-    descripcion: typeof r.descripcion === "string" ? r.descripcion : undefined,
-    obligatorio: r.obligatorio === true,
-  }))
+  return valor.filter(esObjeto).map((r) => {
+    const alt = esObjeto(r.alternativa ?? null) ? (r.alternativa as { [k: string]: Json | undefined }) : null
+    const alternativos = alt ? leerRequisitos(alt.requisitos) : []
+    return {
+      clave: String(r.clave ?? ""),
+      nombre: String(r.nombre ?? r.clave ?? ""),
+      descripcion: typeof r.descripcion === "string" ? r.descripcion : undefined,
+      obligatorio: r.obligatorio === true,
+      ...(typeof r.presencial === "string" && r.presencial ? { presencial: r.presencial } : {}),
+      ...(alt && typeof alt.opcion === "string" && alternativos.length ? { alternativa: { opcion: alt.opcion, requisitos: alternativos } } : {}),
+    }
+  })
 }
 
 export function leerDatos(valor: Json): Record<string, string> {
   if (!esObjeto(valor)) return {}
   return Object.fromEntries(Object.entries(valor).map(([k, v]) => [k, v == null ? "" : String(v)]))
+}
+
+/**
+ * Motivo del rechazo en lenguaje claro (sugerencia 2.1 de Capital Humano, 28/12/2026): lo escribe quien redacta el
+ * proyecto de resolución que no hace lugar, va en `datos.motivo_agente` de la resolución (dentro de su hash al firmarla)
+ * y el agente lo ve en el estado de su trámite y en el aviso. La resolución completa sigue siendo la que vale.
+ */
+export const MAXIMO_MOTIVO_AGENTE = 300
+export function motivoParaAgente(datos: Json): string | null {
+  const m = leerDatos(datos).motivo_agente?.trim()
+  return m ? m : null
 }
 
 // ---------------------------------------------------------------------

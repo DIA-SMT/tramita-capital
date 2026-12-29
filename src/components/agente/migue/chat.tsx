@@ -51,13 +51,14 @@ export function ChatMigue({
       {panel && (
         <div className="flex items-start gap-3">
           <AvatarMigue tamano="md" />
-          <div className="min-w-0 flex-1">
+          {/* En el celular solo el nombre: la conversación necesita el espacio (sugerencia 1.3 de Capital Humano). */}
+          <div className="min-w-0 flex-1 self-center sm:self-auto">
             <h2 className="text-lg font-semibold">Migue</h2>
-            <p className="text-sm text-muted-foreground">Tu asistente para los trámites de Capital Humano.</p>
+            <p className="hidden text-sm text-muted-foreground sm:block">Tu asistente para los trámites de Capital Humano.</p>
           </div>
           {mensajes.length > 0 && (
-            <Button variant="ghost" size="sm" onClick={reiniciar} disabled={generando}>
-              <RotateCcw /> Empezar de cero
+            <Button variant="ghost" size="sm" onClick={reiniciar} disabled={generando} aria-label="Empezar de cero">
+              <RotateCcw /> <span className="hidden sm:inline">Empezar de cero</span>
             </Button>
           )}
           {alCerrar && (
@@ -68,7 +69,8 @@ export function ChatMigue({
         </div>
       )}
 
-      <div className="flex items-start gap-2 rounded-xl border bg-muted/40 p-3 text-xs leading-relaxed text-muted-foreground">
+      {/* En el celular el cartel no se muestra: el aviso de que puede equivocarse queda abajo, en una línea. */}
+      <div className="hidden items-start gap-2 rounded-xl border bg-muted/40 p-3 text-xs leading-relaxed text-muted-foreground sm:flex">
         <Info className="mt-0.5 size-3.5 shrink-0" />
         <span>
           Migue responde con tus trámites y el catálogo de Capital Humano. No inicia trámites ni decide: eso lo hace el área. Puede
@@ -190,7 +192,10 @@ export function ChatMigue({
           </Button>
         </div>
       )}
-      {!demo && disponible && <p className="-mt-3 text-center text-[0.7rem] text-muted-foreground">Te quedan {restantes} consultas hoy.</p>}
+      <p className={cn("-mt-3 text-center text-[0.7rem] text-muted-foreground", !(!demo && disponible) && "sm:hidden")}>
+        <span className="sm:hidden">Migue puede equivocarse: ante la duda, consultá en Capital Humano. </span>
+        {!demo && disponible && <>Te quedan {restantes} consultas hoy.</>}
+      </p>
     </div>
   )
 }

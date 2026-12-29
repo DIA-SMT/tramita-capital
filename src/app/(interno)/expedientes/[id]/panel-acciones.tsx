@@ -36,7 +36,7 @@ import { compararDemo, registrarUsoDemo } from "@/lib/firma-demo"
 import { SelectorArchivo } from "@/components/expediente/selector-archivo"
 import { subirDocumentos } from "@/components/expediente/subir-documentos"
 import { TareaDelPaso, type ControlesHechos, type PasoConfigurado } from "@/components/expediente/tarea-paso"
-import { formaDeGenerar, type FormaDeGenerar, type Sentido } from "@/lib/relevamiento"
+import { formaDeGenerar, type FormaDeGenerar, type FormaDocumentacion, type Sentido } from "@/lib/relevamiento"
 import type { Enum } from "@/lib/database.types"
 import { haceCuanto, PRIORIDADES, TIPOS_ACTUACION } from "@/lib/dominio"
 import { cn } from "@/lib/utils"
@@ -48,13 +48,13 @@ import {
   firmarActuacion,
   firmarResolucion,
   marcarControl,
-  observarExpediente,
   pasarExpediente,
   registrarNovedad,
   tomarExpediente,
   verificarIntegridad,
 } from "./acciones"
 import { Redactor, type BorradorInicial, type TipoDocumento } from "./redactor"
+import { DialogoObservar, type DocumentoObservable } from "./observar"
 
 export type BorradorVista = {
   id: string
@@ -66,6 +66,7 @@ export type BorradorVista = {
   updated_at: string
   generada_por_ia: boolean
   sentido?: "hace_lugar" | "rechaza"
+  motivoAgente?: string
 }
 
 type Props = {
@@ -101,6 +102,8 @@ type Props = {
     hechos: ControlesHechos
     /** Después de la firma, cómo resolvió la resolución (si no hizo lugar, no hay novedad que registrar). */
     sentido?: Sentido | null
+    /** Lo que el agente presenta en persona o reemplazó por otros documentos (sugerencias 4.2 y 4.3). */
+    forma?: FormaDocumentacion | null
   } | null
   /** Fojas que incorporó el área en este paso: se muestran en el pase para revisarlas antes de mandarlo. */
   enEstePaso?: { id: string; foja: number | null; tipo: Enum<"tipo_actuacion">; titulo: string; contenido: string }[]
@@ -111,6 +114,8 @@ type Props = {
   cierreCumplido?: boolean
   /** Certificado de trabajo (migración 001900): los datos del perfil y si la Dirección autorizó la firma. */
   certificado?: DatosCertificado | null
+  /** Documentos vigentes (no reemplazados) que se pueden observar uno por uno (sugerencia 2.2). */
+  documentosObservables?: DocumentoObservable[]
   demo?: boolean
 }
 
@@ -409,6 +414,7 @@ export function PanelAcciones(p: Props) {
           alObservar={() => setDialogo("observar")}
           cierreSinResolucion={cierreCumplido}
           sentido={p.tarea.sentido}
+          forma={p.tarea.forma}
         />
       )}
       <section className="rounded-2xl border bg-card p-4">
@@ -742,28 +748,14 @@ export function PanelAcciones(p: Props) {
         </DialogContent>
       </Dialog>
 
-      {/* Observación */}
-      <Dialog open={dialogo === "observar"} onOpenChange={(o) => !o && setDialogo(null)}>
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle>Observar al agente</DialogTitle>
-            <DialogDescription>Le avisamos al instante por email y por Migue. El expediente queda en espera de su respuesta.</DialogDescription>
-          </DialogHeader>
-          <Textarea value={texto} onChange={(e) => setTexto(e.target.value)} placeholder="Explicá con claridad qué falta o qué tiene que corregir." rows={4} />
-          <div className="flex flex-wrap gap-1.5">
-            {["Falta la firma y el sello del profesional.", "El documento adjunto no es legible.", "Falta adjuntar la constancia original."].map((m) => (
-              <button key={m} type="button" onClick={() => setTexto(m)} className="rounded-full border px-2.5 py-1 text-xs text-muted-foreground hover:bg-muted">
-                {m}
-              </button>
-            ))}
-          </div>
-          <DialogFooter>
-            <Button disabled={pendiente || !texto.trim()} onClick={() => ejecutar(() => observarExpediente(p.expedienteId, texto), "Observación enviada al agente")}>
-              {pendiente && <Loader2 className="animate-spin" />} Enviar observación
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+      {/* Observación: general y por documento (sugerencia 2.2) */}
+      <DialogoObservar
+        abierto={dialogo === "observar"}
+        alCerrar={() => setDialogo(null)}
+        expedienteId={p.expedienteId}
+        documentos={p.documentosObservables ?? []}
+        demo={p.demo}
+      />
 
       {/* Archivo */}
       <Dialog open={dialogo === "archivar"} onOpenChange={(o) => !o && setDialogo(null)}>

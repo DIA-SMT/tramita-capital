@@ -29,7 +29,7 @@ export const cargarExpediente = cache(async (id: string) => {
       .order("created_at"),
     supabase
       .from("documentos")
-      .select("id, nombre_archivo, mime_type, tamano_bytes, created_at, requisito_clave")
+      .select("id, nombre_archivo, mime_type, tamano_bytes, created_at, requisito_clave, reemplaza_id, subido_por")
       .eq("expediente_id", id)
       .order("created_at"),
     supabase

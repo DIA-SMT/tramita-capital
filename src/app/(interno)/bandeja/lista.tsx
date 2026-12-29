@@ -199,6 +199,14 @@ export function ListaBandeja({
                             Rectificado
                           </span>
                         )}
+                        {e.enPersonaPendiente && (
+                          <span
+                            className="shrink-0 rounded-full bg-sky-500/10 px-1.5 py-px text-[0.65rem] font-semibold text-sky-800 uppercase ring-1 ring-sky-500/30 dark:text-sky-300"
+                            title="El agente presenta en persona la copia del acta: el paso no se pasa hasta recibirla"
+                          >
+                            En persona
+                          </span>
+                        )}
                       </Link>
                       <span className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted-foreground">
                         <span className="font-mono tabular">{e.numero}</span>

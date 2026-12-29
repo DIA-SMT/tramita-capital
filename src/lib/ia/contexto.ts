@@ -1,7 +1,8 @@
 import "server-only"
 import type { SupabaseClient } from "@supabase/supabase-js"
 import type { Database, Enum } from "@/lib/database.types"
-import { fechaCorta, leerDatos, leerFormulario, nombreCompleto, TIPOS_ACTUACION, valoresDelTramite } from "@/lib/dominio"
+import { formaDocumentacion, recibidoEnPersona } from "@/lib/documentacion"
+import { fechaCorta, leerDatos, leerFormulario, leerRequisitos, nombreCompleto, reemplazados, TIPOS_ACTUACION, valoresDelTramite } from "@/lib/dominio"
 import { escaparDatos } from "@/lib/ia/cliente"
 import { esSexo, SEXO_ETIQUETA } from "@/lib/sexo"
 
@@ -19,14 +20,14 @@ export async function contextoExpediente(supabase: Cliente, expedienteId: string
     .single()
   if (!exp || !exp.tipo) return null
 
-  const [{ data: actuaciones }, { data: documentos }, { data: plantillas }, { data: personas }] = await Promise.all([
+  const [{ data: actuaciones }, { data: documentos }, { data: plantillas }, { data: personas }, { data: pasos }] = await Promise.all([
     supabase
       .from("actuaciones")
       .select("foja, tipo, titulo, contenido, firmada_at, estado")
       .eq("expediente_id", expedienteId)
       .eq("estado", "firmada")
       .order("foja"),
-    supabase.from("documentos").select("nombre_archivo, requisito_clave, created_at").eq("expediente_id", expedienteId),
+    supabase.from("documentos").select("id, nombre_archivo, requisito_clave, created_at, reemplaza_id").eq("expediente_id", expedienteId),
     supabase
       .from("plantillas")
       .select("nombre, cuerpo, instrucciones_ia")
@@ -36,6 +37,7 @@ export async function contextoExpediente(supabase: Cliente, expedienteId: string
       .order("version", { ascending: false })
       .limit(1),
     supabase.rpc("perfiles_basicos", { p_ids: [exp.iniciador_id] }),
+    supabase.from("pasos_circuito").select("orden, controles").eq("tipo_tramite_id", exp.tipo_tramite_id),
   ])
 
   // El personal interno puede leer legajo y repartición; si no, quedan como [COMPLETAR]. El sexo (de Civitas) es para
@@ -53,9 +55,24 @@ export async function contextoExpediente(supabase: Cliente, expedienteId: string
   const plantilla = plantillas?.[0] ?? null
 
   const lineasDatos = campos.map((c) => `- ${escaparDatos(c.etiqueta)}: ${escaparDatos(datos[c.clave]) || "(sin dato)"}`)
+  // Lo reemplazado (el documento observado que el agente volvió a subir) se marca: vale el nuevo (migración 002400).
+  const viejos = reemplazados(documentos ?? [])
   const lineasDocs = (documentos ?? []).map(
-    (d) => `- ${escaparDatos(d.requisito_clave ?? "adjunto")}: ${escaparDatos(d.nombre_archivo)} (${fechaCorta(d.created_at)})`,
+    (d) =>
+      `- ${escaparDatos(d.requisito_clave ?? "adjunto")}: ${escaparDatos(d.nombre_archivo)} (${fechaCorta(d.created_at)})${viejos.has(d.id) ? " [REEMPLAZADO: no vale, usá el que lo reemplaza]" : ""}`,
   )
+  // Lo que el agente lleva en persona o reemplazó por otros documentos (sugerencias 4.2 y 4.3): el modelo cita lo que hay.
+  const forma = formaDocumentacion(leerRequisitos(exp.tipo.requisitos), exp.datos)
+  const recibido = recibidoEnPersona(pasos ?? [], exp.controles_hechos)
+  const lineasForma = forma
+    ? [
+        ...forma.presencial.map(
+          (n) =>
+            `- ${escaparDatos(n)}: el/la agente la presenta en persona (copia autenticada por el Registro Civil); ${recibido ? `la oficina la recibió el ${fechaCorta(recibido)} y dejó constancia en el pase` : "la oficina todavía no la recibió [REVISAR]"}`,
+        ),
+        ...forma.alternativa.map((a) => `- ${escaparDatos(a.nombre)}: no la presentó; en su lugar adjuntó ${escaparDatos(a.enSuLugar.join(" y "))}`),
+      ]
+    : []
   const fojas = (actuaciones ?? []).map(
     (a) =>
       `<foja n="${a.foja}" tipo="${TIPOS_ACTUACION[a.tipo]}" fecha="${a.firmada_at ? fechaCorta(a.firmada_at) : ""}">\n${escaparDatos(a.titulo)}\n${escaparDatos(a.contenido)}\n</foja>`,
@@ -70,7 +87,7 @@ export async function contextoExpediente(supabase: Cliente, expedienteId: string
     `<agente>${escaparDatos(nombreCompleto(persona))}; legajo: ${iniciador?.legajo ?? "[COMPLETAR]"}; categoría: ${escaparDatos(iniciador?.categoria) || "[COMPLETAR]"}; dependiente de: ${escaparDatos(iniciador?.dependencia) || "[COMPLETAR]"}; con prestación de servicios en: ${escaparDatos(iniciador?.reparticion) || "[COMPLETAR]"}; sexo según Civitas: ${esSexo(iniciador?.sexo) ? SEXO_ETIQUETA[iniciador.sexo].toLowerCase() : "sin dato"}; fecha de ingreso (alta) según Civitas: ${iniciador?.fecha_ingreso ? fechaCorta(`${iniciador.fecha_ingreso}T12:00:00`) : "[COMPLETAR]"}; situación de revista según Civitas: ${escaparDatos(iniciador?.situacion_revista) || "[COMPLETAR]"}</agente>`,
     `<asunto>${escaparDatos(exp.asunto)}</asunto>`,
     `<datos_formulario>\n${lineasDatos.join("\n")}\n</datos_formulario>`,
-    `<documentacion>\n${lineasDocs.join("\n") || "(sin documentos adjuntos)"}\n</documentacion>`,
+    `<documentacion>\n${[...lineasDocs, ...lineasForma].join("\n") || "(sin documentos adjuntos)"}\n</documentacion>`,
     `<actuaciones>\n${fojas.join("\n")}\n</actuaciones>`,
     ...(recurrido ? [recurrido] : []),
     `</expediente>`,

@@ -29,9 +29,11 @@ import {
   controlCorresponde,
   documentoCorresponde,
   estadoDocumento,
-  estaPresente,
   formaDeGenerar,
+  normalizar,
+  revisarDocumento,
   type FormaDeGenerar,
+  type FormaDocumentacion,
   type Sentido,
 } from "@/lib/relevamiento"
 import type { Enum } from "@/lib/database.types"
@@ -78,6 +80,7 @@ export function TareaDelPaso({
   alObservar,
   cierreSinResolucion = false,
   sentido = null,
+  forma = null,
 }: {
   paso: PasoConfigurado
   siguiente: { nombre: string; area: string } | null
@@ -106,15 +109,17 @@ export function TareaDelPaso({
   cierreSinResolucion?: boolean
   /** En los pasos posteriores a la firma, cómo resolvió la resolución: si no hizo lugar, no hay novedad ni carga que hacer. */
   sentido?: Sentido | null
+  /** Lo que el agente presenta en persona o reemplazó por otros documentos (sugerencias 4.2 y 4.3). */
+  forma?: FormaDocumentacion | null
 }) {
   const [marcas, setMarcas] = useState<ControlesHechos>(hechos)
   const [guardando, setGuardando] = useState<number | null>(null)
   const activo = puedeActuar && tomado
 
   const presente = { documentos, fojas, etiquetasRequisitos }
-  const revisar = paso.revisa.map((r) => ({ nombre: r, ok: estaPresente(r, presente) }))
+  const revisar = paso.revisa.map((r) => ({ nombre: r, ...revisarDocumento(r, presente, forma) }))
   // Lo que no corresponde porque la resolución no hizo lugar (o lo previsto para el rechazo, si hizo lugar).
-  const corresponde = paso.controles.map((c) => controlCorresponde(c, sentido))
+  const corresponde = paso.controles.map((c) => controlCorresponde(c, sentido, forma))
   const noCorresponde = corresponde.some((c) => !c) || paso.genera.some((g) => !documentoCorresponde(g, sentido))
   const generar = paso.genera.filter((g) => documentoCorresponde(g, sentido)).map((g) => {
     const estado = estadoDocumento(g, presente)
@@ -234,7 +239,11 @@ export function TareaDelPaso({
                     <span className="block text-sm leading-snug">
                       <span className="text-muted-foreground line-through">{c}</span>
                       <span className="block text-xs text-muted-foreground/80">
-                        {sentido === "rechaza" ? "No corresponde: la resolución no hizo lugar" : "No corresponde: la resolución hizo lugar"}
+                        {normalizar(c).startsWith("SI EL AGENTE PRESENTA EN PERSONA")
+                          ? "No corresponde: el agente adjuntó la documentación"
+                          : sentido === "rechaza"
+                            ? "No corresponde: la resolución no hizo lugar"
+                            : "No corresponde: la resolución hizo lugar"}
                       </span>
                     </span>
                   </li>
@@ -270,7 +279,10 @@ export function TareaDelPaso({
               {revisar.map((r) => (
                 <li key={r.nombre} className="flex items-center gap-2 text-sm">
                   {r.ok ? <FileCheck2 className="size-4 shrink-0 text-emerald-600" /> : <FileWarning className="size-4 shrink-0 text-amber-600" />}
-                  <span className={cn(!r.ok && "text-muted-foreground")}>{r.nombre}</span>
+                  <span className={cn(!r.ok && "text-muted-foreground")}>
+                    {r.nombre}
+                    {r.nota && <span className="block text-xs text-muted-foreground">{r.nota}</span>}
+                  </span>
                 </li>
               ))}
             </ul>

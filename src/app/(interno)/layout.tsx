@@ -2,7 +2,7 @@ import { ShellInterno } from "@/components/interno/shell"
 import { ESTADOS_EN_CURSO_AREA } from "@/lib/dominio"
 import { colaDeFirmaDe } from "@/lib/firmar"
 import { crearClienteServidor } from "@/lib/supabase/servidor"
-import { firmaPendiente, gestionaCivitas, gestionaNovedades, requerirInterno, usuarioVista } from "@/lib/usuario"
+import { firmaPendiente, gestionaCivitas, gestionaNovedades, requerirInterno, usuarioVista, veSeguimiento } from "@/lib/usuario"
 
 export default async function LayoutInterno({ children }: LayoutProps<"/">) {
   const usuario = await requerirInterno()
@@ -28,6 +28,7 @@ export default async function LayoutInterno({ children }: LayoutProps<"/">) {
       paraFirmar={cola ? cola.length : null}
       firmaPendiente={sinFirma}
       civitas={gestionaCivitas(usuario)}
+      seguimiento={veSeguimiento(usuario)}
     >
       {children}
     </ShellInterno>

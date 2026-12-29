@@ -1,5 +1,7 @@
 import Link from "next/link"
-import { AlertTriangle, ArrowLeft, ArrowRight, BadgeCheck, CheckCircle2, Download, FileStack, FolderLock, Hourglass, Inbox, PartyPopper, Route, Stamp } from "lucide-react"
+import { FormaPresentacion } from "@/components/expediente/forma-presentacion"
+import { formaDocumentacion, recibidoEnPersona } from "@/lib/documentacion"
+import { AlertTriangle, ArrowLeft, ArrowRight, BadgeCheck, CheckCircle2, Download, FileStack, FileWarning, FolderLock, Footprints, Hourglass, Inbox, PartyPopper, Route, Stamp } from "lucide-react"
 import { AvatarMigue } from "@/components/agente/migue/avatar"
 import { Button } from "@/components/ui/button"
 import { Copiar } from "@/components/copiar"
@@ -13,7 +15,7 @@ import { NovedadHaberes } from "@/components/expediente/novedad-haberes"
 import { VerRecorrido } from "@/components/recorrido"
 import { VinculoRecurso } from "@/components/expediente/reconsideracion"
 import { CLAVE_CERTIFICADO_INGRESOS } from "@/lib/certificado"
-import { ESTADOS_ACTIVOS, estadoVisible, fechaCorta, leerDatos, leerFormulario, leerRequisitos, valoresDelTramite } from "@/lib/dominio"
+import { ESTADOS_ACTIVOS, estadoVisible, fechaCorta, leerDatos, leerFormulario, leerObservados, leerRequisitos, motivoGeneral, motivoParaAgente, todosLosRequisitos, valoresDelTramite } from "@/lib/dominio"
 import type { ExpedienteCompleto } from "@/lib/expedientes"
 import { cn } from "@/lib/utils"
 import { AdjuntarDocumentacion } from "./adjuntar"
@@ -43,9 +45,17 @@ export function VistaSeguimiento({
   // El tipo de título sale del trámite: los expedientes anteriores al desplegable (17/12/2026) no lo traen en los datos.
   const valores = { ...valoresDelTramite(campos, tipo.codigo), ...leerDatos(e.datos) }
   const requisitos = leerRequisitos(tipo.requisitos)
-  const etiquetas = { ...Object.fromEntries(requisitos.map((r) => [r.clave, r.nombre])), [CLAVE_CERTIFICADO_INGRESOS]: "Certificado de ingresos" }
+  const etiquetas = { ...Object.fromEntries(todosLosRequisitos(requisitos).map((r) => [r.clave, r.nombre])), [CLAVE_CERTIFICADO_INGRESOS]: "Certificado de ingresos" }
   const ultimaObservacion = [...fojas].reverse().find((f) => f.tipo === "observacion")
-  const resolucion = [...fojas].reverse().find((f) => f.tipo === "resolucion")
+  // Lo que lleva en persona o reemplazó por otros documentos (sugerencias 4.2 y 4.3).
+  const forma = formaDocumentacion(requisitos, e.datos)
+  const enPersonaRecibida = recibidoEnPersona(pasos, e.controles_hechos)
+  const debeLlevar = !!forma?.presencial.length && !enPersonaRecibida && !["archivado", "rechazado"].includes(e.estado)
+  // Documentos que la oficina marcó, cada uno con su motivo (sugerencia 2.2, migración 002400).
+  const observados = e.estado === "observado" && ultimaObservacion ? leerObservados(ultimaObservacion.datos) : []
+  const resolucion = [...fojas].reverse().find((f) => f.tipo === "resolucion" && f.estado === "firmada")
+  // Si no se hizo lugar, el motivo en pocas palabras que escribió el área en el proyecto (sugerencia 2.1).
+  const motivoRechazo = e.resultado === "rechazado" && resolucion ? motivoParaAgente(resolucion.datos) : null
   // Certificado de trabajo (migración 001900): lo emite el sistema y cierra el trámite.
   const certificado = [...fojas].reverse().find((f) => f.tipo === "certificado")
   const numeroCertificado = certificado?.titulo.match(/N\.º\s*(\S+)/)?.[1] ?? null
@@ -191,8 +201,45 @@ export function VistaSeguimiento({
           <div className="min-w-0 flex-1">
             <h2 className="text-xl font-semibold tracking-tight">{estado.titulo}</h2>
             <p className="text-muted-foreground">{estado.detalle}</p>
-            {e.estado === "observado" && ultimaObservacion?.contenido && (
-              <blockquote className="mt-3 rounded-xl border-l-4 border-amber-500 bg-background/70 p-3 text-sm">{ultimaObservacion.contenido}</blockquote>
+            {debeLlevar && (
+              <div className="mt-3 flex gap-3 rounded-xl border-l-4 border-amber-500 bg-background/70 p-3 text-sm">
+                <Footprints className="mt-0.5 size-4 shrink-0 text-amber-600" />
+                <span>
+                  <span className="block font-medium">Pendiente de entregar en persona: {forma?.presencial.join(" y ").toLowerCase()}</span>
+                  <span className="block text-muted-foreground">La copia autenticada por el Registro Civil, a Capital Humano, de lunes a viernes de 8 a 13. Hasta que la reciban, el trámite no sigue.</span>
+                </span>
+              </div>
+            )}
+            {motivoRechazo && (
+              <div className="mt-3 rounded-xl border-l-4 border-amber-500 bg-background/70 p-3 text-sm">
+                <p className="text-xs font-medium text-muted-foreground">Por qué no se hizo lugar</p>
+                <p className="mt-0.5">{motivoRechazo}</p>
+              </div>
+            )}
+            {e.estado === "observado" && observados.length > 0 ? (
+              <div className="mt-3 space-y-2">
+                {motivoGeneral(ultimaObservacion?.contenido) && (
+                  <blockquote className="rounded-xl border-l-4 border-amber-500 bg-background/70 p-3 text-sm">{motivoGeneral(ultimaObservacion?.contenido)}</blockquote>
+                )}
+                <p className="text-sm font-medium">{observados.length === 1 ? "Documento a corregir" : `Documentos a corregir (${observados.length})`}</p>
+                <ul className="space-y-2">
+                  {observados.map((o) => (
+                    <li key={o.documento_id} className="flex gap-3 rounded-xl border border-amber-500/30 bg-background/70 p-3 text-sm">
+                      <FileWarning className="mt-0.5 size-4 shrink-0 text-amber-600" />
+                      <span className="min-w-0">
+                        <span className="block font-medium">{o.etiqueta}</span>
+                        {o.nombre_archivo && o.nombre_archivo !== o.etiqueta && <span className="block truncate text-xs text-muted-foreground">{o.nombre_archivo}</span>}
+                        <span className="mt-1 block">{o.motivo}</span>
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ) : (
+              e.estado === "observado" &&
+              ultimaObservacion?.contenido && (
+                <blockquote className="mt-3 rounded-xl border-l-4 border-amber-500 bg-background/70 p-3 text-sm whitespace-pre-line">{ultimaObservacion.contenido}</blockquote>
+              )
             )}
           </div>
           <dl className="grid shrink-0 grid-cols-3 gap-4 text-center sm:grid-cols-1 sm:text-right">
@@ -261,7 +308,7 @@ export function VistaSeguimiento({
         )}
         {e.estado === "observado" && (
           <div className="relative">
-            <Subsanar expedienteId={e.id} demo={demo} />
+            <Subsanar expedienteId={e.id} observados={observados} demo={demo} />
           </div>
         )}
       </section>
@@ -302,6 +349,7 @@ export function VistaSeguimiento({
           </Link>
           <section className="rounded-2xl border bg-card p-5">
             <h2 className="mb-3 text-sm font-medium">Documentación</h2>
+            <FormaPresentacion forma={forma} recibido={enPersonaRecibida} para="agente" className="mb-3" />
             <ListaDocumentos documentos={documentos} etiquetas={etiquetas} demo={demo} />
             {activo && e.estado !== "observado" && <AdjuntarDocumentacion expedienteId={e.id} requisitos={requisitos} demo={demo} />}
           </section>

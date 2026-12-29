@@ -1,4 +1,6 @@
 import { CLAVE_CERTIFICADO_INGRESOS } from "@/lib/certificado"
+import { formaDocumentacion, recibidoEnPersona } from "@/lib/documentacion"
+import { FormaPresentacion } from "@/components/expediente/forma-presentacion"
 import Link from "next/link"
 import { ArrowLeft, Building2, CalendarClock, FileStack, UserRound } from "lucide-react"
 import { Button } from "@/components/ui/button"
@@ -18,7 +20,7 @@ import { VinculoRecurso } from "@/components/expediente/reconsideracion"
 import type { ControlesHechos } from "@/components/expediente/tarea-paso"
 import type { Sentido } from "@/lib/relevamiento"
 import type { Enum, Json } from "@/lib/database.types"
-import { ESTADOS_ACTIVOS, fechaCorta, fechaHora, haceCuanto, leerDatos, leerFormulario, leerRequisitos, ROLES, valoresDelTramite } from "@/lib/dominio"
+import { ESTADOS_ACTIVOS, fechaCorta, fechaHora, haceCuanto, leerDatos, leerFormulario, leerRequisitos, motivoParaAgente, reemplazados, ROLES, todosLosRequisitos, valoresDelTramite } from "@/lib/dominio"
 import type { ExpedienteCompleto } from "@/lib/expedientes"
 import type { DatosCertificado } from "@/lib/certificado"
 import { propuestaNovedad, sinRegistrar } from "@/lib/novedades"
@@ -62,10 +64,14 @@ export function VistaExpediente({ datos: d, iniciador, certificado = null, usuar
   const campos = leerFormulario(tipo.formulario)
   // El tipo de título sale del trámite: los expedientes anteriores al desplegable (17/12/2026) no lo traen en los datos.
   const valores = { ...valoresDelTramite(campos, tipo.codigo), ...leerDatos(e.datos) }
-  const etiquetas = {
-    ...Object.fromEntries(leerRequisitos(tipo.requisitos).map((r) => [r.clave, r.nombre])),
+  const etiquetas: Record<string, string> = {
+    ...Object.fromEntries(todosLosRequisitos(leerRequisitos(tipo.requisitos)).map((r) => [r.clave, r.nombre])),
     [CLAVE_CERTIFICADO_INGRESOS]: "Certificado de ingresos",
   }
+  // Lo que el agente lleva en persona o reemplazó por otros documentos (sugerencias 4.2 y 4.3).
+  const forma = formaDocumentacion(leerRequisitos(tipo.requisitos), e.datos)
+  // Documentos que otro reemplazó (el agente corrigió el observado): no se vuelven a observar.
+  const viejos = reemplazados(documentos)
   const vistaBorradores: BorradorVista[] = borradores.map((b) => ({
     id: b.id,
     tipo: b.tipo as TipoDocumento,
@@ -76,6 +82,7 @@ export function VistaExpediente({ datos: d, iniciador, certificado = null, usuar
     updated_at: b.updated_at,
     generada_por_ia: b.generada_por_ia,
     sentido: leerDatos(b.datos).sentido === "rechaza" ? "rechaza" : leerDatos(b.datos).sentido === "hace_lugar" ? "hace_lugar" : undefined,
+    motivoAgente: motivoParaAgente(b.datos) ?? undefined,
   }))
   // Después de la firma, la tarea depende de cómo resolvió la resolución: si no hizo lugar, no hay novedad ni carga.
   const ordenFirma = pasos.find((p) => p.accion === "firma")?.orden
@@ -107,6 +114,7 @@ export function VistaExpediente({ datos: d, iniciador, certificado = null, usuar
           etiquetas,
           hechos: controlesDelPaso(e.controles_hechos, pasoActual.orden),
           sentido,
+          forma,
         }
       : null
   const novedad =
@@ -284,6 +292,7 @@ export function VistaExpediente({ datos: d, iniciador, certificado = null, usuar
               <FojasFiltrables fojas={fojas} firmantes={nombres} base={base} demo={demo} />
             </TabsContent>
             <TabsContent value="documentos">
+              <FormaPresentacion forma={forma} recibido={recibidoEnPersona(pasos, e.controles_hechos)} para="interno" className="mb-3" />
               <ListaDocumentos documentos={documentos} etiquetas={etiquetas} demo={demo} />
             </TabsContent>
             <TabsContent value="ruta">
@@ -364,6 +373,10 @@ export function VistaExpediente({ datos: d, iniciador, certificado = null, usuar
               pasoActual?.area_id === e.area_actual_id
             }
             certificado={certificado}
+            documentosObservables={d.documentos
+              // Lo que presentó el agente y sigue vigente: lo que agregó la oficina no se le observa.
+              .filter((x) => !viejos.has(x.id) && (!x.subido_por || x.subido_por === e.iniciador_id))
+              .map((x) => ({ id: x.id, nombre_archivo: x.nombre_archivo, etiqueta: x.requisito_clave ? (etiquetas[x.requisito_clave] ?? x.requisito_clave) : "Documento adjunto" }))}
             firmaRegistrada={usuario.firma ?? null}
             base={base}
             demo={demo}

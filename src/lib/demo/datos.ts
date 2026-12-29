@@ -25,7 +25,9 @@ import type { PerfilVista } from "@/app/(agente)/perfil/vista"
 import { AREAS_SEMILLA, CATALOGO_SEMILLA } from "@/lib/semilla/catalogo"
 import { FIRMA_EJEMPLO } from "@/lib/demo/firma-ejemplo"
 import { armarTramite, type DatosAsistente } from "@/lib/asistente"
-import { fechaCorta, leerDatos, leerRequisitos, rectificadoDesde } from "@/lib/dominio"
+import { recibidoEnPersona } from "@/lib/documentacion"
+import type { FilaSeguimiento } from "@/lib/seguimiento"
+import { fechaCorta, leerDatos, leerOpcionesDocumentacion, leerRequisitos, rectificadoDesde } from "@/lib/dominio"
 import { leerProtocolo, leerSello } from "@/lib/firma"
 import type { EstadoNovedad, FilaNovedad, Movimiento, NovedadExpediente } from "@/lib/novedades"
 import { guardarPuntos, resumenRecorrido, type Punto } from "@/lib/recorrido"
@@ -69,6 +71,7 @@ export const PERSONAS = {
   raul: { id: "p-raul", nombre: "Raúl", apellido: "Acosta", legajo: "11008", reparticion: "Capital Humano", email: "racosta@smt.gob.ar" },
   gabriel: { id: "p-gabriel", nombre: "Gabriel", apellido: "Luna", legajo: "11009", reparticion: "Capital Humano", email: "gluna@smt.gob.ar" },
   rosa: { id: "p-rosa", nombre: "Rosa", apellido: "Medrano", legajo: "11010", reparticion: "Capital Humano", email: "rmedrano@smt.gob.ar" },
+  nora: { id: "p-nora", nombre: "Nora", apellido: "Quiroga", legajo: "11011", reparticion: "Capital Humano", email: "nquiroga@smt.gob.ar" },
 }
 type Persona = keyof typeof PERSONAS
 const NOMBRES: Record<string, string> = Object.fromEntries(Object.values(PERSONAS).map((p) => [p.id, `${p.nombre} ${p.apellido}`]))
@@ -85,6 +88,8 @@ export const ROLES_DEMO = {
   liquidacion: { persona: PERSONAS.raul, area: "LIQ", rol: "operador" as Enum<"rol_area">, etiqueta: "Liquidación de Haberes" },
   higiene: { persona: PERSONAS.gabriel, area: "HYS", rol: "operador" as Enum<"rol_area">, etiqueta: "Higiene y Seguridad" },
   registro: { persona: PERSONAS.rosa, area: "REG", rol: "operador" as Enum<"rol_area">, etiqueta: "Departamento de Registro" },
+  // Rol revisor (sugerencia 3.2): consulta y seguimiento, sin pasos en ningún circuito.
+  revisor: { persona: PERSONAS.nora, area: "REV", rol: "operador" as Enum<"rol_area">, etiqueta: "Revisión" },
 }
 export type RolDemo = keyof typeof ROLES_DEMO
 
@@ -224,7 +229,8 @@ function armar(op: {
   venceEn: number
   fojas: FojaEntrada[]
   borradores?: { tipo: Enum<"tipo_actuacion">; titulo: string; contenido: string; autor: Persona; ia?: boolean; hace: number; sentido?: "hace_lugar" | "rechaza" }[]
-  documentos: { nombre: string; requisito: string; kb: number; mime?: string; hace: number }[]
+  /** `reemplaza`: índice del documento que este reemplaza (el observado). */
+  documentos: { nombre: string; requisito: string; kb: number; mime?: string; hace: number; reemplaza?: number }[]
   novedades?: NovedadExpediente[]
   /** Recurso de reconsideración: el plazo (en un trámite resuelto) o el expediente recurrido (en un recurso). */
   reconsideracion?: Partial<ExpedienteCompleto["reconsideracion"]>
@@ -335,6 +341,7 @@ function armar(op: {
       tamano_bytes: d.kb * 1024,
       created_at: hace(d.hace),
       requisito_clave: d.requisito,
+      reemplaza_id: d.reemplaza != null ? `${op.id}-d${d.reemplaza}` : null,
     })),
     movimientos,
     areas: AREAS,
@@ -514,7 +521,11 @@ const FOJAS_RECHAZO_CONYUGE: FojaEntrada[] = [
     26,
     "DIR",
     true,
-    { protocolo: { numero: "1440/DCH/2026", fecha: fechaCorta(FIRMA_RECHAZO) }, sentido: "rechaza" },
+    {
+      protocolo: { numero: "1440/DCH/2026", fecha: fechaCorta(FIRMA_RECHAZO) },
+      sentido: "rechaza",
+      motivo_agente: "Tu cónyuge ya cobra la asignación por medio de su empleador, y no se pueden cobrar las dos.",
+    },
   ],
   ["pase", "Pase a Área Bonificaciones", "Firmada. No hace lugar: sin novedad a Liquidación.", "laura", 25, "DIR"],
 ]
@@ -779,6 +790,54 @@ export const EXPEDIENTES: Record<string, ExpedienteCompleto> = {
     ],
   }),
   // Reservado y urgente: entra por Medicina Laboral.
+  // Sugerencias 4.2 y 4.3 (28/12/2026): el acta se presenta en persona y, en lugar de la negativa de ANSES, el recibo de
+  // sueldo y la constancia del empleador. El primer paso no se puede pasar hasta recibir la copia del acta.
+  "demo-en-persona": armar({
+    id: "demo-en-persona",
+    numero: "CH-2026-000025",
+    codigo: "ASIG-HIJO",
+    asunto: "Asignación familiar por hijo/a",
+    iniciador: "ana",
+    datos: {
+      hijos: resumenHijos([{ nombre: "Paz, Lucía", dni: "61.203.447", nacimiento: "2026-11-21" }]),
+      hijos_lista: guardarHijos([{ nombre: "Paz, Lucía", dni: "61.203.447", nacimiento: "2026-11-21" }]),
+      familia_numerosa: "No",
+      progenitor: "Gómez, Daniel",
+      cuil_progenitor: "20-31555222-9",
+      opciones_documentacion: JSON.stringify({ acta_nacimiento: "presencial", negativa_anses: "alternativa" }),
+    },
+    estado: "en_tramite",
+    prioridad: "normal",
+    paso: 1,
+    asignado: "sofia",
+    creadoHace: 20,
+    venceEn: 28,
+    fojas: [
+      [
+        "presentacion",
+        "Presentación: Asignación familiar por hijo/a",
+        presentacion([["Hijos/as", "Paz, Lucía, DNI 61.203.447, nacida el 21/11/2026"], ["Otro progenitor", "Gómez, Daniel"]], "Asignación familiar por hijo/a"),
+        "ana",
+        20,
+        null,
+      ],
+      [
+        "documento",
+        "Documentación acompañada",
+        adjuntos([
+          ["recibo-sueldo-daniel.pdf", "Recibo de sueldo del otro progenitor"],
+          ["constancia-empleador.pdf", "Constancia del empleador del otro progenitor"],
+        ]),
+        "ana",
+        20,
+        null,
+      ],
+    ],
+    documentos: [
+      { nombre: "recibo-sueldo-daniel.pdf", requisito: "recibo_sueldo_progenitor", kb: 180, hace: 20 },
+      { nombre: "constancia-empleador.pdf", requisito: "constancia_empleador_progenitor", kb: 95, hace: 20 },
+    ],
+  }),
   "demo-urgente": armar({
     id: "demo-urgente",
     numero: "CH-2026-000008",
@@ -868,7 +927,27 @@ export const EXPEDIENTES: Record<string, ExpedienteCompleto> = {
     fojas: [
       ["presentacion", "Presentación: Licencia por enfermedad", presentacion([["Desde qué día", "30/09/2026"], ["Turno", "Mañana"], ["Días que indica el certificado", "3"]], "Licencia por enfermedad"), "ana", 30, null],
       ["documento", "Documentación acompañada", adjuntos([["certificado.jpg", "Certificado médico"]]), "ana", 30, null],
-      ["observacion", "Observación al agente", "El certificado adjunto no tiene firma ni sello del profesional. Por favor, adjuntá una copia legible con firma y matrícula.", "elena", 20, "MEDLAB"],
+      // Observación por documento (sugerencia 2.2, migración 002400): la lista va en los datos y en el texto.
+      [
+        "observacion",
+        "Observación al agente",
+        "Por favor, adjuntá una copia legible.\n\nDocumentos a corregir:\n1. Certificado médico (certificado.jpg): No tiene firma ni sello del profesional con su matrícula.",
+        "elena",
+        20,
+        "MEDLAB",
+        true,
+        {
+          documentos: [
+            {
+              documento_id: "demo-observado-d0",
+              requisito_clave: "certificado_medico",
+              etiqueta: "Certificado médico",
+              nombre_archivo: "certificado.jpg",
+              motivo: "No tiene firma ni sello del profesional con su matrícula.",
+            },
+          ],
+        },
+      ],
     ],
     documentos: [{ nombre: "certificado.jpg", requisito: "certificado_medico", kb: 980, mime: "image/jpeg", hace: 30 }],
   }),
@@ -1337,6 +1416,7 @@ export const ROL_SUGERIDO: Record<string, RolDemo> = {
   "demo-cierre": "bonificaciones",
   "demo-hijos": "bonificaciones",
   "demo-nacimiento": "bonificaciones",
+  "demo-en-persona": "bonificaciones",
   "demo-urgente": "medicina",
   "demo-licencia": "licencias",
   "demo-observado": "mesa",
@@ -1374,6 +1454,8 @@ export const BANDEJA: FilaBandeja[] = Object.values(EXPEDIENTES)
       iniciador: { nombre: ini.nombre, apellido: ini.apellido, legajo: ini.legajo },
       asignado: asig ? { nombre: asig.nombre, apellido: asig.apellido } : null,
       rectificadoAt: e.estado === "observado" ? null : rectificadoDesde(d.fojas.filter((f) => f.estado === "firmada")),
+      enPersonaPendiente:
+        Object.values(leerOpcionesDocumentacion(e.datos)).includes("presencial") && !recibidoEnPersona(d.pasos, e.controles_hechos),
     }
   })
   .sort((a, b) => ({ urgente: 0, alta: 1, normal: 2, baja: 3 })[a.prioridad] - ({ urgente: 0, alta: 1, normal: 2, baja: 3 })[b.prioridad])
@@ -1736,3 +1818,23 @@ export function serieDemo(dias: number): DiaSerie[] {
     return { dia: fecha.toISOString().slice(0, 10), ingresados, resueltos }
   })
 }
+
+/** Seguimiento (sugerencias 3.1 y 3.2): todos los expedientes de ejemplo, como los ve la Dirección. */
+export const SEGUIMIENTO_DEMO: FilaSeguimiento[] = Object.values(EXPEDIENTES).map((d) => {
+  const e = d.expediente
+  const ini = Object.values(PERSONAS).find((p) => p.id === e.iniciador_id)
+  return {
+    id: e.id,
+    numero: e.numero,
+    asunto: e.asunto,
+    estado: e.estado,
+    resultado: e.resultado,
+    reservado: e.reservado,
+    prioridad: e.prioridad,
+    created_at: e.created_at,
+    cerrado_at: ["archivado", "rechazado"].includes(e.estado) ? e.updated_at : null,
+    tipo: { codigo: d.tipo.codigo, nombre: d.tipo.nombre, plazo_dias: d.tipo.plazo_dias },
+    area: d.area ? { id: d.area.id, nombre: d.area.nombre } : null,
+    agente: ini ? `${ini.nombre} ${ini.apellido}` : "—",
+  }
+})
