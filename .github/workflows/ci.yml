@@ -63,4 +63,15 @@ jobs:
       - name: Levantar Supabase (migraciones y semillas)
         run: supabase start -x studio,imgproxy,edge-runtime,logflare,vector
       - name: Pruebas de base
-        run: supabase test db
+        run: |
+          set -o pipefail
+          supabase test db 2>&1 | tee pgtap.log
+      # Si fallan, el detalle va como anotación y en el resumen del run: se lee sin iniciar sesión en GitHub (el
+      # registro completo de un paso, en cambio, pide sesión).
+      - name: Detalle de las pruebas de base que fallaron
+        if: failure()
+        run: |
+          detalle=$(grep -E "^[^ ]+\.test\.sql|not ok|Failed test|#  +(got|expected|have|want|caught|wanted)|ERROR|psql:|Dubious|Parse errors|No plan|Bad plan" pgtap.log | head -60 || true)
+          [ -n "$detalle" ] || detalle=$(tail -40 pgtap.log 2>/dev/null || echo "Sin registro de pgTAP")
+          { echo '### Pruebas de base que fallaron'; echo '```'; echo "$detalle"; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+          echo "::error title=pgTAP::$(printf '%s' "$detalle" | sed 's/%/%25/g' | awk 'BEGIN{ORS="%0A"} {print}')"
