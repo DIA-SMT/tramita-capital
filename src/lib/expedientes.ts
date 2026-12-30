@@ -34,7 +34,7 @@ export const cargarExpediente = cache(async (id: string) => {
       .order("created_at"),
     supabase
       .from("movimientos")
-      .select("id, desde_area_id, hacia_area_id, desde_perfil_id, hacia_perfil_id, motivo, created_at")
+      .select("id, desde_area_id, hacia_area_id, desde_perfil_id, hacia_perfil_id, paso_desde, paso_hacia, motivo, created_at")
       .eq("expediente_id", id)
       .order("created_at"),
     supabase.from("areas").select("id, nombre, codigo").order("nombre"),

@@ -11,7 +11,7 @@ import type { ControlesHechos } from "@/components/expediente/tarea-paso"
 import { Markdown } from "@/components/markdown"
 import { Membrete } from "@/components/marca"
 import type { Json } from "@/lib/database.types"
-import { fechaCorta, haceCuanto, leerDatos, leerRequisitos, motivoParaAgente, TIPOS_ACTUACION, todosLosRequisitos } from "@/lib/dominio"
+import { fechaCorta, haceCuanto, leerDatos, leerRequisitos, motivoParaAgente, opcionesDevolucion, TIPOS_ACTUACION, todosLosRequisitos } from "@/lib/dominio"
 import type { ExpedienteCompleto } from "@/lib/expedientes"
 import { cn } from "@/lib/utils"
 import type { ItemFirma } from "@/lib/vistas"
@@ -198,11 +198,7 @@ function Elegido({
   const siguiente = d.pasos.find((p) => p.orden > e.paso_actual)
   // A dónde se puede devolver el proyecto sin firmar: cada área que intervino antes, a su último paso (la regla de
   // pasar_expediente, migración 001500). Primero la del paso anterior, la que hizo el proyecto.
-  const ultimoPorArea = new Map<string, (typeof d.pasos)[number]>()
-  for (const p of d.pasos) if (p.orden < e.paso_actual && p.area_id !== e.area_actual_id) ultimoPorArea.set(p.area_id, p)
-  const devolver = [...ultimoPorArea.values()]
-    .sort((a, b) => b.orden - a.orden)
-    .map((p) => ({ id: p.area_id, nombre: p.area, detalle: `vuelve al paso ${p.orden}: ${p.nombre}` }))
+  const devolver = opcionesDevolucion(d.pasos, e)
   const etiquetas = Object.fromEntries(todosLosRequisitos(leerRequisitos(d.tipo.requisitos)).map((r) => [r.clave, r.nombre]))
   const agente = iniciador ? `${iniciador.nombre} ${iniciador.apellido}`.trim() : (d.nombres[e.iniciador_id] ?? "—")
   const rutaExpediente = `${base}/expedientes/${e.id}`

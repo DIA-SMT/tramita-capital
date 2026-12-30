@@ -1,7 +1,7 @@
 import type { Metadata } from "next"
 import type { Enum } from "@/lib/database.types"
 import { recibidoEnPersona } from "@/lib/documentacion"
-import { ESTADOS_EN_CURSO_AREA, leerOpcionesDocumentacion, rectificadoDesde } from "@/lib/dominio"
+import { devolucionVigente, ESTADOS_EN_CURSO_AREA, leerOpcionesDocumentacion, rectificadoDesde } from "@/lib/dominio"
 import { colaDeFirmaDe } from "@/lib/firmar"
 import { crearClienteServidor } from "@/lib/supabase/servidor"
 import { requerirInterno } from "@/lib/usuario"
@@ -108,6 +108,17 @@ export default async function Bandeja({ searchParams }: PageProps<"/bandeja">) {
     enLista.map((id) => [id, rectificadoDesde((respuestas ?? []).filter((r) => r.expediente_id === id))] as const),
   )
 
+  // Devueltos para corregir (sugerencia 2 del 29/12): el último pase volvió a un paso anterior.
+  const { data: ultimosPases } = enLista.length
+    ? await supabase.from("movimientos").select("expediente_id, paso_desde, paso_hacia, motivo, created_at").in("expediente_id", enLista)
+    : { data: [] }
+  const devueltos = new Map(
+    enLista.map((id) => {
+      const d = devolucionVigente((ultimosPases ?? []).filter((m) => m.expediente_id === id))
+      return [id, d ? { at: d.created_at, motivo: d.motivo } : null] as const
+    }),
+  )
+
   // Lo que el agente lleva en persona y la oficina todavía no recibió (sugerencia 4.2): el paso no se puede pasar.
   const conPresencial = (expedientes ?? []).filter((e) => ESTADOS_EN_CURSO_AREA.includes(e.estado) && Object.values(leerOpcionesDocumentacion(e.datos)).includes("presencial"))
   const { data: pasosPresencial } = conPresencial.length
@@ -136,6 +147,7 @@ export default async function Bandeja({ searchParams }: PageProps<"/bandeja">) {
       ...(n ? { ...e, iniciador: { nombre: n.nombre, apellido: n.apellido, legajo: null } } : e),
       rectificadoAt: rectificados.get(e.id) ?? null,
       enPersonaPendiente: enPersona.has(e.id),
+      devuelto: devueltos.get(e.id) ?? null,
     }
     return vista === "pasados" ? { ...fila, seguimiento: seguimiento.get(e.id) } : fila
   })

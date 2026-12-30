@@ -9,29 +9,49 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, D
 import { Label } from "@/components/ui/label"
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group"
 import { Textarea } from "@/components/ui/textarea"
-import { pasarExpediente } from "../expedientes/[id]/acciones"
+import { devolverExpediente } from "@/app/(interno)/expedientes/[id]/acciones"
+import type { OpcionDevolucion } from "@/lib/dominio"
 
-/** Área a la que se puede devolver el proyecto y el paso al que vuelve (la misma regla que pasar_expediente). */
-export type OpcionDevolucion = { id: string; nombre: string; detalle: string }
-
-const MOTIVOS = ["Corregir el período desde el que rige.", "Completar los datos marcados [COMPLETAR].", "Revisar el sentido: el dictamen aconseja lo contrario."]
+const MOTIVOS = [
+  "Corregir el período desde el que rige.",
+  "Completar los datos marcados [COMPLETAR].",
+  "Revisar el sentido: el dictamen aconseja lo contrario.",
+  "Corregir los datos del agente.",
+]
 
 /**
- * Devolver el proyecto sin firmar, desde «Para firmar»: el expediente vuelve al área elegida (la que hizo el proyecto,
- * salvo que se elija otra) con lo que hay que corregir como providencia del pase (migración 001500: un pase a un área
- * anterior vuelve al último paso de esa área). Después sigue con el próximo de la cola.
+ * Devolver para corregir: el expediente vuelve al último paso del área elegida (migración 001500), asignado a quien lo
+ * trabajó ahí, con lo que hay que corregir como providencia del pase. Se usa en «Para firmar» (el proyecto sin firmar) y
+ * en la tarea de cualquier paso (sugerencia 2 de Capital Humano, 29/12/2026). Desde ahí sigue el circuito: vuelve a
+ * pasar por las oficinas siguientes, o directo a quien lo devolvió si la corrección no las cambia.
  */
-export function DevolverProyecto({
+export function Devolver({
   expedienteId,
   opciones,
+  titulo = "Devolver para corregir",
+  descripcion = "El expediente vuelve a la oficina que elijas, a quien lo trabajó ahí. Lo que escribas queda como providencia del pase y le llega en el aviso.",
+  etiqueta = "Devolver para corregir",
+  prefijo = "Se devuelve para corregir.",
+  variante = "outline",
+  tamano = "default",
+  className,
   rutaTras,
   deshabilitado = false,
   demo = false,
 }: {
   expedienteId: string
-  /** La primera es la sugerida: el área del paso anterior a la firma. */
+  /** La primera es la sugerida: el área del paso anterior. */
   opciones: OpcionDevolucion[]
-  rutaTras: string
+  titulo?: string
+  descripcion?: string
+  etiqueta?: string
+  /** Encabeza la providencia del pase. */
+  prefijo?: string
+  variante?: "outline" | "ghost"
+  tamano?: "default" | "sm" | "lg"
+  className?: string
+  /** Adónde ir después (la cola de «Para firmar»); sin ruta, se queda en el expediente. */
+  rutaTras?: string
   deshabilitado?: boolean
   demo?: boolean
 }) {
@@ -43,39 +63,45 @@ export function DevolverProyecto({
   if (opciones.length === 0) return null
   const elegida = opciones.find((o) => o.id === area) ?? opciones[0]
 
+  function terminar() {
+    setPendiente(false)
+    setAbierto(false)
+    setTexto("")
+    if (rutaTras) router.push(rutaTras)
+    router.refresh()
+  }
+
   async function devolver() {
     setPendiente(true)
     if (demo) {
       await new Promise((r) => setTimeout(r, 500))
-      toast.success(`Vista previa: devuelto a ${elegida.nombre}`, { description: "Le avisamos al área y seguís con el próximo." })
-      router.push(rutaTras)
-      return
+      toast.success(`Vista previa: devuelto a ${elegida.nombre}`, { description: "Le avisamos a quien lo trabajó en ese paso." })
+      return terminar()
     }
-    const r = await pasarExpediente({ expedienteId, haciaArea: elegida.id, motivo: `Se devuelve sin firmar. ${texto.trim()}` })
+    const r = await devolverExpediente({ expedienteId, haciaArea: elegida.id, motivo: `${prefijo} ${texto.trim()}`.trim() })
     if (!r.ok) {
       toast.error(r.error ?? "No se pudo devolver el expediente")
       setPendiente(false)
       return
     }
-    toast.success(`Devuelto a ${elegida.nombre}`, { description: "Le avisamos al área. Cuando lo corrija, vuelve a «Para firmar»." })
-    router.push(rutaTras)
-    router.refresh()
+    toast.success(`Devuelto a ${elegida.nombre}`, { description: "Le avisamos a quien lo trabajó en ese paso. Corregido, sigue el circuito." })
+    terminar()
   }
 
   return (
     <>
-      <Button variant="outline" size="lg" onClick={() => setAbierto(true)} disabled={deshabilitado}>
-        <Undo2 /> Devolver
+      <Button variant={variante} size={tamano} className={className} onClick={() => setAbierto(true)} disabled={deshabilitado}>
+        <Undo2 /> {etiqueta}
       </Button>
       <Dialog open={abierto} onOpenChange={(o) => !pendiente && setAbierto(o)}>
         <DialogContent className="sm:max-w-lg">
           <DialogHeader>
-            <DialogTitle>Devolver el proyecto sin firmar</DialogTitle>
-            <DialogDescription>El expediente vuelve al área que elijas para que lo corrija. Lo que escribas queda como providencia del pase.</DialogDescription>
+            <DialogTitle>{titulo}</DialogTitle>
+            <DialogDescription>{descripcion}</DialogDescription>
           </DialogHeader>
 
           {opciones.length > 1 && (
-            <RadioGroup value={elegida.id} onValueChange={setArea} className="gap-2" aria-label="Área a la que vuelve">
+            <RadioGroup value={elegida.id} onValueChange={setArea} className="gap-2" aria-label="Oficina a la que vuelve">
               {opciones.map((o) => (
                 <Label
                   key={o.id}
@@ -99,7 +125,14 @@ export function DevolverProyecto({
 
           <div className="grid gap-2">
             <Label htmlFor="devolver-texto">Qué hay que corregir</Label>
-            <Textarea id="devolver-texto" value={texto} onChange={(e) => setTexto(e.target.value)} rows={3} maxLength={1800} placeholder="Explicá qué hay que cambiar en el proyecto." />
+            <Textarea
+              id="devolver-texto"
+              value={texto}
+              onChange={(e) => setTexto(e.target.value)}
+              rows={3}
+              maxLength={1800}
+              placeholder="Explicá qué hay que cambiar y en qué documento."
+            />
             <div className="flex flex-wrap gap-1.5">
               {MOTIVOS.map((m) => (
                 <button key={m} type="button" onClick={() => setTexto(m)} className="rounded-full border px-2.5 py-1 text-xs text-muted-foreground hover:bg-muted">

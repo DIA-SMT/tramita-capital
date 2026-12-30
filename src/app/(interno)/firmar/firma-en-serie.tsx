@@ -16,7 +16,16 @@ import { compararDemo, registrarUsoDemo } from "@/lib/firma-demo"
 import type { FirmaCapturada } from "@/lib/firma-trazo"
 import { cn } from "@/lib/utils"
 import { firmarResolucion, marcarControl, pasarExpediente } from "../expedientes/[id]/acciones"
-import { DevolverProyecto, type OpcionDevolucion } from "./devolver"
+import { Devolver } from "@/components/expediente/devolver"
+import type { OpcionDevolucion } from "@/lib/dominio"
+
+/** «Devolver» en «Para firmar»: el proyecto vuelve sin firmar a quien lo hizo. */
+const PROYECTO = {
+  titulo: "Devolver el proyecto sin firmar",
+  etiqueta: "Devolver",
+  prefijo: "Se devuelve sin firmar.",
+  tamano: "lg",
+} as const
 
 /** El control "Firmar la resolución…" del paso se cumple al firmar: no se tilda antes. */
 const esDeFirma = (control: string) => /^firmar\b/i.test(control.trim())
@@ -229,7 +238,7 @@ export function FirmaEnSerie({
           <p className="text-muted-foreground">{bloqueo} Abrí el expediente para ver qué falta, o devolvelo para que lo corrijan.</p>
         </div>
         <div className="flex flex-wrap gap-2">
-          <DevolverProyecto expedienteId={expedienteId} opciones={devolver} rutaTras={rutaTras} demo={demo} />
+          <Devolver {...PROYECTO} expedienteId={expedienteId} opciones={devolver} rutaTras={rutaTras} demo={demo} />
           <Button asChild variant="outline" size="lg">
             <Link href={rutaExpediente}>
               <FolderOpen /> Abrir el expediente
@@ -330,7 +339,7 @@ export function FirmaEnSerie({
           {falta ?? (destino ? `Listo. Al firmar, el expediente va a ${siguiente?.area} y seguís con el próximo.` : "Listo para firmar.")}
         </p>
         <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
-          <DevolverProyecto expedienteId={expedienteId} opciones={devolver} rutaTras={rutaTras} deshabilitado={ocupado} demo={demo} />
+          <Devolver {...PROYECTO} expedienteId={expedienteId} opciones={devolver} rutaTras={rutaTras} deshabilitado={ocupado} demo={demo} />
           <Button size="lg" onClick={firmar} disabled={!listo} className="sm:min-w-56">
             {ocupado ? <Loader2 className="animate-spin" /> : <Stamp />}
             {estado === "firmando" ? "Firmando…" : estado === "pasando" ? "Pasando…" : destino ? `Firmar y ${destino}` : "Firmar"}

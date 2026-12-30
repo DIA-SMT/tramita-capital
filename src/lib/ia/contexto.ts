@@ -2,7 +2,7 @@ import "server-only"
 import type { SupabaseClient } from "@supabase/supabase-js"
 import type { Database, Enum } from "@/lib/database.types"
 import { formaDocumentacion, recibidoEnPersona } from "@/lib/documentacion"
-import { fechaCorta, leerDatos, leerFormulario, leerRequisitos, nombreCompleto, reemplazados, TIPOS_ACTUACION, valoresDelTramite } from "@/lib/dominio"
+import { fechaCorta, leerDatos, leerFormulario, leerRequisitos, nombreCompleto, rectificaA, reemplazados, TIPOS_ACTUACION, valoresDelTramite } from "@/lib/dominio"
 import { escaparDatos } from "@/lib/ia/cliente"
 import { esSexo, SEXO_ETIQUETA } from "@/lib/sexo"
 
@@ -23,7 +23,7 @@ export async function contextoExpediente(supabase: Cliente, expedienteId: string
   const [{ data: actuaciones }, { data: documentos }, { data: plantillas }, { data: personas }, { data: pasos }] = await Promise.all([
     supabase
       .from("actuaciones")
-      .select("foja, tipo, titulo, contenido, firmada_at, estado")
+      .select("id, foja, tipo, titulo, contenido, firmada_at, estado, datos")
       .eq("expediente_id", expedienteId)
       .eq("estado", "firmada")
       .order("foja"),
@@ -73,9 +73,15 @@ export async function contextoExpediente(supabase: Cliente, expedienteId: string
         ...forma.alternativa.map((a) => `- ${escaparDatos(a.nombre)}: no la presentó; en su lugar adjuntó ${escaparDatos(a.enSuLugar.join(" y "))}`),
       ]
     : []
+  // Lo rectificado después de una devolución (sugerencia 2 del 29/12): vale la foja nueva; la anterior queda marcada.
+  const rectificadas = new Map<string, number | null>()
+  for (const a of actuaciones ?? []) {
+    const anterior = rectificaA(a.datos)
+    if (anterior) rectificadas.set(anterior, a.foja)
+  }
   const fojas = (actuaciones ?? []).map(
     (a) =>
-      `<foja n="${a.foja}" tipo="${TIPOS_ACTUACION[a.tipo]}" fecha="${a.firmada_at ? fechaCorta(a.firmada_at) : ""}">\n${escaparDatos(a.titulo)}\n${escaparDatos(a.contenido)}\n</foja>`,
+      `<foja n="${a.foja}" tipo="${TIPOS_ACTUACION[a.tipo]}" fecha="${a.firmada_at ? fechaCorta(a.firmada_at) : ""}"${rectificadas.has(a.id) ? ` rectificada_por="${rectificadas.get(a.id) ?? ""}"` : ""}>\n${rectificadas.has(a.id) ? "[RECTIFICADA: no vale, usá la foja que la rectifica]\n" : ""}${escaparDatos(a.titulo)}\n${escaparDatos(a.contenido)}\n</foja>`,
   )
 
   // Recurso de reconsideración: la IA necesita lo que se recurre (los datos, el dictamen y la resolución del original).

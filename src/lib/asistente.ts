@@ -10,6 +10,7 @@ import {
   leerRequisitos,
   motivoParaAgente,
   presentaEnPersona,
+  rectificaA,
   TIPOS_ACTUACION,
   type Requisito,
 } from "@/lib/dominio"
@@ -97,7 +98,7 @@ export type EntradaTramite = {
   tipo: { codigo: string; nombre: string; plazo_dias: number | null; requisitos: Json }
   area: { codigo: string; nombre: string } | null
   pasos: { orden: number; nombre: string; accion: Enum<"accion_paso">; area: string; controles?: string[] }[]
-  fojas: { foja: number | null; tipo: Enum<"tipo_actuacion">; titulo: string; contenido: string | null; firmada_at: string | null; datos?: Json }[]
+  fojas: { id?: string; foja: number | null; tipo: Enum<"tipo_actuacion">; titulo: string; contenido: string | null; firmada_at: string | null; datos?: Json }[]
   documentos: { requisito_clave: string | null }[]
   novedades?: NovedadExpediente[]
 }
@@ -111,6 +112,8 @@ export function armarTramite(t: EntradaTramite, detallado = false): TramiteAsist
   const { expediente: e, tipo, area } = t
   const pasos = [...t.pasos].sort((a, b) => a.orden - b.orden)
   const fojas = [...t.fojas].sort((a, b) => (a.foja ?? 0) - (b.foja ?? 0))
+  // Una foja rectificada después de una devolución no vale: vale la que la rectifica (sugerencia 2 del 29/12).
+  const rectificadaPor = new Map(fojas.flatMap((f) => (rectificaA(f.datos) ? [[rectificaA(f.datos)!, f.foja] as const] : [])))
   const activo = ESTADOS_ACTIVOS.includes(e.estado)
   const actual = pasos.find((p) => p.orden === e.paso_actual)
   const siguiente = pasos.find((p) => p.orden > e.paso_actual)
@@ -168,7 +171,13 @@ export function armarTramite(t: EntradaTramite, detallado = false): TramiteAsist
         cargadaAt: n.cargada_at,
       })),
     fojas: detallado
-      ? fojas.map((f) => ({ foja: f.foja, tipo: TIPOS_ACTUACION[f.tipo], titulo: f.titulo, fecha: f.firmada_at, contenido: (f.contenido ?? "").slice(0, 1500) }))
+      ? fojas.map((f) => ({
+          foja: f.foja,
+          tipo: TIPOS_ACTUACION[f.tipo],
+          titulo: f.id && rectificadaPor.has(f.id) ? `${f.titulo} (rectificada por la foja ${rectificadaPor.get(f.id) ?? ""}: no vale)` : f.titulo,
+          fecha: f.firmada_at,
+          contenido: (f.contenido ?? "").slice(0, 1500),
+        }))
       : [],
   }
 }

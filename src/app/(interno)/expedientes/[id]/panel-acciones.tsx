@@ -54,6 +54,9 @@ import {
   verificarIntegridad,
 } from "./acciones"
 import { Redactor, type BorradorInicial, type TipoDocumento } from "./redactor"
+import { Devolver } from "@/components/expediente/devolver"
+import type { DatosRedaccion } from "@/components/expediente/datos-redaccion"
+import type { OpcionDevolucion } from "@/lib/dominio"
 import { DialogoObservar, type DocumentoObservable } from "./observar"
 
 export type BorradorVista = {
@@ -67,6 +70,8 @@ export type BorradorVista = {
   generada_por_ia: boolean
   sentido?: "hace_lugar" | "rechaza"
   motivoAgente?: string
+  /** La foja firmada que rectifica (sugerencia 2 del 29/12). */
+  rectificaId?: string
 }
 
 type Props = {
@@ -118,6 +123,16 @@ type Props = {
   documentosObservables?: DocumentoObservable[]
   /** Área que firma la resolución en el circuito: el proyecto guardado dice quién lo firma. */
   firmaEn?: string | null
+  /** A qué áreas anteriores se puede devolver para corregir, y a qué paso vuelve cada una (sugerencia 2 del 29/12). */
+  devolver?: OpcionDevolucion[]
+  /** Llegó devuelto para corregir: quién lo devolvió y qué hay que corregir. */
+  devuelto?: { desde: string | null; motivo: string } | null
+  /** Corregido, puede volver directo a quien lo devolvió (salteando las oficinas del medio). */
+  volverA?: { id: string; nombre: string } | null
+  /** La última foja firmada de cada tipo: la rectificación parte de su texto. */
+  ultimasFirmadas?: Partial<Record<TipoDocumento, { id: string; contenido: string }>>
+  /** Lo que se consulta mientras se redacta: agente, personas, pedido, documentación y antecedentes (sugerencia 1.2). */
+  datosRedaccion?: DatosRedaccion | null
   demo?: boolean
 }
 
@@ -128,7 +143,15 @@ export function PanelAcciones(p: Props) {
   const router = useRouter()
   const [pendiente, iniciar] = useTransition()
   const [dialogo, setDialogo] = useState<Dialogo>(null)
-  const [redactor, setRedactor] = useState<{ abierto: boolean; tipo: TipoDocumento; inicial: BorradorInicial | null; titulo?: string; texto?: string }>({
+  const [redactor, setRedactor] = useState<{
+    abierto: boolean
+    tipo: TipoDocumento
+    inicial: BorradorInicial | null
+    titulo?: string
+    texto?: string
+    rectificaId?: string
+    indicaciones?: string
+  }>({
     abierto: false,
     tipo: "providencia",
     inicial: null,
@@ -261,6 +284,26 @@ export function PanelAcciones(p: Props) {
     setAreaDestino(p.siguientePaso ? "siguiente" : (p.areas[0]?.id ?? ""))
     setTexto(typeof resumen === "string" ? resumen : "")
     setDialogo("pasar")
+  }
+  /** Corregido lo devuelto, vuelve directo a quien lo devolvió: el pase abre con esa área elegida. */
+  const volverDirecto = (resumen: string) => {
+    if (!p.volverA) return
+    setAreaDestino(p.volverA.id)
+    setTexto(resumen)
+    setDialogo("pasar")
+  }
+  /** Rectificar una foja firmada: un documento nuevo que parte del texto anterior; la anterior queda y vale la nueva. */
+  const rectificar = (nombre: string, tipo: TipoDocumento) => {
+    const previa = p.ultimasFirmadas?.[tipo]
+    setRedactor({
+      abierto: true,
+      tipo,
+      inicial: null,
+      titulo: `${nombre} (rectificación)`,
+      texto: previa?.contenido,
+      rectificaId: previa?.id,
+      indicaciones: p.devuelto?.motivo ? `Corregir según la devolución: ${p.devuelto.motivo}` : undefined,
+    })
   }
   /** Pase de excepción, fuera del circuito: abre sin destino para que se elija el área a propósito. */
   const pasarFuera = () => {
@@ -424,7 +467,20 @@ export function PanelAcciones(p: Props) {
             if (b) abrirRedactor(b.tipo, b)
           }}
           alVer={(tipo) => setViendo(p.borradores.find((x) => x.tipo === tipo) ?? null)}
+          alRectificar={(nombre, tipo) => rectificar(nombre, tipo as TipoDocumento)}
+          alDescartar={(tipo) => {
+            const b = p.borradores.find((x) => x.tipo === tipo && x.autor_id === p.usuarioId)
+            if (b) ejecutar(() => eliminarBorrador(b.id), "Borrador descartado")
+          }}
           firmaEn={p.firmaEn}
+          devuelto={p.devuelto}
+          volverA={p.volverA}
+          alVolver={volverDirecto}
+          devolver={
+            p.devolver?.length ? (
+              <Devolver expedienteId={p.expedienteId} opciones={p.devolver} variante="ghost" tamano="sm" className="-ml-2 text-muted-foreground" deshabilitado={pendiente} demo={p.demo} />
+            ) : null
+          }
           cierreSinResolucion={cierreCumplido}
           sentido={p.tarea.sentido}
           forma={p.tarea.forma}
@@ -570,6 +626,9 @@ export function PanelAcciones(p: Props) {
           firmante={p.firmante}
           firmaEn={p.firmaEn}
           enLaTarea={(t) => tiposDeLaTarea.includes(t)}
+          rectificaId={redactor.rectificaId}
+          indicacionesIniciales={redactor.indicaciones}
+          datos={p.datosRedaccion}
           demo={p.demo}
         />
       )}

@@ -38,6 +38,8 @@ export type FilaBandeja = Pick<
   rectificadoAt?: string | null
   /** El agente lleva algo en persona (el acta, sugerencia 4.2) y la oficina todavía no lo recibió. */
   enPersonaPendiente?: boolean
+  /** Se lo devolvieron al área para corregir (el último pase volvió a un paso anterior): cuándo y qué corregir. */
+  devuelto?: { at: string; motivo: string | null } | null
 }
 
 export type ResumenMetricas = {

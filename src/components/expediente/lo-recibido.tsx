@@ -1,5 +1,6 @@
-import { Inbox } from "lucide-react"
+import { Inbox, Undo2 } from "lucide-react"
 import { Markdown } from "@/components/markdown"
+import { cn } from "@/lib/utils"
 import type { Enum } from "@/lib/database.types"
 import { fechaHora, haceCuanto, TIPOS_ACTUACION } from "@/lib/dominio"
 
@@ -12,6 +13,8 @@ export type Recibido = {
   providencia: string
   /** Lo que esa área incorporó en su paso: fojas firmadas y borradores que dejó (por ejemplo, el proyecto a firmar). */
   incorporado: { id: string; foja: number | null; tipo: Enum<"tipo_actuacion">; titulo: string; contenido: string; borrador: boolean }[]
+  /** El pase volvió a un paso anterior: se lo devolvieron para corregir (sugerencia 2 del 29/12). */
+  devolucion?: boolean
 }
 
 const PARA_LEER: Enum<"tipo_actuacion">[] = ["dictamen", "resolucion", "informe"]
@@ -21,12 +24,23 @@ export function LoRecibido({ recibido: r }: { recibido: Recibido }) {
   // Se abre sola la última pieza de fondo (dictamen, resolución o informe).
   const abierta = [...r.incorporado].reverse().find((f) => PARA_LEER.includes(f.tipo))?.id
   return (
-    <section className="rounded-2xl border border-primary/25 bg-gradient-to-br from-primary/[0.05] to-transparent p-5 sm:p-6">
-      <p className="flex items-center gap-1.5 text-[0.7rem] font-semibold tracking-wide text-primary uppercase">
-        <Inbox className="size-3.5" /> Lo que te mandaron
-      </p>
+    <section
+      className={cn(
+        "rounded-2xl border bg-gradient-to-br to-transparent p-5 sm:p-6",
+        r.devolucion ? "border-amber-500/40 from-amber-500/[0.08]" : "border-primary/25 from-primary/[0.05]",
+      )}
+    >
+      {r.devolucion ? (
+        <p className="flex items-center gap-1.5 text-[0.7rem] font-semibold tracking-wide text-amber-800 uppercase dark:text-amber-300">
+          <Undo2 className="size-3.5" /> Te lo devolvieron para corregir
+        </p>
+      ) : (
+        <p className="flex items-center gap-1.5 text-[0.7rem] font-semibold tracking-wide text-primary uppercase">
+          <Inbox className="size-3.5" /> Lo que te mandaron
+        </p>
+      )}
       <h2 className="mt-1 font-medium">
-        {r.desde} te lo pasó {haceCuanto(r.at)}
+        {r.desde} te lo {r.devolucion ? "devolvió" : "pasó"} {haceCuanto(r.at)}
       </h2>
       <p className="text-xs text-muted-foreground tabular">
         {r.por ? `${r.por} · ` : ""}
@@ -34,9 +48,15 @@ export function LoRecibido({ recibido: r }: { recibido: Recibido }) {
       </p>
 
       <div className="mt-3 rounded-xl border bg-background/70 p-3">
-        <p className="text-xs font-medium text-muted-foreground">Providencia del pase</p>
+        <p className="text-xs font-medium text-muted-foreground">{r.devolucion ? "Qué hay que corregir" : "Providencia del pase"}</p>
         <p className="mt-0.5 text-sm whitespace-pre-line">{r.providencia || "Sin providencia."}</p>
       </div>
+      {r.devolucion && (
+        <p className="mt-2 text-xs text-muted-foreground">
+          Corregí desde la tarea del paso («Editar» o «Rectificar») y después pasalo: sigue el circuito por las oficinas siguientes, o vuelve directo a
+          quien lo devolvió si la corrección no cambia lo que hicieron.
+        </p>
+      )}
 
       {r.incorporado.length > 0 ? (
         <div className="mt-4">

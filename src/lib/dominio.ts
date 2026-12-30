@@ -12,6 +12,43 @@ import type { Enum, Json } from "@/lib/database.types"
  */
 export type TipoCampo = "texto" | "texto_largo" | "numero" | "fecha" | "seleccion" | "recorrido" | "hijos"
 
+/**
+ * Un pase que vuelve a un paso anterior del circuito es una devolución para corregir (migración 001500: con un área
+ * elegida a mano, el expediente va al último paso de esa área antes del actual). Sugerencia 2 de Capital Humano (29/12).
+ */
+export function esDevolucion(m: { paso_desde?: number | null; paso_hacia?: number | null }) {
+  return m.paso_desde != null && m.paso_hacia != null && m.paso_hacia < m.paso_desde
+}
+
+/** La devolución que trajo el expediente adonde está: el último pase, si volvió a un paso anterior. */
+export function devolucionVigente<M extends { created_at: string; paso_desde?: number | null; paso_hacia?: number | null }>(movimientos: M[]): M | null {
+  const ultimo = movimientos.reduce<M | null>((u, m) => (!u || new Date(m.created_at).getTime() >= new Date(u.created_at).getTime() ? m : u), null)
+  return ultimo && esDevolucion(ultimo) ? ultimo : null
+}
+
+/** Área a la que se puede devolver el expediente y el paso al que vuelve (la misma regla que pasar_expediente). */
+export type OpcionDevolucion = { id: string; nombre: string; detalle: string }
+
+/**
+ * A dónde se puede devolver para corregir: cada área que intervino antes, a su último paso. Primero la del paso anterior
+ * (la que hizo el proyecto). Con la resolución firmada no se vuelve antes de la firma, así que no hay devolución.
+ */
+export function opcionesDevolucion(
+  pasos: { orden: number; area_id: string; area: string; nombre: string }[],
+  exp: { paso_actual: number; area_actual_id: string | null; estado: string },
+): OpcionDevolucion[] {
+  if (exp.estado === "resuelto") return []
+  const ultimoPorArea = new Map<string, (typeof pasos)[number]>()
+  for (const p of [...pasos].sort((a, b) => a.orden - b.orden)) if (p.orden < exp.paso_actual && p.area_id !== exp.area_actual_id) ultimoPorArea.set(p.area_id, p)
+  return [...ultimoPorArea.values()].sort((a, b) => b.orden - a.orden).map((p) => ({ id: p.area_id, nombre: p.area, detalle: `vuelve al paso ${p.orden}: ${p.nombre}` }))
+}
+
+/** La foja que rectifica un documento (`datos.rectifica_id`): la anterior queda en el expediente y vale la nueva. */
+export function rectificaA(datos: Json | null | undefined): string | null {
+  const v = leerDatos(datos ?? null).rectifica_id
+  return typeof v === "string" && v ? v : null
+}
+
 /** El nombre de un área con su artículo: «la Dirección de Capital Humano», «el Área Bonificaciones». */
 export function conArticulo(area: string) {
   return /^(Departamento|Despacho|Área|Area)\b/i.test(area.trim()) ? `el ${area.trim()}` : `la ${area.trim()}`

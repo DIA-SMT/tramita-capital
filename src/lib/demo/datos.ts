@@ -27,7 +27,7 @@ import { FIRMA_EJEMPLO } from "@/lib/demo/firma-ejemplo"
 import { armarTramite, type DatosAsistente } from "@/lib/asistente"
 import { recibidoEnPersona } from "@/lib/documentacion"
 import type { FilaSeguimiento } from "@/lib/seguimiento"
-import { fechaCorta, leerDatos, leerOpcionesDocumentacion, leerRequisitos, rectificadoDesde } from "@/lib/dominio"
+import { devolucionVigente, fechaCorta, leerDatos, leerOpcionesDocumentacion, leerRequisitos, rectificadoDesde } from "@/lib/dominio"
 import { leerProtocolo, leerSello } from "@/lib/firma"
 import type { EstadoNovedad, FilaNovedad, Movimiento, NovedadExpediente } from "@/lib/novedades"
 import { guardarPuntos, resumenRecorrido, type Punto } from "@/lib/recorrido"
@@ -316,8 +316,10 @@ function armar(op: {
   const primera = pasos[0]
   const movimientos = op.fojas
     .filter(([tf]) => tf === "pase" || tf === "presentacion")
-    .map(([tf, titulo, contenido, firmante, horas, codArea], i) => ({
+    .map(([tf, titulo, contenido, firmante, horas, codArea, , datosFoja], i) => ({
       id: `${op.id}-m${i}`,
+      paso_desde: typeof datosFoja?.paso_desde === "number" ? datosFoja.paso_desde : null,
+      paso_hacia: typeof datosFoja?.paso === "number" ? datosFoja.paso : null,
       desde_area_id: tf === "presentacion" ? null : codArea ? area(codArea).id : null,
       hacia_area_id: null,
       desde_perfil_id: PERSONAS[firmante].id,
@@ -720,6 +722,79 @@ export const EXPEDIENTES: Record<string, ExpedienteCompleto> = {
     ],
   }),
   // Segunda resolución en la cola de firma de la Dirección: una baja por divorcio (desde el relevamiento del 16/11, con dictamen).
+  // Devuelto para corregir (sugerencia 2 del 29/12): la Dirección, desde la firma, se lo devolvió a la Asesoría Legal
+  // porque el dictamen cita mal el porcentaje. La Asesoría lo rectifica y puede volver directo a la Dirección.
+  "demo-devuelto": armar({
+    id: "demo-devuelto",
+    numero: "CH-2026-000027",
+    codigo: "BONIF-TIT-TER",
+    asunto: "Adicional por título terciario",
+    iniciador: "carla",
+    datos: { nivel_titulo: "Terciario", duracion: "3", institucion: "Instituto Superior del Profesorado de Tucumán", fecha_egreso: "2015-12-11" },
+    estado: "en_tramite",
+    prioridad: "normal",
+    paso: 2,
+    asignado: "ines",
+    creadoHace: 150,
+    venceEn: 14,
+    fojas: [
+      [
+        "presentacion",
+        "Presentación: Adicional por título terciario",
+        presentacion(
+          [
+            ["Tipo de título", "Terciario"],
+            ["Duración de la carrera (años)", "3"],
+            ["Institución", "Instituto Superior del Profesorado de Tucumán"],
+          ],
+          "Adicional por título terciario",
+        ),
+        "carla",
+        150,
+        null,
+      ],
+      ["documento", "Documentación acompañada", adjuntos([["analitico-ispt.pdf", "Certificado analítico"], ["diploma-ispt.pdf", "Diploma autenticado"]]), "carla", 150, null],
+      ["pase", "Pase a Asesoría Legal", PASE_TITULO("el Instituto Superior del Profesorado de Tucumán"), "sofia", 120, "BONIF", false, { paso_desde: 1, paso: 2 }],
+      [
+        "dictamen",
+        "Dictamen",
+        "**I. ANTECEDENTES**\nLa agente Carla Gómez solicita el adicional por título terciario de Profesora de Educación Primaria.\n\n**II. ANÁLISIS**\nObran el certificado analítico y el diploma (fs. 2) y la verificación del título del Área Bonificaciones. Corresponde el 17,5 % de la categoría de revista.\n\n**III. CONCLUSIÓN**\nSe aconseja hacer lugar a lo solicitado a partir de septiembre de 2026.",
+        "ines",
+        90,
+        "DICT",
+        true,
+        { firma: { tipo: "electronica", aclaracion: "Inés Vidal", cargo: "Asesoría Legal" } },
+      ],
+      ["pase", "Pase a Área Bonificaciones", "Con dictamen favorable.", "ines", 88, "DICT", false, { paso_desde: 2, paso: 3 }],
+      ["pase", "Pase a Dirección de Capital Humano", "Se eleva el proyecto de resolución para la firma.", "sofia", 30, "BONIF", false, { paso_desde: 3, paso: 4 }],
+      [
+        "pase",
+        "Pase a Asesoría Legal",
+        "Se devuelve sin firmar. El dictamen aplica el 17,5 % del título secundario: para el terciario de 3 años corresponde el 30 % (Ord. N.º 3537/04, art. 1º).",
+        "laura",
+        3,
+        "DIR",
+        false,
+        { paso_desde: 4, paso: 2 },
+      ],
+    ],
+    borradores: [
+      {
+        tipo: "resolucion",
+        titulo: "Resolución: adicional por título terciario",
+        contenido:
+          "RESOLUCIÓN N.º {{numero_resolucion}}\nMunicipalidad de San Miguel de Tucumán · Dirección de Capital Humano · Área Bonificaciones\nSan Miguel de Tucumán, {{fecha_resolucion}}\n\n**VISTO:**\nEl Expediente N.º CH-2026-000027, por el cual la agente Carla Gómez solicita el pago del adicional por Título Terciario de Profesora de Educación Primaria; y\n\n**CONSIDERANDO:**\nQue a fs. 4, obra dictamen de Asesoría Legal aconsejando hacer lugar al pago del adicional;\n\n**LA DIRECTORA DE CAPITAL HUMANO**\n**R E S U E L V E:**\n\n**Artículo 1º:** Hacer lugar al pedido y otorgar a la agente Carla Gómez el pago del adicional por Título Terciario, con porcentaje del 17,5 % de la categoría de revista, a partir de septiembre de 2026.\n\n**Artículo 2º:** Registrar y notificar. Notificada, archívese.",
+        autor: "sofia",
+        ia: true,
+        hace: 31,
+        sentido: "hace_lugar",
+      },
+    ],
+    documentos: [
+      { nombre: "analitico-ispt.pdf", requisito: "certificado_analitico", kb: 410, hace: 150 },
+      { nombre: "diploma-ispt.pdf", requisito: "diploma", kb: 902, hace: 150 },
+    ],
+  }),
   "demo-firma-2": armar({
     id: "demo-firma-2",
     numero: "CH-2026-000016",
@@ -1456,6 +1531,7 @@ export const ROL_SUGERIDO: Record<string, RolDemo> = {
   "demo-titulo": "bonificaciones",
   "demo-dictamen": "dictamenes",
   "demo-proyecto": "bonificaciones",
+  "demo-devuelto": "dictamenes",
   "demo-firma": "direccion",
   "demo-firma-2": "direccion",
   "demo-cierre": "bonificaciones",
@@ -1501,6 +1577,10 @@ export const BANDEJA: FilaBandeja[] = Object.values(EXPEDIENTES)
       rectificadoAt: e.estado === "observado" ? null : rectificadoDesde(d.fojas.filter((f) => f.estado === "firmada")),
       enPersonaPendiente:
         Object.values(leerOpcionesDocumentacion(e.datos)).includes("presencial") && !recibidoEnPersona(d.pasos, e.controles_hechos),
+      devuelto: (() => {
+        const v = devolucionVigente(d.movimientos)
+        return v ? { at: v.created_at, motivo: v.motivo } : null
+      })(),
     }
   })
   .sort((a, b) => ({ urgente: 0, alta: 1, normal: 2, baja: 3 })[a.prioridad] - ({ urgente: 0, alta: 1, normal: 2, baja: 3 })[b.prioridad])

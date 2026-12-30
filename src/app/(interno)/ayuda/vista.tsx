@@ -60,10 +60,12 @@ const OPERADOR: Tarea = {
     "En la Bandeja está lo que llegó a tu área: primero lo urgente y lo que está por vencer.",
     "Abrí el expediente y tocá «Tomar el expediente»: queda a tu cargo.",
     "Arriba ves «Lo que te mandaron»: el pase y lo que agregó el área anterior.",
-    "La «Tarea del paso» te dice qué controlar, qué revisar y qué producir. Tildá los controles; cada documento se redacta desde su botón, con un borrador de la IA que revisás vos.",
+    "La «Tarea del paso» te dice qué controlar, qué revisar y qué producir. Tildá los controles; cada documento se redacta desde su botón, con un borrador de la IA que revisás vos. En el editor, la pestaña «Datos» tiene a mano los datos del agente, las personas del pedido (hijos/as, cónyuge), lo que pidió, la documentación y los antecedentes.",
+    "El proyecto de resolución se guarda con «Guardar proyecto» y lo firma la Dirección. Hasta pasarlo, lo seguís corrigiendo con «Editar» desde la tarea.",
     "Cuando está todo, «Pasar a [área]». Si falta algo del agente: «Falta algo del agente: devolvérselo». Tildá cada documento mal cargado y decí qué corregir en cada uno: el agente lo reemplaza desde su trámite, y el anterior queda tachado como «Reemplazado» (no va al legajo).",
     "Si el agente presenta el acta en persona, la Bandeja lo marca «En persona»: cuando te traiga la copia autenticada, tildá «Si el agente presenta en persona…» en la tarea. Hasta entonces el paso no se puede pasar. Si en lugar de la negativa de ANSES adjuntó el recibo de sueldo y la constancia del empleador, la documentación lo dice.",
     "Si el proyecto de resolución no hace lugar, escribí el «Motivo para el agente», en pocas palabras: lo ve en su trámite y en el aviso.",
+    "Si te lo devuelven para corregir, la Bandeja lo marca «Devuelto» y arriba ves «Te lo devolvieron para corregir» con lo que hay que cambiar. Corregí el proyecto con «Editar», o un documento ya firmado con «Rectificar» (queda una foja nueva y la anterior sigue en el expediente). Después, «Pasar a [área]» para que siga el circuito o, si lo corregido no cambia lo que hicieron las oficinas siguientes, «Volver directo a [área]».",
     "Los trámites que no llevan resolución (certificados escolares en término, cambio de domicilio) terminan en tu área: en el último paso, «Cerrar el trámite». Lo que hiciste queda como constancia firmada.",
     "En Registro, el certificado de trabajo e ingresos: generalo en «Emisión de Certificados de Ingresos» con el período y ante quién lo pide el agente, adjuntá el PDF con «Adjuntar» y tocá «Emitir certificado»: sale con la firma autorizada de la Dirección y su QR, se cierra y el agente lo descarga desde el suyo.",
     "Registro y Liquidación: una vez por mes, en «Datos de Civitas», subí la planilla que exportás de Civitas y tocá «Actualizar [N] agentes» (revisá antes las filas con errores). Con «Liquida SÍ» al día, los certificados de trabajo salen solos.",
@@ -79,6 +81,7 @@ const DICTAMINANTE: Tarea = {
     "«Redactar dictamen»: la IA propone el borrador con los datos del expediente. Lo que no pudo completar queda marcado [COMPLETAR].",
     "Revisalo, corregilo y firmalo: queda foliado.",
     "Pasalo al área siguiente con «Pasar a [área]».",
+    "Si te lo devuelven, «Rectificar» el dictamen: se abre con el texto anterior y lo que hay que corregir. Al firmarlo vale el nuevo y el anterior queda marcado «Rectificada por la foja N». Después, «Volver directo a [área]» o «Pasar a [área]».",
   ],
 }
 
@@ -92,7 +95,7 @@ const FIRMANTE: Tarea = {
     "En «Para firmar» están las resoluciones listas, una tras otra. No hace falta abrir cada expediente.",
     "Leé el proyecto (y, si querés, el dictamen y la documentación), marcá los controles, dibujá tu firma y poné tu clave. Si no hace lugar, abajo del artículo está el «Motivo que ve el agente en su trámite».",
     "«Firmar y pasar a [área]»: el número y la fecha se asignan solos, la resolución va al legajo y el expediente sigue su camino.",
-    "Si el proyecto hay que corregirlo, «Devolver»: elegís el área (la que hizo el proyecto, o la Asesoría para el dictamen) y escribís qué cambiar. Vuelve sin firmar y, ya corregido, aparece de nuevo en «Para firmar».",
+    "Si el proyecto hay que corregirlo, «Devolver»: elegís el área (la que hizo el proyecto, o la Asesoría para el dictamen) y escribís qué cambiar. Le llega a quien hizo ese paso, vuelve sin firmar y, ya corregido, aparece de nuevo en «Para firmar»: directo, si el cambio no afecta a las oficinas siguientes, o después de pasar otra vez por ellas. Todo queda en la hoja de ruta, en el mismo expediente.",
   ],
 }
 

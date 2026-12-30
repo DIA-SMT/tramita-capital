@@ -271,11 +271,24 @@ export default async function VistaPrevia({ params, searchParams }: PageProps<"/
     } else if (seccion === "expedientes") {
       const datos = id ? EXPEDIENTES[id] : null
       if (!datos) notFound()
-      const ini = Object.values(PERSONAS).find((p) => p.id === datos.expediente.iniciador_id)!
+      const persona = Object.values(PERSONAS).find((p) => p.id === datos.expediente.iniciador_id)!
+      // El perfil como lo ve un área que tiene el trámite, con los datos de Civitas de la demo (panel «Datos» del editor).
+      const ficha = fichaDemo(persona.id, false)
+      const civitas = ficha?.perfil?.civitas
+      const ini = {
+        ...persona,
+        cuil: ficha?.perfil?.cuil ?? null,
+        categoria: ficha?.perfil?.categoria ?? null,
+        fecha_ingreso: civitas?.fechaIngreso ?? null,
+        situacion_revista: civitas?.situacionRevista ?? null,
+        liquida: civitas?.liquida ?? null,
+        liquida_al: civitas?.liquidaAl ?? null,
+      }
       contenido = (
         <VistaExpediente
           datos={datos}
           iniciador={ini}
+          antecedentes={(ficha?.tramites ?? []).map((t) => ({ id: t.id, numero: t.numero, estado: t.estado, created_at: t.created_at, tipo: t.tipo }))}
           certificado={certificadoDemo(datos.expediente.id)}
           usuario={{
             id: usuario.id,
@@ -454,6 +467,7 @@ function Galeria() {
         { href: `${B}/expedientes/demo-urgente?como=medicina`, icono: Inbox, titulo: "Expediente urgente y reservado", texto: "Hijo/a con discapacidad: entra por Medicina Laboral con prioridad." },
         { href: `${B}/expedientes/demo-dictamen?como=dictamenes`, icono: Inbox, titulo: "Dictamen con IA (Asesoría Legal)", texto: "Borrador con datos [COMPLETAR] por resolver antes de firmar." },
         { href: `${B}/expedientes/demo-proyecto?como=bonificaciones`, icono: Inbox, titulo: "Proyecto de resolución (Bonificaciones)", texto: "El proyecto guardado se sigue editando desde la tarea hasta pasarlo a la firma." },
+        { href: `${B}/expedientes/demo-devuelto?como=dictamenes`, icono: Inbox, titulo: "Devuelto para corregir (Asesoría Legal)", texto: "La Dirección lo devolvió desde la firma: se rectifica el dictamen y vuelve directo a la firma." },
         { href: `${B}/firmar?como=direccion`, icono: Stamp, titulo: "Para firmar (Dirección)", texto: "Las resoluciones listas, una tras otra: leer, controlar, firmar y pasar sin abrir cada expediente." },
         { href: `${B}/expedientes/demo-firma?como=direccion`, icono: Stamp, titulo: "Firma de resolución (Dirección)", texto: "Número y fecha se asignan al firmar: sin protocolización manual." },
         { href: `${B}/expedientes/demo-cierre?como=bonificaciones`, icono: Stamp, titulo: "Cierre (Bonificaciones)", texto: "Novedad de haberes con el período leído de la resolución, foja firmada y archivo." },

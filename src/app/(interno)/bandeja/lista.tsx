@@ -199,6 +199,14 @@ export function ListaBandeja({
                             Rectificado
                           </span>
                         )}
+                        {e.devuelto && (
+                          <span
+                            className="shrink-0 rounded-full bg-amber-500/15 px-1.5 py-px text-[0.65rem] font-semibold text-amber-800 uppercase ring-1 ring-amber-500/40 dark:text-amber-300"
+                            title={`Devuelto para corregir ${haceCuanto(e.devuelto.at)}${e.devuelto.motivo ? `: ${e.devuelto.motivo}` : ""}`}
+                          >
+                            Devuelto
+                          </span>
+                        )}
                         {e.enPersonaPendiente && (
                           <span
                             className="shrink-0 rounded-full bg-sky-500/10 px-1.5 py-px text-[0.65rem] font-semibold text-sky-800 uppercase ring-1 ring-sky-500/30 dark:text-sky-300"

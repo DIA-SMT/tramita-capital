@@ -21,7 +21,7 @@ import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip
 import { BloqueFirma } from "@/components/firma/bloque-firma"
 import { Markdown } from "@/components/markdown"
 import type { Enum, Fila } from "@/lib/database.types"
-import { fechaHora, haceCuanto, TIPOS_ACTUACION } from "@/lib/dominio"
+import { fechaHora, haceCuanto, rectificaA, TIPOS_ACTUACION } from "@/lib/dominio"
 import { leerSello, urlImagenFirma } from "@/lib/firma"
 import { cn } from "@/lib/utils"
 
@@ -54,6 +54,13 @@ export function LineaFojas({ fojas, firmantes, base = "", demo = false }: { foja
     return <p className="py-8 text-center text-sm text-muted-foreground">Todavía no hay fojas incorporadas.</p>
   }
   const ordenadas = [...fojas].sort((a, b) => (b.foja ?? 0) - (a.foja ?? 0))
+  // Rectificaciones (sugerencia 2 del 29/12): la nueva anota qué foja corrige y la anterior, por cuál fue rectificada.
+  const numeroDe = new Map(fojas.map((f) => [f.id, f.foja]))
+  const rectificadaPor = new Map<string, number | null>()
+  for (const f of fojas) {
+    const anterior = rectificaA(f.datos)
+    if (anterior) rectificadaPor.set(anterior, f.foja)
+  }
 
   return (
     <ol className="relative">
@@ -94,6 +101,20 @@ export function LineaFojas({ fojas, firmantes, base = "", demo = false }: { foja
                 )}
               >
                 <p className={cn("text-sm font-medium", destacada && "mb-2")}>{f.titulo}</p>
+                {(rectificadaPor.has(f.id) || rectificaA(f.datos)) && (
+                  <p className="-mt-1 mb-2 flex flex-wrap gap-1.5 text-xs">
+                    {rectificaA(f.datos) && (
+                      <a href={`#foja-${numeroDe.get(rectificaA(f.datos)!) ?? ""}`} className="rounded-full bg-sky-500/10 px-2 py-0.5 font-medium text-sky-800 ring-1 ring-sky-500/30 dark:text-sky-300">
+                        Rectifica la foja {numeroDe.get(rectificaA(f.datos)!) ?? "anterior"}
+                      </a>
+                    )}
+                    {rectificadaPor.has(f.id) && (
+                      <a href={`#foja-${rectificadaPor.get(f.id) ?? ""}`} className="rounded-full bg-amber-500/15 px-2 py-0.5 font-medium text-amber-800 ring-1 ring-amber-500/40 dark:text-amber-300">
+                        Rectificada por la foja {rectificadaPor.get(f.id) ?? "posterior"}: vale esa
+                      </a>
+                    )}
+                  </p>
+                )}
                 {f.contenido && (
                   <Markdown oficial={f.tipo === "dictamen" || f.tipo === "resolucion" || f.tipo === "certificado"} className={cn(!destacada && "mt-1 text-sm text-muted-foreground")}>
                     {f.contenido}

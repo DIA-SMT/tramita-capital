@@ -20,8 +20,27 @@ import { VinculoRecurso } from "@/components/expediente/reconsideracion"
 import type { ControlesHechos } from "@/components/expediente/tarea-paso"
 import type { Sentido } from "@/lib/relevamiento"
 import type { Enum, Json } from "@/lib/database.types"
-import { conArticulo, ESTADOS_ACTIVOS, fechaCorta, fechaHora, haceCuanto, leerDatos, leerFormulario, leerRequisitos, motivoParaAgente, reemplazados, ROLES, todosLosRequisitos, valoresDelTramite } from "@/lib/dominio"
+import {
+  conArticulo,
+  devolucionVigente,
+  esDevolucion,
+  ESTADOS_ACTIVOS,
+  fechaCorta,
+  fechaHora,
+  haceCuanto,
+  leerDatos,
+  leerFormulario,
+  leerRequisitos,
+  motivoParaAgente,
+  opcionesDevolucion,
+  rectificaA,
+  reemplazados,
+  ROLES,
+  todosLosRequisitos,
+  valoresDelTramite,
+} from "@/lib/dominio"
 import type { ExpedienteCompleto } from "@/lib/expedientes"
+import { armarDatosRedaccion, type PerfilRedaccion } from "@/lib/datos-redaccion"
 import type { DatosCertificado } from "@/lib/certificado"
 import { propuestaNovedad, sinRegistrar } from "@/lib/novedades"
 import { cn } from "@/lib/utils"
@@ -30,7 +49,9 @@ import type { TipoDocumento } from "./redactor"
 
 export type DatosVistaExpediente = {
   datos: ExpedienteCompleto
-  iniciador: { nombre: string; apellido: string; legajo: string | null; reparticion: string | null; email: string } | null
+  iniciador: ({ nombre: string; apellido: string; legajo: string | null; reparticion: string | null; email: string } & PerfilRedaccion) | null
+  /** Otros trámites del agente que la persona puede ver: antecedentes para redactar (sugerencia 1.2 del 29/12). */
+  antecedentes?: { id: string; numero: string; estado: Enum<"estado_expediente">; created_at: string; tipo: { nombre: string } | null }[]
   /** Certificado de trabajo (migración 001900): datos del perfil para emitirlo y si la Dirección autorizó la firma. */
   certificado?: DatosCertificado | null
   usuario: {
@@ -56,7 +77,16 @@ function duracion(desde: string, hasta?: string | null) {
   return dias < 1 ? `${Math.max(1, Math.round(dias * 24))} h` : `${dias.toLocaleString("es-AR", { maximumFractionDigits: 1 })} días`
 }
 
-export function VistaExpediente({ datos: d, iniciador, certificado = null, usuario, iaDisponible, base = "", demo = false }: DatosVistaExpediente & { base?: string; demo?: boolean }) {
+export function VistaExpediente({
+  datos: d,
+  iniciador,
+  antecedentes = [],
+  certificado = null,
+  usuario,
+  iaDisponible,
+  base = "",
+  demo = false,
+}: DatosVistaExpediente & { base?: string; demo?: boolean }) {
   const { expediente: e, tipo, area, pasos, fojas, borradores, documentos, movimientos, areas, nombres } = d
   const miRol = usuario.membresias.find((m) => m.area_id === e.area_actual_id)?.rol ?? null
   const pasoActual = pasos.find((p) => p.orden === e.paso_actual)
@@ -83,7 +113,24 @@ export function VistaExpediente({ datos: d, iniciador, certificado = null, usuar
     generada_por_ia: b.generada_por_ia,
     sentido: leerDatos(b.datos).sentido === "rechaza" ? "rechaza" : leerDatos(b.datos).sentido === "hace_lugar" ? "hace_lugar" : undefined,
     motivoAgente: motivoParaAgente(b.datos) ?? undefined,
+    rectificaId: rectificaA(b.datos) ?? undefined,
   }))
+  // Devolución para corregir (sugerencia 2 del 29/12): el último pase volvió a un paso anterior.
+  const devuelto = devolucionVigente(movimientos)
+  // Volver directo a quien lo devolvió, si la regla del pase lo lleva al paso desde el que lo devolvieron (su área no
+  // tiene pasos antes del actual) y no es el paso siguiente del circuito, que ya está en el botón principal.
+  const volverA = (() => {
+    if (!devuelto?.desde_area_id || devuelto.paso_desde == null || e.estado === "resuelto") return null
+    const delArea = pasos.filter((p) => p.area_id === devuelto.desde_area_id)
+    if (delArea.some((p) => p.orden < e.paso_actual)) return null
+    const cae = delArea.find((p) => p.orden > e.paso_actual)
+    if (!cae || cae.orden !== devuelto.paso_desde || cae.orden === siguiente?.orden) return null
+    return { id: devuelto.desde_area_id, nombre: cae.area }
+  })()
+  // La última foja firmada de cada tipo: la rectificación parte de su texto y la deja anotada.
+  const ultimasFirmadas: Partial<Record<TipoDocumento, { id: string; contenido: string }>> = Object.fromEntries(
+    fojas.map((f) => [f.tipo, { id: f.id, contenido: f.contenido ?? "" }]),
+  )
   // Después de la firma, la tarea depende de cómo resolvió la resolución: si no hizo lugar, no hay novedad ni carga.
   const ordenFirma = pasos.find((p) => p.accion === "firma")?.orden
   const sentido: Sentido | null =
@@ -170,8 +217,26 @@ export function VistaExpediente({ datos: d, iniciador, certificado = null, usuar
           .filter((b) => new Date(b.created_at).getTime() > tuvoDesde && new Date(b.created_at).getTime() <= tuvoHasta)
           .map((b) => ({ id: b.id, foja: null, tipo: b.tipo, titulo: b.titulo, contenido: b.contenido ?? "", borrador: true })),
       ],
+      devolucion: Boolean(devuelto),
     }
   })()
+  // Lo que se consulta mientras se redacta (sugerencia 1.2 del 29/12): lo mismo que ya se ve del expediente.
+  const datosRedaccion = armarDatosRedaccion({
+    nombreAgente: iniciador ? `${iniciador.nombre} ${iniciador.apellido}`.trim() : (nombres[e.iniciador_id] ?? "—"),
+    fichaHref: `${base}/agentes/${e.iniciador_id}`,
+    // Si el área no ve el perfil completo (RLS), no llega el perfil y queda solo el nombre.
+    perfil: iniciador,
+    campos,
+    valores,
+    documentos,
+    etiquetas,
+    fojas: fojas
+      .filter((f) => !["pase", "presentacion", "documento"].includes(f.tipo))
+      .map((f) => ({ id: f.id, foja: f.foja, tipo: f.tipo, titulo: f.titulo, contenido: f.contenido ?? "" })),
+    antecedentes: antecedentes
+      .filter((a) => a.id !== e.id)
+      .map((a) => ({ id: a.id, numero: a.numero, nombre: a.tipo?.nombre ?? "Trámite", estado: a.estado, at: a.created_at, href: `${base}/expedientes/${a.id}` })),
+  })
   const diasLlevados = ((e.resuelto_at ? new Date(e.resuelto_at) : new Date()).getTime() - new Date(e.created_at).getTime()) / 86_400_000
   const proporcion = tipo.linea_base_dias ? Math.min(1, diasLlevados / Number(tipo.linea_base_dias)) : null
   const nombreIniciador = iniciador ? `${iniciador.nombre} ${iniciador.apellido}`.trim() : nombres[e.iniciador_id]
@@ -300,11 +365,21 @@ export function VistaExpediente({ datos: d, iniciador, certificado = null, usuar
                 {movimientos.map((m, i) => (
                   <li key={m.id} className="relative flex gap-4 pb-5 last:pb-0">
                     {i < movimientos.length - 1 && <span aria-hidden className="absolute top-3 bottom-0 left-[0.3rem] w-px bg-border" />}
-                    <span className="relative z-10 mt-1.5 size-2.5 shrink-0 rounded-full border-2 border-primary bg-background" />
+                    <span
+                      className={cn(
+                        "relative z-10 mt-1.5 size-2.5 shrink-0 rounded-full border-2 bg-background",
+                        esDevolucion(m) ? "border-amber-500" : "border-primary",
+                      )}
+                    />
                     <div className="min-w-0 flex-1 text-sm">
                       <p className="font-medium">
                         {m.desde ?? "Agente"} <span className="text-muted-foreground">→</span> {m.hacia ?? "—"}
                         {m.hacia_perfil_id && <span className="font-normal text-muted-foreground"> · {nombres[m.hacia_perfil_id]}</span>}
+                        {esDevolucion(m) && (
+                          <span className="ml-1.5 rounded-full bg-amber-500/15 px-1.5 py-px align-middle text-[0.65rem] font-semibold text-amber-800 uppercase ring-1 ring-amber-500/40 dark:text-amber-300">
+                            Devolución
+                          </span>
+                        )}
                       </p>
                       {m.motivo && <p className="text-muted-foreground">{m.motivo}</p>}
                       <p className="mt-0.5 text-xs text-muted-foreground tabular">
@@ -382,6 +457,11 @@ export function VistaExpediente({ datos: d, iniciador, certificado = null, usuar
               const area = pasos.find((x) => x.accion === "firma")?.area
               return area ? conArticulo(area) : null
             })()}
+            devolver={opcionesDevolucion(pasos, e)}
+            devuelto={devuelto ? { desde: devuelto.desde ?? null, motivo: devuelto.motivo ?? "" } : null}
+            volverA={volverA}
+            ultimasFirmadas={ultimasFirmadas}
+            datosRedaccion={datosRedaccion}
             base={base}
             demo={demo}
           />

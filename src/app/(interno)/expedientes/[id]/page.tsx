@@ -22,7 +22,7 @@ export default async function Expediente({ params }: PageProps<"/expedientes/[id
 
   const supabase = await crearClienteServidor()
   const emite = datos.tipo.emision_automatica
-  const [{ data: iniciador }, firma, { data: autorizacion }] = await Promise.all([
+  const [{ data: iniciador }, firma, { data: autorizacion }, { data: antecedentes }] = await Promise.all([
     supabase
       .from("perfiles")
       .select("nombre, apellido, legajo, reparticion, email, cuil, dependencia, categoria, fecha_ingreso, situacion_revista, liquida, liquida_al")
@@ -31,6 +31,14 @@ export default async function Expediente({ params }: PageProps<"/expedientes/[id
     firmaActiva(supabase, usuario.id),
     // Certificado de trabajo (migración 001900): si la Dirección autorizó la firma automática.
     emite ? supabase.rpc("emision_automatica_autorizada", { p_tipo: datos.tipo.codigo }) : Promise.resolve({ data: null }),
+    // Otros trámites del agente, antecedentes para quien redacta (sugerencia 1.2 del 29/12).
+    supabase
+      .from("expedientes")
+      .select("id, numero, estado, created_at, tipo:tipos_tramite!expedientes_tipo_tramite_id_fkey(nombre)")
+      .eq("iniciador_id", datos.expediente.iniciador_id)
+      .neq("id", datos.expediente.id)
+      .order("created_at", { ascending: false })
+      .limit(20),
   ])
   const certificado: DatosCertificado | null =
     emite && iniciador
@@ -54,6 +62,7 @@ export default async function Expediente({ params }: PageProps<"/expedientes/[id
     <VistaExpediente
       datos={datos}
       iniciador={iniciador}
+      antecedentes={antecedentes ?? []}
       certificado={certificado}
       usuario={{
         id: usuario.id,

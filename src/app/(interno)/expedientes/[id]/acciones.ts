@@ -10,7 +10,7 @@ import { CLAVE_FIRMA, seFirmo } from "@/lib/firma"
 import { Crudo, Dispositivo, Tinta } from "@/lib/firma-esquema"
 import { hastaDeLinea, periodo } from "@/lib/novedades"
 import { leerEmision } from "@/lib/certificado"
-import { MAXIMO_MOTIVO_AGENTE, motivoParaAgente } from "@/lib/dominio"
+import { esDevolucion, MAXIMO_MOTIVO_AGENTE, motivoParaAgente } from "@/lib/dominio"
 import { clienteAdmin } from "@/lib/supabase/admin"
 
 export type Resultado = { ok: true } | { ok: false; error: string }
@@ -54,17 +54,68 @@ export async function pasarExpediente(entrada: {
     })
     .safeParse(entrada)
   if (!datos.success) return { ok: false, error: "Datos del pase inválidos" }
-
   const supabase = await crearClienteServidor()
+  return pasarYAvisar(supabase, datos.data)
+}
+
+/**
+ * Devolver para corregir (sugerencia 2 de Capital Humano, 29/12/2026): el expediente vuelve al último paso del área
+ * elegida (migración 001500), asignado a quien lo trabajó en ese paso si sigue en el área, para que pueda editar su
+ * borrador. Lo que hay que corregir queda como providencia del pase y en el aviso.
+ */
+export async function devolverExpediente(entrada: { expedienteId: string; haciaArea: string; motivo: string }): Promise<Resultado> {
+  const datos = z
+    .object({ expedienteId: Id, haciaArea: Id, motivo: z.string().trim().min(10, "Explicá qué hay que corregir").max(2000) })
+    .safeParse(entrada)
+  if (!datos.success) return { ok: false, error: datos.error.issues[0]?.message ?? "Datos de la devolución inválidos" }
+  const supabase = await crearClienteServidor()
+  const { data: ultimo } = await supabase
+    .from("movimientos")
+    .select("desde_perfil_id")
+    .eq("expediente_id", datos.data.expedienteId)
+    .eq("desde_area_id", datos.data.haciaArea)
+    .order("created_at", { ascending: false })
+    .limit(1)
+    .maybeSingle()
+  const pase = { expedienteId: datos.data.expedienteId, haciaArea: datos.data.haciaArea, motivo: datos.data.motivo }
+  if (ultimo?.desde_perfil_id) {
+    const r = await pasarYAvisar(supabase, { ...pase, haciaPerfil: ultimo.desde_perfil_id })
+    // Si ya no está en el área, vuelve al área sin asignar.
+    if (r.ok || !/no pertenece/i.test(r.error)) return r
+  }
+  return pasarYAvisar(supabase, pase)
+}
+
+type Cliente = Awaited<ReturnType<typeof crearClienteServidor>>
+
+/** El pase y sus avisos. Si vuelve a un paso anterior es una devolución: lo dicen los avisos y al agente no le llega «avanzó». */
+async function pasarYAvisar(
+  supabase: Cliente,
+  d: { expedienteId: string; haciaArea?: string | null; haciaPerfil?: string | null; motivo?: string },
+): Promise<Resultado> {
+  const { data: antes } = await supabase.from("expedientes").select("paso_actual, area_actual_id").eq("id", d.expedienteId).maybeSingle()
   const { data: exp, error } = await supabase.rpc("pasar_expediente", {
-    p_expediente: datos.data.expedienteId,
-    p_hacia_area: datos.data.haciaArea ?? null,
-    p_hacia_perfil: datos.data.haciaPerfil ?? null,
-    p_motivo: datos.data.motivo?.trim() || null,
+    p_expediente: d.expedienteId,
+    p_hacia_area: d.haciaArea ?? null,
+    p_hacia_perfil: d.haciaPerfil ?? null,
+    p_motivo: d.motivo?.trim() || null,
   })
   if (error || !exp) return fallo(error, "No se pudo pasar el expediente")
+  const devolucion = esDevolucion({ paso_desde: antes?.paso_actual, paso_hacia: exp.paso_actual })
 
   luego(async () => {
+    if (devolucion) {
+      const { data: desde } = antes?.area_actual_id ? await supabase.from("areas").select("nombre").eq("id", antes.area_actual_id).single() : { data: null }
+      const aviso = {
+        expedienteId: exp.id,
+        titulo: exp.asignado_a ? `Te devolvieron el expediente ${exp.numero} para corregir` : `Devuelto para corregir: ${exp.numero}`,
+        cuerpo: `${desde?.nombre ? `${desde.nombre}: ` : ""}${d.motivo?.trim() || exp.asunto}`,
+        ruta: `/expedientes/${exp.id}`,
+      }
+      if (exp.asignado_a) await avisarSinFallar({ perfilId: exp.asignado_a, ...aviso })
+      else if (exp.area_actual_id) await avisarArea(exp.area_actual_id, aviso)
+      return
+    }
     const { data: area } = await supabase.from("areas").select("nombre").eq("id", exp.area_actual_id!).single()
     await avisarSinFallar({
       perfilId: exp.iniciador_id,
@@ -163,13 +214,19 @@ const Borrador = z.object({
   sentido: z.enum(["hace_lugar", "rechaza"]).optional(),
   // Resolución que no hace lugar: el motivo en pocas palabras que ve el agente (sugerencia 2.1).
   motivoAgente: z.string().trim().max(MAXIMO_MOTIVO_AGENTE).optional(),
+  // Rectificación de una foja firmada (sugerencia 2 del 29/12): la anterior queda en el expediente y vale la nueva.
+  rectificaId: Id.nullish(),
 })
 
-/** Los datos del borrador: el sentido y, si la resolución no hace lugar, el motivo para el agente. */
+/** Los datos del borrador: el sentido, el motivo para el agente si la resolución no hace lugar y la foja que rectifica. */
 function datosBorrador(d: z.infer<typeof Borrador>) {
-  if (!d.sentido) return null
+  if (!d.sentido && !d.rectificaId) return null
   const motivo = d.tipo === "resolucion" && d.sentido === "rechaza" ? d.motivoAgente?.trim() : ""
-  return { sentido: d.sentido, ...(motivo ? { motivo_agente: motivo } : {}) }
+  return {
+    ...(d.sentido ? { sentido: d.sentido } : {}),
+    ...(motivo ? { motivo_agente: motivo } : {}),
+    ...(d.rectificaId ? { rectifica_id: d.rectificaId } : {}),
+  }
 }
 
 export async function guardarBorrador(entrada: z.input<typeof Borrador>): Promise<Resultado & { id?: string }> {
@@ -186,11 +243,15 @@ export async function guardarBorrador(entrada: z.input<typeof Borrador>): Promis
   }
   const extra = datosBorrador(d)
   if (d.id) {
-    const { error } = await supabase
+    const { data, error } = await supabase
       .from("actuaciones")
       .update({ titulo: d.titulo, contenido: d.contenido, tipo: d.tipo as Enum<"tipo_actuacion">, ...(extra ? { datos: extra } : {}) })
       .eq("id", d.id)
-    return error ? fallo(error, "No se pudo guardar") : { ok: true, id: d.id }
+      .select("id")
+    if (error) return fallo(error, "No se pudo guardar")
+    // Si RLS no deja editarlo no hay error: no se actualiza ninguna fila.
+    if (!data?.length) return { ok: false, error: "No se guardó: el borrador lo edita quien lo hizo, mientras el expediente esté en su área" }
+    return { ok: true, id: d.id }
   }
 
   const { data, error } = await supabase

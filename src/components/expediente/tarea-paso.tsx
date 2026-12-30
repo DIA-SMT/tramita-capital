@@ -20,6 +20,7 @@ import {
   PenLine,
   Sparkles,
   Stamp,
+  Trash2,
   Undo2,
   Wand2,
 } from "lucide-react"
@@ -81,7 +82,13 @@ export function TareaDelPaso({
   alObservar,
   alEditar,
   alVer,
+  alRectificar,
+  alDescartar,
   firmaEn = null,
+  devuelto = null,
+  volverA = null,
+  alVolver,
+  devolver = null,
   cierreSinResolucion = false,
   sentido = null,
   forma = null,
@@ -115,6 +122,17 @@ export function TareaDelPaso({
   alVer?: (tipo: Enum<"tipo_actuacion">) => void
   /** Área que firma la resolución en el circuito (la Dirección): la nombra el proyecto guardado. */
   firmaEn?: string | null
+  /** Rectificar un documento ya firmado: uno nuevo que parte de su texto (sugerencia 2 del 29/12). */
+  alRectificar?: (nombre: string, tipo: Enum<"tipo_actuacion">) => void
+  /** Descartar el borrador propio de ese tipo (una rectificación que no va). */
+  alDescartar?: (tipo: Enum<"tipo_actuacion">) => void
+  /** Llegó devuelto para corregir. */
+  devuelto?: { desde: string | null; motivo: string } | null
+  /** Corregido, puede volver directo a quien lo devolvió. */
+  volverA?: { nombre: string } | null
+  alVolver?: (resumen: string) => void
+  /** «Devolver para corregir» a un área anterior (el diálogo lo arma el panel). */
+  devolver?: React.ReactNode
   /** Último paso de un trámite que termina sin resolución: el área lo cierra con la constancia de lo hecho. */
   cierreSinResolucion?: boolean
   /** En los pasos posteriores a la firma, cómo resolvió la resolución: si no hizo lugar, no hay novedad ni carga que hacer. */
@@ -139,7 +157,11 @@ export function TareaDelPaso({
     // hecho, pero se sigue editando hasta pasarlo; con datos [COMPLETAR] no se puede firmar, así que no deja pasar.
     const proyecto = forma.tipo === "ia" && forma.documento === "resolucion" && borrador ? borrador : null
     const incompleto = borrador?.incompleto ?? false
-    return { nombre: g, estado, ok: estado === "listo" && !(proyecto && incompleto), forma, incompleto, proyecto }
+    // Ya firmado: se puede rectificar con un documento nuevo. Si hay un borrador del mismo tipo, es la rectificación:
+    // hasta firmarla (o descartarla) no deja pasar.
+    const firmado = forma.tipo === "ia" && !proyecto && estado === "listo" && fojas.some((f) => f.tipo === forma.documento && f.firmada)
+    const rectificando = firmado && borrador ? borrador : null
+    return { nombre: g, estado, ok: estado === "listo" && !(proyecto && incompleto) && !rectificando, forma, incompleto, proyecto, firmado, rectificando }
   })
 
   const controlesAplicables = corresponde.filter(Boolean).length
@@ -180,6 +202,12 @@ export function TareaDelPaso({
       .filter(Boolean)
       .join(" ")
     alPasar(resumen)
+  }
+
+  /** Corregido lo devuelto, vuelve directo a quien lo devolvió, con lo que se corrigió como providencia. */
+  function volver() {
+    const corregido = generar.filter((g) => g.ok && g.forma.tipo !== "automatico").map((g) => g.nombre)
+    alVolver?.(["Corregido según la devolución.", corregido.length ? `Se revisó: ${corregido.join("; ")}.` : ""].filter(Boolean).join(" "))
   }
 
   const cerrar = !siguiente && cierreSinResolucion
@@ -318,9 +346,13 @@ export function TareaDelPaso({
                     ? g.proyecto.propio
                       ? { etiqueta: g.incompleto ? "Completar" : "Editar", icono: PenLine, principal: false, al: () => alEditar?.(g.proyecto!.tipo) }
                       : { etiqueta: "Ver", icono: Eye, principal: false, al: () => alVer?.(g.proyecto!.tipo) }
-                    : !g.ok && g.forma.tipo !== "automatico"
-                      ? { ...botonDe(g), al: () => alGenerar(g.nombre, g.forma) }
-                      : null
+                    : g.rectificando
+                      ? { ...botonDe({ ...g, estado: "borrador" }), al: () => alGenerar(g.nombre, g.forma) }
+                      : !g.ok && g.forma.tipo !== "automatico"
+                        ? { ...botonDe(g), al: () => alGenerar(g.nombre, g.forma) }
+                        : null
+                // Lo ya firmado se rectifica con un documento nuevo; la acción queda discreta.
+                const rectificable = activo && g.firmado && !g.rectificando && alRectificar && g.forma.tipo === "ia" ? g.forma.documento : null
                 // El certificado se emite después de controlar en Civitas y de adjuntar el PDF que firma (migración 002300).
                 const esperaControles = g.forma.tipo === "certificado" && faltanControles > 0
                 const esperaAdjunto = g.forma.tipo === "certificado" && generar.some((o) => o.forma.tipo === "adjunto" && !o.ok)
@@ -329,7 +361,7 @@ export function TareaDelPaso({
                     <span className="mt-0.5">
                       {g.ok ? (
                         <CheckCircle2 className="size-4 shrink-0 text-emerald-600" />
-                      ) : g.estado === "borrador" || (g.proyecto && g.incompleto) ? (
+                      ) : g.estado === "borrador" || (g.proyecto && g.incompleto) || g.rectificando ? (
                         <CircleDashed className="size-4 shrink-0 text-amber-600" />
                       ) : (
                         <Circle className="size-4 shrink-0 text-muted-foreground/50" />
@@ -340,6 +372,11 @@ export function TareaDelPaso({
                       {g.estado === "borrador" && (
                         <span className="block text-xs text-amber-700 dark:text-amber-300">
                           {g.incompleto ? "Borrador con datos para completar" : "Borrador listo para firmar"}
+                        </span>
+                      )}
+                      {g.rectificando && (
+                        <span className="block text-xs text-amber-700 dark:text-amber-300">
+                          Rectificación en borrador: {g.incompleto ? "completala y firmala" : "firmala"} o descartala. La anterior queda en el expediente.
                         </span>
                       )}
                       {g.proyecto &&
@@ -369,6 +406,31 @@ export function TareaDelPaso({
                         <accion.icono /> {accion.etiqueta}
                       </Button>
                     )}
+                    {g.rectificando?.propio && activo && alDescartar && (
+                      <Button
+                        size="icon-xs"
+                        variant="ghost"
+                        onClick={() => alDescartar(g.rectificando!.tipo)}
+                        disabled={pendiente}
+                        aria-label="Descartar la rectificación"
+                        title="Descartar la rectificación"
+                        className="shrink-0 text-muted-foreground"
+                      >
+                        <Trash2 />
+                      </Button>
+                    )}
+                    {rectificable && (
+                      <Button
+                        size="xs"
+                        variant="ghost"
+                        onClick={() => alRectificar?.(g.nombre, rectificable)}
+                        disabled={pendiente}
+                        className="shrink-0 text-muted-foreground"
+                        title="Agrega un documento nuevo que parte de este texto; el anterior queda en el expediente"
+                      >
+                        <PenLine /> Rectificar
+                      </Button>
+                    )}
                   </li>
                 )
               })}
@@ -392,7 +454,7 @@ export function TareaDelPaso({
                   Te falta:{" "}
                   {[
                     faltanControles > 0 ? `${faltanControles} ${faltanControles === 1 ? "control" : "controles"}` : null,
-                    ...faltanGenerar.map((g) => g.nombre.toLowerCase()),
+                    ...faltanGenerar.map((g) => (g.rectificando ? `firmar o descartar la rectificación (${g.nombre.toLowerCase()})` : g.nombre.toLowerCase())),
                   ]
                     .filter(Boolean)
                     .join(", ")}
@@ -410,10 +472,25 @@ export function TareaDelPaso({
                   {paso.destino_final ?? "notificación al agente y archivo"}.
                 </p>
               )}
-              {paso.permite_subsanacion && (
-                <Button size="sm" variant="ghost" onClick={alObservar} className="mt-1 -ml-2 text-muted-foreground">
-                  <Undo2 /> Falta algo del agente: devolvérselo
-                </Button>
+              {devuelto && volverA && alVolver && (
+                <div className="mt-3 rounded-xl border border-amber-500/30 bg-amber-500/5 p-3">
+                  <Button variant="outline" size="sm" onClick={volver} disabled={!listoParaPasar || pendiente} className="h-auto min-h-8 w-full py-1.5 whitespace-normal">
+                    <Undo2 className="-scale-x-100" /> Volver directo a {volverA.nombre}
+                  </Button>
+                  <p className="mt-1.5 text-xs text-muted-foreground">
+                    Si lo que corregiste no cambia lo que hicieron las oficinas siguientes. Si las cambia, pasalo por el circuito.
+                  </p>
+                </div>
+              )}
+              {(paso.permite_subsanacion || devolver) && (
+                <div className="mt-1 flex flex-col items-start">
+                  {paso.permite_subsanacion && (
+                    <Button size="sm" variant="ghost" onClick={alObservar} className="-ml-2 text-muted-foreground">
+                      <Undo2 /> Falta algo del agente: devolvérselo
+                    </Button>
+                  )}
+                  {devolver}
+                </div>
               )}
             </>
           ) : (

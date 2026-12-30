@@ -5,7 +5,7 @@ import { BloqueFirma } from "@/components/firma/bloque-firma"
 import { Markdown } from "@/components/markdown"
 import { Membrete } from "@/components/marca"
 import { CroquisRecorrido } from "@/components/recorrido"
-import { ESTADOS, fechaCorta, fechaHora, leerDatos, leerFormulario, nombreCompleto, TIPOS_ACTUACION } from "@/lib/dominio"
+import { ESTADOS, fechaCorta, fechaHora, leerDatos, leerFormulario, nombreCompleto, rectificaA, TIPOS_ACTUACION } from "@/lib/dominio"
 import type { ExpedienteCompleto } from "@/lib/expedientes"
 import { codigoLegible, codigoVerificacion, leerSello, urlImagenFirma } from "@/lib/firma"
 import { cn } from "@/lib/utils"
@@ -46,6 +46,9 @@ export function CopiaExpediente({
   const agente = iniciador ? nombreCompleto(iniciador) : (d.nombres[e.iniciador_id] ?? "—")
   const campos = leerFormulario(d.tipo.formulario)
   const valores = leerDatos(e.datos)
+  // Rectificaciones después de una devolución (sugerencia 2 del 29/12): la foja anterior sigue, y se aclara cuál vale.
+  const numeroDe = new Map(d.fojas.map((f) => [f.id, f.foja]))
+  const rectificadaPor = new Map(d.fojas.flatMap((f) => (rectificaA(f.datos) ? [[rectificaA(f.datos)!, f.foja] as const] : [])))
   const hoja = "papel mx-auto w-full max-w-[210mm] rounded-xl px-6 py-8 shadow-xl shadow-primary/5 sm:px-[18mm] sm:py-[14mm] print:max-w-none print:rounded-none print:px-0 print:py-0 print:shadow-none"
 
   return (
@@ -110,6 +113,7 @@ export function CopiaExpediente({
                       {f.titulo}
                     </a>
                     <span className="text-[var(--muted-foreground)]"> · {TIPOS_ACTUACION[f.tipo]}</span>
+                    {rectificadaPor.has(f.id) && <span className="text-[var(--muted-foreground)]"> · rectificada por la foja {rectificadaPor.get(f.id)}</span>}
                   </td>
                   <td className="hidden py-1.5 pr-2 text-[var(--muted-foreground)] sm:table-cell">{f.area ?? "Agente"}</td>
                   <td className="py-1.5 text-right tabular">{f.firmada_at ? fechaCorta(f.firmada_at) : "—"}</td>
@@ -159,6 +163,12 @@ export function CopiaExpediente({
                 </span>
               </div>
               <h2 className="mt-2 text-base font-semibold">{f.titulo}</h2>
+              {rectificaA(f.datos) && numeroDe.has(rectificaA(f.datos)!) && (
+                <p className="mt-1 text-xs text-[var(--muted-foreground)]">Rectifica la foja {numeroDe.get(rectificaA(f.datos)!)}.</p>
+              )}
+              {rectificadaPor.has(f.id) && (
+                <p className="mt-1 text-xs font-medium text-amber-700">Rectificada por la foja {rectificadaPor.get(f.id)}: vale esa.</p>
+              )}
               <div className="mt-3">
                 <Markdown oficial>{f.contenido}</Markdown>
               </div>

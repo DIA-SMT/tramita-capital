@@ -8,7 +8,7 @@ import type { Fila } from "@/lib/database.types"
 import { fechaCorta, reemplazados } from "@/lib/dominio"
 import { cn } from "@/lib/utils"
 
-type Documento = Pick<Fila<"documentos">, "id" | "nombre_archivo" | "mime_type" | "tamano_bytes" | "created_at" | "requisito_clave"> & {
+export type DocumentoLista = Pick<Fila<"documentos">, "id" | "nombre_archivo" | "mime_type" | "tamano_bytes" | "created_at" | "requisito_clave"> & {
   reemplaza_id?: string | null
 }
 
@@ -23,11 +23,11 @@ export function ListaDocumentos({
   etiquetas = {},
   demo = false,
 }: {
-  documentos: Documento[]
+  documentos: DocumentoLista[]
   etiquetas?: Record<string, string>
   demo?: boolean
 }) {
-  const [abierto, setAbierto] = useState<Documento | null>(null)
+  const [abierto, setAbierto] = useState<DocumentoLista | null>(null)
 
   if (documentos.length === 0) {
     return <p className="py-6 text-center text-sm text-muted-foreground">Sin documentos adjuntos.</p>

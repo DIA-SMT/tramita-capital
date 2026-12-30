@@ -106,7 +106,7 @@ export async function cargarDatosAsistente(supabase: Cliente, perfilId: string, 
         supabase.from("pasos_circuito").select("tipo_tramite_id, orden, nombre, accion, area_id, controles").in("tipo_tramite_id", tipos),
         supabase
           .from("actuaciones")
-          .select("expediente_id, foja, tipo, titulo, contenido, firmada_at, datos")
+          .select("id, expediente_id, foja, tipo, titulo, contenido, firmada_at, datos")
           .in("expediente_id", ids)
           .eq("estado", "firmada"),
         supabase.from("documentos").select("expediente_id, requisito_clave").in("expediente_id", ids),

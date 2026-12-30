@@ -14,6 +14,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { Textarea } from "@/components/ui/textarea"
 import { Markdown, MARCADOR_COMPLETAR } from "@/components/markdown"
 import type { Firmante } from "@/components/expediente/dialogo-firma"
+import { PanelDatosRedaccion, type DatosRedaccion } from "@/components/expediente/datos-redaccion"
 import { MAXIMO_MOTIVO_AGENTE } from "@/lib/dominio"
 import { cn } from "@/lib/utils"
 import { firmarActuacion, guardarBorrador } from "./acciones"
@@ -29,7 +30,7 @@ export const ETIQUETAS_DOCUMENTO: Record<TipoDocumento, string> = {
 }
 
 export type Sentido = "hace_lugar" | "rechaza"
-export type BorradorInicial = { id: string; tipo: TipoDocumento; titulo: string; contenido: string; sentido?: Sentido; motivoAgente?: string }
+export type BorradorInicial = { id: string; tipo: TipoDocumento; titulo: string; contenido: string; sentido?: Sentido; motivoAgente?: string; rectificaId?: string }
 
 const MARCADOR = MARCADOR_COMPLETAR
 
@@ -103,6 +104,9 @@ export function Redactor({
   firmante,
   firmaEn = null,
   enLaTarea,
+  rectificaId,
+  indicacionesIniciales = "",
+  datos,
   demo = false,
 }: {
   abierto: boolean
@@ -122,6 +126,12 @@ export function Redactor({
   firmaEn?: string | null
   /** Si ese tipo de documento se retoma desde la tarea del paso (y no desde «Borradores en preparación»). */
   enLaTarea?: (tipo: TipoDocumento) => boolean
+  /** Rectificación: la foja firmada que corrige este documento (queda anotada en los dos). */
+  rectificaId?: string
+  /** Indicaciones para la IA con las que abre (en una rectificación, lo que pidió quien lo devolvió). */
+  indicacionesIniciales?: string
+  /** Datos del agente y del trámite para consultar mientras se redacta (sugerencia 1.2 del 29/12). */
+  datos?: DatosRedaccion | null
   demo?: boolean
 }) {
   const router = useRouter()
@@ -133,12 +143,13 @@ export function Redactor({
   const [motivoAgente, setMotivoAgente] = useState(inicial?.motivoAgente ?? "")
   const pideMotivo = tipo === "resolucion" && sentido === "rechaza"
   const [texto, setTexto] = useState(inicial?.contenido ?? textoSugerido ?? "")
-  const [indicaciones, setIndicaciones] = useState("")
+  const [indicaciones, setIndicaciones] = useState(indicacionesIniciales)
   const [generando, setGenerando] = useState(false)
   const [generacionId, setGeneracionId] = useState<string | null>(null)
   const [guardando, setGuardando] = useState<"borrador" | "firma" | null>(null)
   const [revisado, setRevisado] = useState(false)
   const [pestana, setPestana] = useState("editar")
+  const [izquierda, setIzquierda] = useState<"documento" | "datos">("documento")
   const cancelador = useRef<AbortController | null>(null)
   const [etapaEspera, setEtapaEspera] = useState(0)
 
@@ -270,6 +281,7 @@ export function Redactor({
       iaGeneracionId: inicial ? undefined : generacionId,
       sentido: conSentido ? sentido : undefined,
       motivoAgente: pideMotivo ? motivoAgente.trim() : undefined,
+      rectificaId: inicial?.rectificaId ?? rectificaId ?? null,
     })
     if (!r.ok || !r.id) {
       setGuardando(null)
@@ -349,13 +361,38 @@ export function Redactor({
         <DialogHeader className="border-b p-5">
           <DialogTitle className="flex items-center gap-2">
             <PenLine className="size-4 text-primary" />{" "}
-            {proyecto ? (inicial ? "Editar el proyecto de resolución" : "Proyecto de resolución") : inicial ? "Editar borrador" : "Nueva actuación"}
+            {proyecto ? (inicial ? "Editar el proyecto de resolución" : "Proyecto de resolución") : inicial?.rectificaId || rectificaId ? "Rectificación" : inicial ? "Editar borrador" : "Nueva actuación"}
           </DialogTitle>
           <DialogDescription>La IA usa los datos del expediente y los modelos del área. Vos revisás, corregís y decidís.</DialogDescription>
         </DialogHeader>
 
-        <div className="grid min-h-0 flex-1 grid-cols-1 overflow-hidden md:grid-cols-[17rem_1fr]">
-          <div className="space-y-4 overflow-y-auto border-b p-5 md:border-r md:border-b-0">
+        <div className={cn("grid min-h-0 flex-1 grid-cols-1 overflow-hidden", izquierda === "datos" ? "md:grid-cols-[22rem_1fr]" : "md:grid-cols-[17rem_1fr]")}>
+          <div className="max-h-[40svh] space-y-4 overflow-y-auto border-b p-5 md:max-h-none md:border-r md:border-b-0">
+            {/* Sugerencia 1.2 de Capital Humano: los datos del agente y del trámite, a la vista mientras se redacta. */}
+            {datos && (
+              <div className="grid grid-cols-2 gap-1 rounded-lg bg-muted p-1" role="tablist" aria-label="Panel del editor">
+                {([
+                  ["documento", "Documento"],
+                  ["datos", "Datos"],
+                ] as const).map(([v, e]) => (
+                  <button
+                    key={v}
+                    type="button"
+                    role="tab"
+                    aria-selected={izquierda === v}
+                    onClick={() => setIzquierda(v)}
+                    className={cn(
+                      "rounded-md px-2 py-1.5 text-sm font-medium text-muted-foreground transition-colors",
+                      izquierda === v && "bg-background text-foreground shadow-sm",
+                    )}
+                  >
+                    {e}
+                  </button>
+                ))}
+              </div>
+            )}
+            {datos && izquierda === "datos" && <PanelDatosRedaccion datos={datos} demo={demo} />}
+            <div className={cn("space-y-4", izquierda === "datos" && "hidden")}>
             <div className="grid gap-2">
               <Label>Tipo de documento</Label>
               <Select
@@ -475,6 +512,7 @@ export function Redactor({
                 </ol>
               </div>
             )}
+            </div>
           </div>
 
           <div className="flex min-h-0 flex-col p-5">
