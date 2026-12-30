@@ -628,6 +628,50 @@ export const EXPEDIENTES: Record<string, ExpedienteCompleto> = {
       { nombre: "diploma-isev.pdf", requisito: "diploma", kb: 845, hace: 72 },
     ],
   }),
+  // Paso 3: Bonificaciones ya guardó el proyecto de resolución; lo edita desde la tarea hasta pasarlo (sugerencia 1.1 del 29/12).
+  "demo-proyecto": armar({
+    id: "demo-proyecto",
+    numero: "CH-2026-000026",
+    codigo: "BONIF-TIT-SEC",
+    asunto: "Adicional por título secundario",
+    iniciador: "ana",
+    datos: { nivel_titulo: "Secundario", institucion: "Escuela Normal Juan Bautista Alberdi", fecha_egreso: "2009-12-04" },
+    estado: "en_tramite",
+    prioridad: "normal",
+    paso: 3,
+    asignado: "sofia",
+    creadoHace: 96,
+    venceEn: 26,
+    fojas: [
+      ["presentacion", "Presentación: Adicional por título secundario", presentacion([["Tipo de título", "Secundario"], ["Institución", "Escuela Normal Juan Bautista Alberdi"]], "Adicional por título secundario"), "ana", 96, null],
+      ["documento", "Documentación acompañada", adjuntos([["analitico-enjba.pdf", "Certificado analítico"]]), "ana", 96, null],
+      ["pase", "Pase a Asesoría Legal", PASE_TITULO("la Escuela Normal Juan Bautista Alberdi"), "sofia", 80, "BONIF"],
+      [
+        "dictamen",
+        "Dictamen",
+        "**I. ANTECEDENTES**\nLa agente Ana Paz solicita el adicional por título secundario (Bachiller).\n\n**II. ANÁLISIS**\nObra el certificado analítico (fs. 2) y la verificación del título del Área Bonificaciones. Corresponde el 17,5 % de la categoría de revista.\n\n**III. CONCLUSIÓN**\nSe aconseja hacer lugar a lo solicitado a partir de octubre de 2026.",
+        "ines",
+        30,
+        "DICT",
+        true,
+        { firma: { tipo: "electronica", aclaracion: "Inés Vidal", cargo: "Asesoría Legal" } },
+      ],
+      ["pase", "Pase a Área Bonificaciones", "Con dictamen favorable.", "ines", 28, "DICT"],
+    ],
+    borradores: [
+      {
+        tipo: "resolucion",
+        titulo: "Resolución: adicional por título secundario",
+        contenido:
+          "RESOLUCIÓN N.º {{numero_resolucion}}\nMunicipalidad de San Miguel de Tucumán · Dirección de Capital Humano · Área Bonificaciones\nSan Miguel de Tucumán, {{fecha_resolucion}}\n\n**VISTO:**\nEl Expediente N.º CH-2026-000026, por el cual la agente Ana Paz, afiliada N.º 10234, con prestación de servicios en la Secretaría de Obras Públicas, solicita el pago del adicional por Título Secundario de Bachiller; y\n\n**CONSIDERANDO:**\nQue a fs. 1, obra solicitud de pago del adicional por título efectuada por la agente;\nQue a fs. 2, obra copia certificada del certificado analítico de estudios secundarios;\nQue a fs. 4, obra dictamen de Asesoría Legal de la Dirección de Capital Humano, aconsejando hacer lugar al pago del adicional;\n\nPor lo expuesto, y en virtud de lo establecido por la Ordenanza N.º 3537/04;\n\n**LA DIRECTORA DE CAPITAL HUMANO**\n**R E S U E L V E:**\n\n**Artículo 1º:** Hacer lugar al pedido y otorgar a la agente Ana Paz, afiliada N.º 10234, el pago del adicional por Título Secundario de Bachiller, con porcentaje del 17,5 % de la categoría de revista, a partir de octubre de 2026.\n\n**Artículo 2º:** Registrar la presente Resolución en el Registro de Resoluciones de la Dirección de Capital Humano.\n\n**Artículo 3º:** Notificar a la agente por medio del sistema de expedientes electrónicos. Notificada, archívese.",
+        autor: "sofia",
+        ia: true,
+        hace: 2,
+        sentido: "hace_lugar",
+      },
+    ],
+    documentos: [{ nombre: "analitico-enjba.pdf", requisito: "certificado_analitico", kb: 365, hace: 96 }],
+  }),
   // Paso 4: la Dirección firma; número y fecha se asignan al firmar.
   "demo-firma": armar({
     id: "demo-firma",
@@ -1411,6 +1455,7 @@ export const FIRMA_DEMO = { aclaracion: "Laura Campos", cargo: "Directora de Cap
 export const ROL_SUGERIDO: Record<string, RolDemo> = {
   "demo-titulo": "bonificaciones",
   "demo-dictamen": "dictamenes",
+  "demo-proyecto": "bonificaciones",
   "demo-firma": "direccion",
   "demo-firma-2": "direccion",
   "demo-cierre": "bonificaciones",

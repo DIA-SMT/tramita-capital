@@ -10,6 +10,7 @@ import {
   CheckCircle2,
   Circle,
   CircleDashed,
+  Eye,
   FileCheck2,
   FileWarning,
   Hand,
@@ -78,6 +79,9 @@ export function TareaDelPaso({
   alGenerar,
   alPasar,
   alObservar,
+  alEditar,
+  alVer,
+  firmaEn = null,
   cierreSinResolucion = false,
   sentido = null,
   forma = null,
@@ -90,7 +94,7 @@ export function TareaDelPaso({
   etiquetasRequisitos: Record<string, string>
   hechos?: ControlesHechos
   /** Borradores en preparación de este expediente, para decir si falta completarlos o ya se pueden firmar. */
-  borradores?: { tipo: Enum<"tipo_actuacion">; incompleto: boolean }[]
+  borradores?: { tipo: Enum<"tipo_actuacion">; incompleto: boolean; propio?: boolean; autor?: string }[]
   /** El área que tiene el expediente, abierto (puede tomarlo). */
   puedeActuar: boolean
   /** Lo tiene asignado quien está mirando: recién ahí se trabaja. */
@@ -105,6 +109,12 @@ export function TareaDelPaso({
   /** Pasa al paso siguiente; recibe un resumen de lo hecho para la providencia del pase. */
   alPasar: (resumen: string) => void
   alObservar: () => void
+  /** Retoma el borrador propio de ese tipo en el editor (el proyecto de resolución guardado, sugerencia 1.1 del 29/12). */
+  alEditar?: (tipo: Enum<"tipo_actuacion">) => void
+  /** Muestra el borrador de ese tipo que preparó otra persona. */
+  alVer?: (tipo: Enum<"tipo_actuacion">) => void
+  /** Área que firma la resolución en el circuito (la Dirección): la nombra el proyecto guardado. */
+  firmaEn?: string | null
   /** Último paso de un trámite que termina sin resolución: el área lo cierra con la constancia de lo hecho. */
   cierreSinResolucion?: boolean
   /** En los pasos posteriores a la firma, cómo resolvió la resolución: si no hizo lugar, no hay novedad ni carga que hacer. */
@@ -125,7 +135,11 @@ export function TareaDelPaso({
     const estado = estadoDocumento(g, presente)
     const forma = formaDeGenerar(g)
     const borrador = forma.tipo === "ia" ? borradores.find((b) => b.tipo === forma.documento) : undefined
-    return { nombre: g, estado, ok: estado === "listo", forma, incompleto: borrador?.incompleto ?? false }
+    // El proyecto de resolución es un borrador por definición: lo firma otra área en el paso de firma. Guardado, ya está
+    // hecho, pero se sigue editando hasta pasarlo; con datos [COMPLETAR] no se puede firmar, así que no deja pasar.
+    const proyecto = forma.tipo === "ia" && forma.documento === "resolucion" && borrador ? borrador : null
+    const incompleto = borrador?.incompleto ?? false
+    return { nombre: g, estado, ok: estado === "listo" && !(proyecto && incompleto), forma, incompleto, proyecto }
   })
 
   const controlesAplicables = corresponde.filter(Boolean).length
@@ -298,7 +312,15 @@ export function TareaDelPaso({
           >
             <ul className="space-y-2">
               {generar.map((g) => {
-                const accion = !g.ok && activo && g.forma.tipo !== "automatico" ? botonDe(g) : null
+                const accion = !activo
+                  ? null
+                  : g.proyecto
+                    ? g.proyecto.propio
+                      ? { etiqueta: g.incompleto ? "Completar" : "Editar", icono: PenLine, principal: false, al: () => alEditar?.(g.proyecto!.tipo) }
+                      : { etiqueta: "Ver", icono: Eye, principal: false, al: () => alVer?.(g.proyecto!.tipo) }
+                    : !g.ok && g.forma.tipo !== "automatico"
+                      ? { ...botonDe(g), al: () => alGenerar(g.nombre, g.forma) }
+                      : null
                 // El certificado se emite después de controlar en Civitas y de adjuntar el PDF que firma (migración 002300).
                 const esperaControles = g.forma.tipo === "certificado" && faltanControles > 0
                 const esperaAdjunto = g.forma.tipo === "certificado" && generar.some((o) => o.forma.tipo === "adjunto" && !o.ok)
@@ -307,7 +329,7 @@ export function TareaDelPaso({
                     <span className="mt-0.5">
                       {g.ok ? (
                         <CheckCircle2 className="size-4 shrink-0 text-emerald-600" />
-                      ) : g.estado === "borrador" ? (
+                      ) : g.estado === "borrador" || (g.proyecto && g.incompleto) ? (
                         <CircleDashed className="size-4 shrink-0 text-amber-600" />
                       ) : (
                         <Circle className="size-4 shrink-0 text-muted-foreground/50" />
@@ -320,6 +342,15 @@ export function TareaDelPaso({
                           {g.incompleto ? "Borrador con datos para completar" : "Borrador listo para firmar"}
                         </span>
                       )}
+                      {g.proyecto &&
+                        (g.incompleto ? (
+                          <span className="block text-xs text-amber-700 dark:text-amber-300">Guardado con datos [COMPLETAR]: completalos antes de pasarlo</span>
+                        ) : (
+                          <span className="block text-xs text-muted-foreground">
+                            Guardado: lo firma {firmaEn ?? "la Dirección"}.{" "}
+                            {g.proyecto.propio ? "Lo podés editar hasta pasarlo." : `Lo preparó ${g.proyecto.autor ?? "otra persona del área"}.`}
+                          </span>
+                        ))}
                       {g.forma.tipo === "adjunto" && !g.ok && <span className="block text-xs text-muted-foreground">Se adjunta desde {g.forma.origen}</span>}
                       {g.forma.tipo === "automatico" && <span className="block text-xs text-muted-foreground">{g.forma.etiqueta}</span>}
                       {accion && esperaControles && <span className="block text-xs text-muted-foreground">Primero tildá el control de Civitas</span>}
@@ -331,7 +362,7 @@ export function TareaDelPaso({
                       <Button
                         size="xs"
                         variant={accion.principal ? "default" : "outline"}
-                        onClick={() => alGenerar(g.nombre, g.forma)}
+                        onClick={accion.al}
                         disabled={esperaControles || esperaAdjunto || pendiente}
                         className="shrink-0"
                       >

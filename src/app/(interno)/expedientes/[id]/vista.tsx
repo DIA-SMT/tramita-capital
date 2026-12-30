@@ -20,7 +20,7 @@ import { VinculoRecurso } from "@/components/expediente/reconsideracion"
 import type { ControlesHechos } from "@/components/expediente/tarea-paso"
 import type { Sentido } from "@/lib/relevamiento"
 import type { Enum, Json } from "@/lib/database.types"
-import { ESTADOS_ACTIVOS, fechaCorta, fechaHora, haceCuanto, leerDatos, leerFormulario, leerRequisitos, motivoParaAgente, reemplazados, ROLES, todosLosRequisitos, valoresDelTramite } from "@/lib/dominio"
+import { conArticulo, ESTADOS_ACTIVOS, fechaCorta, fechaHora, haceCuanto, leerDatos, leerFormulario, leerRequisitos, motivoParaAgente, reemplazados, ROLES, todosLosRequisitos, valoresDelTramite } from "@/lib/dominio"
 import type { ExpedienteCompleto } from "@/lib/expedientes"
 import type { DatosCertificado } from "@/lib/certificado"
 import { propuestaNovedad, sinRegistrar } from "@/lib/novedades"
@@ -378,6 +378,10 @@ export function VistaExpediente({ datos: d, iniciador, certificado = null, usuar
               .filter((x) => !viejos.has(x.id) && (!x.subido_por || x.subido_por === e.iniciador_id))
               .map((x) => ({ id: x.id, nombre_archivo: x.nombre_archivo, etiqueta: x.requisito_clave ? (etiquetas[x.requisito_clave] ?? x.requisito_clave) : "Documento adjunto" }))}
             firmaRegistrada={usuario.firma ?? null}
+            firmaEn={(() => {
+              const area = pasos.find((x) => x.accion === "firma")?.area
+              return area ? conArticulo(area) : null
+            })()}
             base={base}
             demo={demo}
           />

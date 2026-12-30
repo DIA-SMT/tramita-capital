@@ -101,6 +101,8 @@ export function Redactor({
   alFirmarConDialogo,
   textoSugerido,
   firmante,
+  firmaEn = null,
+  enLaTarea,
   demo = false,
 }: {
   abierto: boolean
@@ -116,6 +118,10 @@ export function Redactor({
   alFirmarConDialogo?: (b: { id: string; tipo: TipoDocumento; titulo: string; contenido: string; generada_por_ia: boolean; sentido?: Sentido }) => void
   textoSugerido?: string
   firmante: Firmante
+  /** Área que firma la resolución en el circuito: quien no la firma guarda el proyecto para ella. */
+  firmaEn?: string | null
+  /** Si ese tipo de documento se retoma desde la tarea del paso (y no desde «Borradores en preparación»). */
+  enLaTarea?: (tipo: TipoDocumento) => boolean
   demo?: boolean
 }) {
   const router = useRouter()
@@ -151,6 +157,9 @@ export function Redactor({
 
   const pendientes = useMemo(() => [...texto.matchAll(MARCADOR)].map((m) => ({ texto: m[0], indice: m.index ?? 0 })), [texto])
   const firmable = puedeFirmar(tipo)
+  // Quien no firma resoluciones prepara el proyecto: guardarlo es terminarlo, y lo firma la Dirección (sugerencia 1.1 del 29/12).
+  const proyecto = tipo === "resolucion" && !firmable
+  const quienFirma = firmaEn ?? "la Dirección"
 
   /** Lleva al dato a completar en el texto, seleccionado para escribir encima. */
   function irAMarcador(indice: number, largo: number) {
@@ -247,7 +256,7 @@ export function Redactor({
     }
     if (demo) {
       await new Promise((r) => setTimeout(r, 600))
-      toast.success(firmar ? `Vista previa: ${ETIQUETAS_DOCUMENTO[tipo].toLowerCase()} firmada y foliada` : "Vista previa: borrador guardado")
+      toast.success(firmar ? `Vista previa: ${ETIQUETAS_DOCUMENTO[tipo].toLowerCase()} firmada y foliada` : proyecto ? "Vista previa: proyecto guardado" : "Vista previa: borrador guardado")
       setGuardando(null)
       alCerrar()
       return
@@ -285,8 +294,12 @@ export function Redactor({
         return
       }
       toast.success(`${ETIQUETAS_DOCUMENTO[tipo]} firmada e incorporada al expediente`)
+    } else if (proyecto) {
+      toast.success("Proyecto guardado", { description: `Lo podés seguir editando desde la tarea del paso hasta pasarlo. Lo firma ${quienFirma}.` })
     } else {
-      toast.success("Borrador guardado", { description: "Lo ves en “Borradores en preparación”." })
+      toast.success("Borrador guardado", {
+        description: enLaTarea?.(tipo) ? "Lo retomás desde la tarea del paso." : "Lo ves en “Borradores en preparación”.",
+      })
     }
     setGuardando(null)
     router.refresh()
@@ -335,7 +348,8 @@ export function Redactor({
       <DialogContent className="flex max-h-[94svh] flex-col gap-0 p-0 sm:max-w-[min(72rem,calc(100%-2rem))]">
         <DialogHeader className="border-b p-5">
           <DialogTitle className="flex items-center gap-2">
-            <PenLine className="size-4 text-primary" /> {inicial ? "Editar borrador" : "Nueva actuación"}
+            <PenLine className="size-4 text-primary" />{" "}
+            {proyecto ? (inicial ? "Editar el proyecto de resolución" : "Proyecto de resolución") : inicial ? "Editar borrador" : "Nueva actuación"}
           </DialogTitle>
           <DialogDescription>La IA usa los datos del expediente y los modelos del área. Vos revisás, corregís y decidís.</DialogDescription>
         </DialogHeader>
@@ -516,12 +530,16 @@ export function Redactor({
                   : `Revisé el documento y lo firmo como ${firmante.nombre} (${firmante.rol.toLowerCase()}, ${firmante.area}).`}
               </Label>
             </div>
+          ) : proyecto ? (
+            <p className="text-xs text-muted-foreground sm:mr-auto">
+              Lo firma {quienFirma}. Al guardarlo queda listo para pasar, y lo podés editar mientras el expediente esté en tu área.
+            </p>
           ) : (
             <p className="text-xs text-muted-foreground sm:mr-auto">Al firmar, la actuación queda foliada e inmutable.</p>
           )}
           <div className="flex gap-2">
             <Button variant="outline" onClick={() => guardar(false)} disabled={!texto.trim() || generando || guardando !== null}>
-              {guardando === "borrador" ? <Loader2 className="animate-spin" /> : <Save />} Guardar borrador
+              {guardando === "borrador" ? <Loader2 className="animate-spin" /> : <Save />} {proyecto ? "Guardar proyecto" : "Guardar borrador"}
             </Button>
             {firmable && (
               <Button onClick={() => guardar(true)} disabled={!texto.trim() || generando || guardando !== null || !revisado || pendientes.length > 0}>

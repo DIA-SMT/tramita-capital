@@ -12,6 +12,11 @@ import type { Enum, Json } from "@/lib/database.types"
  */
 export type TipoCampo = "texto" | "texto_largo" | "numero" | "fecha" | "seleccion" | "recorrido" | "hijos"
 
+/** El nombre de un área con su artículo: «la Dirección de Capital Humano», «el Área Bonificaciones». */
+export function conArticulo(area: string) {
+  return /^(Departamento|Despacho|Área|Area)\b/i.test(area.trim()) ? `el ${area.trim()}` : `la ${area.trim()}`
+}
+
 /**
  * El asunto del expediente lo arma el sistema (prueba funcional N.º 1 de Capital Humano, 14/12/2026: se saca el campo
  * manual): el nombre del trámite y, si el primer dato del formulario es un texto corto, ese dato («Licencia por familiar

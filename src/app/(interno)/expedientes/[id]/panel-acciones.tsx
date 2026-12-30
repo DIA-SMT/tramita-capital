@@ -116,6 +116,8 @@ type Props = {
   certificado?: DatosCertificado | null
   /** Documentos vigentes (no reemplazados) que se pueden observar uno por uno (sugerencia 2.2). */
   documentosObservables?: DocumentoObservable[]
+  /** Área que firma la resolución en el circuito: el proyecto guardado dice quién lo firma. */
+  firmaEn?: string | null
   demo?: boolean
 }
 
@@ -135,6 +137,7 @@ export function PanelAcciones(p: Props) {
   const [archivo, setArchivo] = useState<File | null>(null)
   const [subiendo, setSubiendo] = useState(false)
   const [aFirmar, setAFirmar] = useState<BorradorVista | null>(null)
+  const [viendo, setViendo] = useState<BorradorVista | null>(null)
   const [novedadAbierta, setNovedadAbierta] = useState(false)
   const [certificadoAbierto, setCertificadoAbierto] = useState(false)
   const [texto, setTexto] = useState("")
@@ -397,7 +400,11 @@ export function PanelAcciones(p: Props) {
           etiquetasRequisitos={p.tarea.etiquetas}
           key={`${p.expedienteId}-${p.tarea.paso.orden}`}
           hechos={p.tarea.hechos}
-          borradores={p.borradores.map((b) => ({ tipo: b.tipo, incompleto: b.contenido.includes("[COMPLETAR") }))}
+          borradores={p.borradores
+            // El propio primero: es el que se retoma desde la tarea.
+            .slice()
+            .sort((a, b) => Number(b.autor_id === p.usuarioId) - Number(a.autor_id === p.usuarioId))
+            .map((b) => ({ tipo: b.tipo, incompleto: b.contenido.includes("[COMPLETAR"), propio: b.autor_id === p.usuarioId, autor: b.autor }))}
           puedeActuar={puedeActuar}
           tomado={p.asignadoA === p.usuarioId}
           pendiente={pendiente}
@@ -412,6 +419,12 @@ export function PanelAcciones(p: Props) {
             setDialogo("archivar")
           }}
           alObservar={() => setDialogo("observar")}
+          alEditar={(tipo) => {
+            const b = p.borradores.find((x) => x.tipo === tipo && x.autor_id === p.usuarioId)
+            if (b) abrirRedactor(b.tipo, b)
+          }}
+          alVer={(tipo) => setViendo(p.borradores.find((x) => x.tipo === tipo) ?? null)}
+          firmaEn={p.firmaEn}
           cierreSinResolucion={cierreCumplido}
           sentido={p.tarea.sentido}
           forma={p.tarea.forma}
@@ -555,9 +568,27 @@ export function PanelAcciones(p: Props) {
           }
           textoSugerido={redactor.texto}
           firmante={p.firmante}
+          firmaEn={p.firmaEn}
+          enLaTarea={(t) => tiposDeLaTarea.includes(t)}
           demo={p.demo}
         />
       )}
+
+      {/* El borrador que preparó otra persona del área: se lee, lo edita quien lo hizo. */}
+      <Dialog open={!!viendo} onOpenChange={(o) => !o && setViendo(null)}>
+        <DialogContent className="flex max-h-[90svh] flex-col sm:max-w-3xl">
+          <DialogHeader>
+            <DialogTitle>{viendo?.titulo}</DialogTitle>
+            <DialogDescription>
+              Borrador de {viendo?.autor}
+              {viendo && ` · ${haceCuanto(viendo.updated_at)}`}. Lo edita quien lo preparó.
+            </DialogDescription>
+          </DialogHeader>
+          <div className="min-h-0 flex-1 overflow-y-auto rounded-xl border bg-card p-5">
+            <Markdown oficial={viendo?.tipo === "dictamen" || viendo?.tipo === "resolucion"}>{viendo?.contenido ?? ""}</Markdown>
+          </div>
+        </DialogContent>
+      </Dialog>
 
       {p.certificado && certificadoAbierto && (
         <DialogoCertificado abierto alCerrar={() => setCertificadoAbierto(false)} datos={p.certificado} pendiente={pendiente} alConfirmar={emitir} />

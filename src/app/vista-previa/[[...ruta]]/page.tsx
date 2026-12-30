@@ -453,6 +453,7 @@ function Galeria() {
         { href: `${B}/expedientes/demo-titulo?como=bonificaciones`, icono: Inbox, titulo: "Tarea del paso (Bonificaciones)", texto: "Qué controlar, qué revisar y qué producir, según el relevamiento." },
         { href: `${B}/expedientes/demo-urgente?como=medicina`, icono: Inbox, titulo: "Expediente urgente y reservado", texto: "Hijo/a con discapacidad: entra por Medicina Laboral con prioridad." },
         { href: `${B}/expedientes/demo-dictamen?como=dictamenes`, icono: Inbox, titulo: "Dictamen con IA (Asesoría Legal)", texto: "Borrador con datos [COMPLETAR] por resolver antes de firmar." },
+        { href: `${B}/expedientes/demo-proyecto?como=bonificaciones`, icono: Inbox, titulo: "Proyecto de resolución (Bonificaciones)", texto: "El proyecto guardado se sigue editando desde la tarea hasta pasarlo a la firma." },
         { href: `${B}/firmar?como=direccion`, icono: Stamp, titulo: "Para firmar (Dirección)", texto: "Las resoluciones listas, una tras otra: leer, controlar, firmar y pasar sin abrir cada expediente." },
         { href: `${B}/expedientes/demo-firma?como=direccion`, icono: Stamp, titulo: "Firma de resolución (Dirección)", texto: "Número y fecha se asignan al firmar: sin protocolización manual." },
         { href: `${B}/expedientes/demo-cierre?como=bonificaciones`, icono: Stamp, titulo: "Cierre (Bonificaciones)", texto: "Novedad de haberes con el período leído de la resolución, foja firmada y archivo." },
